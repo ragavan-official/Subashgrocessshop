@@ -238,14 +238,14 @@ export default function Navbar() {
 
   const isDark = overDarkStage;
 
-  // Adaptive color classes (lighter blur radius + slightly denser fill keeps glass crisp at 60fps)
+  // Adaptive color classes (valid Tailwind v3 opacity stops keep solid emerald/white glass)
   const headerClasses = isDark
-    ? 'border-b border-[#22C55E]/20 bg-[#0B1F14]/94 text-[#F6EEDC] shadow-[0_10px_26px_rgba(0,0,0,0.32)]'
-    : 'border-b border-white/80 bg-white/86 text-slate-900 shadow-[0_8px_24px_rgba(20,83,45,0.08)]';
+    ? 'border-b border-[#22C55E]/20 bg-[#0B1F14]/95 text-[#F6EEDC] shadow-[0_10px_26px_rgba(0,0,0,0.32)]'
+    : 'border-b border-white/80 bg-white/85 text-slate-900 shadow-[0_8px_24px_rgba(20,83,45,0.08)]';
 
   const dropdownClasses = isDark
-    ? 'border border-[#22C55E]/30 bg-[#0F291A]/96 text-[#F6EEDC] shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-md'
-    : 'border border-white/85 bg-white/96 text-slate-900 shadow-[0_20px_50px_rgba(15,23,42,0.14)] backdrop-blur-md';
+    ? 'border border-[#22C55E]/30 bg-[#0F291A]/95 text-[#F6EEDC] shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-md'
+    : 'border border-white/85 bg-white/95 text-slate-900 shadow-[0_20px_50px_rgba(15,23,42,0.14)] backdrop-blur-md';
 
   const visibleSuggestions = suggestions.slice(0, 6);
 
@@ -498,7 +498,7 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className={`ml-auto hidden items-center gap-0.5 rounded-full p-1 lg:flex ${
             isDark
-              ? 'border border-[#F6EEDC]/12 bg-[#12301f]/80'
+              ? 'border border-[#F6EEDC]/15 bg-[#12301f]/80'
               : 'border border-slate-200/80 bg-slate-100/75'
           }`}
         >
@@ -572,7 +572,7 @@ export default function Navbar() {
             aria-label="Track Delivery"
             className={`hidden h-9 w-9 items-center justify-center rounded-full border transition md:flex lg:hidden ${
               isDark
-                ? 'border-[#F6EEDC]/18 bg-[#12301f] text-[#F59E0B] hover:border-[#22C55E]'
+                ? 'border-[#F6EEDC]/20 bg-[#12301f] text-[#F59E0B] hover:border-[#22C55E]'
                 : 'border-slate-200 bg-white text-accent-600 hover:border-brand-300 hover:bg-brand-50'
             }`}
           >
@@ -585,7 +585,7 @@ export default function Navbar() {
             aria-label="Contact Us"
             className={`hidden h-9 w-9 items-center justify-center rounded-full border transition md:flex lg:hidden ${
               isDark
-                ? 'border-[#F6EEDC]/18 bg-[#12301f] text-[#22C55E] hover:border-[#22C55E]'
+                ? 'border-[#F6EEDC]/20 bg-[#12301f] text-[#22C55E] hover:border-[#22C55E]'
                 : 'border-slate-200 bg-white text-brand-600 hover:border-brand-300 hover:bg-brand-50'
             }`}
           >
@@ -623,7 +623,7 @@ export default function Navbar() {
                 onClick={() => setProfileOpen((v) => !v)}
                 className={`flex h-10 items-center gap-2 rounded-full border pl-1.5 pr-3 text-sm font-bold transition ${
                   isDark
-                    ? 'border-[#F6EEDC]/18 bg-[#12301f]/90 text-[#F6EEDC] hover:border-[#22C55E]'
+                    ? 'border-[#F6EEDC]/20 bg-[#12301f]/90 text-[#F6EEDC] hover:border-[#22C55E]'
                     : 'border-slate-200 bg-white/90 text-slate-800 hover:border-brand-300'
                 }`}
               >
@@ -773,8 +773,8 @@ export default function Navbar() {
             transition={{ duration: 0.22 }}
             className={`overflow-visible border-t md:hidden ${
               isDark
-                ? 'border-[#22C55E]/20 bg-[#0B1F14]/96 text-[#F6EEDC] backdrop-blur-md'
-                : 'border-slate-200 bg-white/96 text-slate-900 backdrop-blur-md'
+                ? 'border-[#22C55E]/20 bg-[#0B1F14]/95 text-[#F6EEDC] backdrop-blur-md'
+                : 'border-slate-200 bg-white/95 text-slate-900 backdrop-blur-md'
             }`}
           >
             <div className="space-y-3 px-4 py-4">

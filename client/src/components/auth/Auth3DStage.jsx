@@ -228,7 +228,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-3.4s',
     rotate: '-16deg',
     className:
-      'left-[3%] bottom-[16%] h-14 w-14 opacity-48 sm:left-[8%] sm:bottom-[14%] sm:h-20 sm:w-20 sm:opacity-90 lg:left-[16%] lg:bottom-[16%] lg:h-24 lg:w-24',
+      'left-[3%] bottom-[16%] h-14 w-14 opacity-50 sm:left-[8%] sm:bottom-[14%] sm:h-20 sm:w-20 sm:opacity-90 lg:left-[16%] lg:bottom-[16%] lg:h-24 lg:w-24',
   },
   {
     id: 'banana',
@@ -238,7 +238,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-1.3s',
     rotate: '14deg',
     className:
-      'right-[2%] top-[44%] h-12 w-12 opacity-42 sm:right-[5%] sm:top-[42%] sm:h-20 sm:w-20 sm:opacity-90 lg:right-[11%] lg:h-24 lg:w-24',
+      'right-[2%] top-[44%] h-12 w-12 opacity-40 sm:right-[5%] sm:top-[42%] sm:h-20 sm:w-20 sm:opacity-90 lg:right-[11%] lg:h-24 lg:w-24',
   },
   {
     id: 'bread',
@@ -248,7 +248,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-4.2s',
     rotate: '8deg',
     className:
-      'left-[1%] top-[47%] h-11 w-11 opacity-38 sm:left-[4%] sm:top-[46%] sm:h-16 sm:w-16 sm:opacity-78 lg:left-[9%] lg:h-20 lg:w-20',
+      'left-[1%] top-[47%] h-11 w-11 opacity-40 sm:left-[4%] sm:top-[46%] sm:h-16 sm:w-16 sm:opacity-75 lg:left-[9%] lg:h-20 lg:w-20',
   },
   {
     id: 'leaf',
@@ -258,7 +258,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-0.4s',
     rotate: '-22deg',
     className:
-      'left-[36%] top-[4%] h-10 w-10 opacity-32 sm:left-[30%] sm:top-[6%] sm:h-14 sm:w-14 sm:opacity-58',
+      'left-[36%] top-[4%] h-10 w-10 opacity-30 sm:left-[30%] sm:top-[6%] sm:h-14 sm:w-14 sm:opacity-60',
   },
   {
     id: 'bag',

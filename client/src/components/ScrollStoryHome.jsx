@@ -950,7 +950,7 @@ export default function ScrollStoryHome() {
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.96 }}
-                className={`absolute z-30 min-h-[42px] cursor-pointer rounded-full border border-[#22C55E]/50 bg-[#0B1F14]/94 px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] transition-colors hover:border-[#F59E0B] hover:bg-[#133322] hover:text-[#F59E0B] sm:px-4 sm:text-xs ${
+                className={`absolute z-30 min-h-[42px] cursor-pointer rounded-full border border-[#22C55E]/50 bg-[#0B1F14]/95 px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] transition-colors hover:border-[#F59E0B] hover:bg-[#133322] hover:text-[#F59E0B] sm:px-4 sm:text-xs ${
                   isMobile ? lbl.mobilePos : lbl.desktopPos
                 }`}
               >
@@ -1109,7 +1109,7 @@ export default function ScrollStoryHome() {
                 className={`mx-auto mt-4 w-full max-w-xl rounded-2xl border p-4 ${
                   trackResult.status === 'Cancelled'
                     ? 'border-red-400/60 bg-red-950/85'
-                    : 'border-[#22C55E]/40 bg-[#102b1c]/94'
+                    : 'border-[#22C55E]/40 bg-[#102b1c]/95'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F6EEDC]/15 pb-2.5">
@@ -1198,7 +1198,7 @@ export default function ScrollStoryHome() {
                   transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.08 + i * 0.06, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/18 bg-[#102b1c]/92 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
+                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c]/90 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
                   <span className="font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] sm:text-[11px]">
@@ -1219,7 +1219,7 @@ export default function ScrollStoryHome() {
                   transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.24 + i * 0.06, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/18 bg-[#102b1c]/92 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
+                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c]/90 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
                   <span className="font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] sm:text-[11px]">
