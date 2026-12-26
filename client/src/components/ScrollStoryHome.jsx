@@ -15,7 +15,7 @@ import api from '../api/axios';
 
 const TOTAL_STAGES = 4;
 const STAGE_LABELS = ['Fresh Groceries', 'Categories', 'Track Delivery', 'Daily Menu'];
-const MIN_LOCK_MS = 520;
+const MIN_LOCK_MS = 460;
 const INERTIA_GAP_MS = 130;
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
@@ -661,8 +661,8 @@ export default function ScrollStoryHome() {
   const spreadItems = stage === 1;
   const showFloatingItems = stage === 0 || stage === 1;
 
-  const motionDuration = reducedMotion ? 0.01 : 0.42;
-  const stageExitDuration = reducedMotion ? 0.01 : 0.22;
+  const motionDuration = reducedMotion ? 0.01 : 0.4;
+  const stageExitDuration = reducedMotion ? 0.01 : 0.24;
 
   return (
     <section
@@ -724,22 +724,24 @@ export default function ScrollStoryHome() {
           opacity: showBag ? 1 : 0,
           scale:
             stage === 3
-              ? isMobile ? 0.72 : 0.84
+              ? isMobile ? 0.68 : 0.84
               : stage === 2
               ? 0.75
               : stage === 1 && isMobile
-              ? 0.86
+              ? 0.84
+              : stage === 0 && isMobile
+              ? 0.9
               : 1,
           y:
             stage === 0
-              ? isMobile ? 12 : 52
+              ? isMobile ? -10 : 52
               : stage === 1
-              ? isMobile ? -46 : 26
+              ? isMobile ? -44 : 26
               : stage === 3
-              ? isMobile ? 6 : 22
+              ? isMobile ? 4 : 18
               : 32,
         }}
-        transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+        transition={{ duration: reducedMotion ? 0.01 : 0.48, ease: SMOOTH_EASE }}
         className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
       >
         <motion.div
@@ -823,18 +825,18 @@ export default function ScrollStoryHome() {
       </motion.div>
 
       {/* =======================================================
-          ACTIVE STAGE CONTENT (Crossfade + Slide via AnimatePresence)
+          ACTIVE STAGE CONTENT (Simultaneous GPU Crossfade + Slide — zero blank beat)
       ======================================================== */}
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         {/* SECTION 1 — GROCERIES INTO THE BAG */}
         {stage === 0 && (
           <motion.div
             key="stage-0"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
             transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
-            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-5 pb-36 pt-8 sm:px-8 sm:pt-12 md:pb-20 lg:px-12"
+            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9rem] pt-4 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#22C55E] sm:text-xs">
@@ -848,15 +850,15 @@ export default function ScrollStoryHome() {
 
             <div className="flex flex-1 flex-col justify-between py-2 md:my-auto md:grid md:flex-none md:grid-cols-12 md:items-center md:gap-4">
               <div className="md:col-span-4">
-                <h1 className="font-castoro text-[1.55rem] leading-[1.12] text-[#F6EEDC] sm:text-4xl lg:text-[2.85rem]">
+                <h1 className="font-castoro text-[1.45rem] leading-[1.12] text-[#F6EEDC] sm:text-4xl lg:text-[2.85rem]">
                   Groceries, packed one item at a time.
                 </h1>
-                <p className="mt-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F59E0B] md:hidden">
+                <p className="mt-1 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F59E0B] md:hidden">
                   {hoveredProduct ? hoveredProduct.label : 'Tap any item above the bag'}
                 </p>
               </div>
 
-              <div className="h-[260px] shrink-0 md:col-span-4 md:h-auto" />
+              <div className="min-h-[160px] max-h-[260px] flex-1 md:col-span-4 md:h-auto md:max-h-none md:min-h-0" />
 
               <div className="md:col-span-4 md:text-right">
                 <h2 className="font-castoro text-xl leading-tight text-[#22C55E] sm:text-3xl">
@@ -1007,12 +1009,13 @@ export default function ScrollStoryHome() {
         {stage === 2 && (
           <motion.div
             key="stage-2"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.985, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
             transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
-            className="absolute inset-0 z-30 mx-auto flex max-w-4xl flex-col justify-center overflow-y-auto px-4 pb-36 pt-6 sm:px-8 md:pb-24"
+            className="absolute inset-0 z-30 mx-auto flex max-w-4xl flex-col overflow-y-auto px-4 pb-40 pt-4 sm:px-8 sm:pt-8 md:pb-24"
           >
+            <div className="my-auto w-full">
             <div className="text-center">
               <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F59E0B] sm:text-xs">
                 Section 3 — Order to Doorstep
@@ -1031,9 +1034,9 @@ export default function ScrollStoryHome() {
                 <div className="relative h-14 w-full border-b-2 border-dashed border-[#22C55E]/45">
                   {/* GPU translateX track: width = container - rider width (64px) so x% lands accurately at 0..100% */}
                   <motion.div
-                    initial={{ x: '0%' }}
+                    initial={false}
                     animate={{ x: `${clamp(riderPct, 0, 100)}%` }}
-                    transition={{ duration: reducedMotion ? 0.01 : 0.72, ease: SMOOTH_EASE }}
+                    transition={{ duration: reducedMotion ? 0.01 : 0.65, ease: SMOOTH_EASE }}
                     className="absolute inset-y-0 left-0 w-[calc(100%-4rem)] will-change-transform"
                   >
                     <div className="absolute bottom-0.5 left-0">
@@ -1050,7 +1053,7 @@ export default function ScrollStoryHome() {
                     return (
                       <div key={step} className="flex flex-1 flex-col items-center text-center">
                         <span
-                          className={`flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold transition-all sm:h-7 sm:w-7 ${
+                          className={`flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold transition-colors sm:h-7 sm:w-7 ${
                             completed
                               ? 'border-[#22C55E] bg-[#22C55E] text-[#0B1F14]'
                               : current
@@ -1061,7 +1064,7 @@ export default function ScrollStoryHome() {
                           {completed ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : idx + 1}
                         </span>
                         <span
-                          className={`mt-1.5 font-jost text-[9px] font-semibold uppercase leading-tight tracking-wide sm:text-[10px] ${
+                          className={`mt-1.5 font-jost text-[8px] font-semibold uppercase leading-tight tracking-normal sm:text-[10px] sm:tracking-wide ${
                             completed
                               ? 'text-[#22C55E]'
                               : current
@@ -1080,7 +1083,7 @@ export default function ScrollStoryHome() {
 
             <form
               onSubmit={handleTrackSubmit}
-              className="mx-auto mt-5 flex w-full max-w-xl flex-col gap-2 sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-[#F6EEDC]/25 sm:bg-[#102b1c]/90 sm:p-1.5"
+              className="mx-auto mt-5 flex w-full max-w-xl flex-col gap-2 sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-[#F6EEDC]/30 sm:bg-[#102b1c] sm:p-1.5 sm:shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
             >
               <input
                 type="text"
@@ -1091,7 +1094,7 @@ export default function ScrollStoryHome() {
                 }}
                 placeholder="Enter your Tracking ID, e.g. SG1001"
                 aria-label="Tracking ID"
-                className="min-h-[46px] flex-1 rounded-full border border-[#F6EEDC]/25 bg-[#102b1c]/90 px-4 text-sm text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/45 focus:border-[#22C55E] sm:border-0 sm:bg-transparent"
+                className="min-h-[44px] flex-1 rounded-full border border-[#F6EEDC]/30 bg-[#102b1c] px-4 text-sm text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/50 focus:border-[#22C55E] sm:min-h-[46px] sm:border-0 sm:bg-transparent"
               />
               <button
                 type="submit"
@@ -1182,6 +1185,7 @@ export default function ScrollStoryHome() {
                 </div>
               </motion.div>
             )}
+            </div>
           </motion.div>
         )}
 
@@ -1189,11 +1193,11 @@ export default function ScrollStoryHome() {
         {stage === 3 && (
           <motion.div
             key="stage-3"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
             transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
-            className="absolute inset-0 z-20 mx-auto flex max-w-6xl flex-col items-center justify-between px-4 pb-36 pt-6 text-center sm:px-8 sm:pt-10 md:pb-20"
+            className="absolute inset-0 z-20 mx-auto flex max-w-6xl flex-col items-center justify-between px-3 pb-[9rem] pt-4 text-center sm:px-8 sm:pt-10 md:pb-20"
           >
             <div>
               <h2 className="font-castoro text-2xl leading-tight text-[#F6EEDC] sm:text-4xl lg:text-5xl">
@@ -1204,42 +1208,42 @@ export default function ScrollStoryHome() {
               </p>
             </div>
 
-            <div className="my-auto grid w-full grid-cols-3 items-center gap-2.5 sm:gap-4 md:grid-cols-7">
+            <div className="my-auto grid w-full grid-cols-3 items-center gap-2 sm:gap-4 md:grid-cols-7">
               {FINAL_TILES.slice(0, 3).map((tile, i) => (
                 <motion.button
                   key={tile.category}
                   type="button"
                   onClick={() => handleProductNav(tile.category)}
-                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.08 + i * 0.06, ease: SMOOTH_EASE }}
+                  transition={{ duration: 0.34, delay: reducedMotion ? 0 : 0.04 + i * 0.035, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c]/90 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
+                  className="flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c] p-2 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:gap-1.5 sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
-                  <span className="font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] sm:text-[11px]">
+                  <span className="font-jost text-[9px] font-semibold uppercase tracking-[0.1em] text-[#F6EEDC] sm:text-[11px] sm:tracking-[0.14em]">
                     {tile.label}
                   </span>
                 </motion.button>
               ))}
 
-              <div className="col-span-3 h-32 md:col-span-1 md:h-40" />
+              <div className="col-span-3 h-28 md:col-span-1 md:h-40" />
 
               {FINAL_TILES.slice(3, 6).map((tile, i) => (
                 <motion.button
                   key={tile.category}
                   type="button"
                   onClick={() => handleProductNav(tile.category)}
-                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.24 + i * 0.06, ease: SMOOTH_EASE }}
+                  transition={{ duration: 0.34, delay: reducedMotion ? 0 : 0.1 + i * 0.035, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c]/90 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
+                  className="flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c] p-2 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:gap-1.5 sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
-                  <span className="font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] sm:text-[11px]">
+                  <span className="font-jost text-[9px] font-semibold uppercase tracking-[0.1em] text-[#F6EEDC] sm:text-[11px] sm:tracking-[0.14em]">
                     {tile.label}
                   </span>
                 </motion.button>
@@ -1260,19 +1264,19 @@ export default function ScrollStoryHome() {
       {/* =======================================================
           BOTTOM NAVIGATION BAR: Backward / Step Counter / Forward
       ======================================================== */}
-      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit items-center gap-2 rounded-full border-2 border-[#22C55E]/40 bg-[#07160e] px-2.5 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.6)] md:bottom-5 md:gap-3 md:bg-[#07160e]/95 md:backdrop-blur-sm">
+      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-full border-2 border-[#22C55E]/40 bg-[#07160e] px-2 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.6)] sm:gap-2 sm:px-2.5 md:bottom-5 md:gap-3 md:bg-[#07160e]/95 md:backdrop-blur-sm">
         <button
           type="button"
           onClick={stepBackward}
           disabled={stage === 0}
           aria-label="Previous section"
-          className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full border border-[#F6EEDC]/45 bg-[#163d27] px-4 font-jost text-xs font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] transition hover:border-[#22C55E] hover:bg-[#1f5235] disabled:cursor-not-allowed disabled:border-[#F6EEDC]/15 disabled:bg-[#0d2417] disabled:text-[#F6EEDC]/40"
+          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#F6EEDC]/45 bg-[#163d27] px-3 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-[#F6EEDC] transition hover:border-[#22C55E] hover:bg-[#1f5235] disabled:cursor-not-allowed disabled:border-[#F6EEDC]/15 disabled:bg-[#0d2417] disabled:text-[#F6EEDC]/40 sm:h-10 sm:px-4 sm:tracking-[0.14em]"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={2.6} />
           <span className="hidden sm:inline">Back</span>
         </button>
 
-        <div className="flex items-center gap-2 px-2">
+        <div className="flex items-center gap-2 px-1.5 sm:px-2">
           <span className="font-jost text-xs font-semibold tracking-[0.14em] text-[#F6EEDC]">
             0{stage + 1}
             <span className="text-[#F6EEDC]/55"> / 0{TOTAL_STAGES}</span>
@@ -1286,7 +1290,7 @@ export default function ScrollStoryHome() {
           type="button"
           onClick={stepForward}
           aria-label={stage < TOTAL_STAGES - 1 ? 'Next section' : 'Explore store below'}
-          className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full bg-[#22C55E] px-4 font-jost text-xs font-semibold uppercase tracking-[0.14em] text-[#0B1F14] shadow-[0_6px_20px_rgba(34,197,94,0.4)] transition hover:bg-[#16a34a] hover:text-white"
+          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#22C55E] px-3.5 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1F14] shadow-[0_6px_20px_rgba(34,197,94,0.4)] transition hover:bg-[#16a34a] hover:text-white sm:h-10 sm:px-4 sm:tracking-[0.14em]"
         >
           <span>{stage < TOTAL_STAGES - 1 ? 'Next' : 'Shop Below'}</span>
           <ChevronRight className="h-4 w-4" strokeWidth={2.6} />
