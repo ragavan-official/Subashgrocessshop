@@ -108,18 +108,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoFill = (demoEmail, demoPassword, roleLabel) => {
-    if (!demoEmail || !demoPassword) {
-      setFormError(`Set ${roleLabel} demo env vars in client/.env to use Quick Demo Fill.`);
-      triggerShake();
-      return;
-    }
-    setIdentifier(demoEmail);
-    setPassword(demoPassword);
-    setFieldErrors({});
-    setFormError('');
-  };
-
   const showPhoneIcon = isPhoneLike(identifier);
 
   return (
@@ -203,43 +191,6 @@ export default function LoginPage() {
           <Auth3DSubmitButton submitting={submitting} label="Login" />
         </div>
       </form>
-
-      {/* Development-only Quick Demo Fill (stripped from production builds) */}
-      {import.meta.env.DEV && (
-        <div className="mt-5 rounded-2xl border border-white/80 bg-white/60 p-3.5 shadow-inner backdrop-blur-sm">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-600">
-            Quick Demo Fill
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                handleDemoFill(
-                  import.meta.env.VITE_DEMO_CUSTOMER_EMAIL,
-                  import.meta.env.VITE_DEMO_CUSTOMER_PASSWORD,
-                  'customer'
-                )
-              }
-              className="rounded-xl border border-brand-200 bg-white px-2.5 py-1.5 text-xs font-bold text-brand-700 shadow-sm transition hover:border-brand-400 hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-            >
-              Customer Demo
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                handleDemoFill(
-                  import.meta.env.VITE_DEMO_ADMIN_EMAIL,
-                  import.meta.env.VITE_DEMO_ADMIN_PASSWORD,
-                  'admin'
-                )
-              }
-              className="rounded-xl border border-accent-200 bg-white px-2.5 py-1.5 text-xs font-bold text-accent-700 shadow-sm transition hover:border-accent-400 hover:bg-accent-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
-            >
-              Admin Demo
-            </button>
-          </div>
-        </div>
-      )}
 
       <p className="relative z-20 mt-5 text-center text-sm text-slate-600">
         New to Subash Groceries?{' '}

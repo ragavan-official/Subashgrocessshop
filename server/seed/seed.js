@@ -259,34 +259,25 @@ async function seed() {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('Connected to MongoDB for seeding...');
 
-    // Ensure admin user
-    let admin = await User.findOne({ email: 'admin@subash.com' });
-    if (!admin) {
-      admin = await User.create({
-        name: 'Subash Admin',
-        email: 'admin@subash.com',
-        phone: '9876543210',
-        password: 'admin123',
-        role: 'admin',
-        address: { street: '12 Market Road', city: 'Chennai', pincode: '600001' },
-      });
-      console.log('Seeded admin: admin@subash.com / admin123');
+    // Ensure single admin user only when ADMIN_EMAIL and ADMIN_PASSWORD are provided in env
+    const adminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+    const adminPassword = process.env.ADMIN_PASSWORD || '';
+    if (adminEmail && adminPassword) {
+      let admin = await User.findOne({ email: adminEmail });
+      if (!admin) {
+        admin = await User.create({
+          name: process.env.ADMIN_NAME || 'subash',
+          email: adminEmail,
+          phone: process.env.ADMIN_PHONE || '9489204601',
+          password: adminPassword,
+          role: 'admin',
+        });
+        console.log(`Seeded admin account: ${adminEmail}`);
+      } else {
+        console.log('Admin user already exists.');
+      }
     } else {
-      console.log('Admin user already exists.');
-    }
-
-    // Ensure demo customer
-    let customer = await User.findOne({ email: 'priya@subash.com' });
-    if (!customer) {
-      customer = await User.create({
-        name: 'Priya Sharma',
-        email: 'priya@subash.com',
-        phone: '9840012345',
-        password: 'customer123',
-        role: 'user',
-        address: { street: '45 Anna Nagar East', city: 'Chennai', pincode: '600102' },
-      });
-      console.log('Seeded demo user: priya@subash.com / customer123');
+      console.log('Skipping admin seed (set ADMIN_EMAIL and ADMIN_PASSWORD in server/.env).');
     }
 
     // Upsert categories
@@ -319,53 +310,6 @@ async function seed() {
       seededProducts.push(doc);
     }
     console.log(`Seeded ${seededProducts.length} products.`);
-
-    // Seed sample orders only when empty so dashboard feels alive immediately
-    const orderCount = await Order.countDocuments();
-    if (orderCount === 0 && seededProducts.length >= 18) {
-      const makeOrder = (entries, paymentMethod, orderStatus, createdAt) => {
-        const items = entries.map(([idx, quantity]) => {
-          const p = seededProducts[idx];
-          const unitPrice = p.discountPrice && p.discountPrice < p.price ? p.discountPrice : p.price;
-          return {
-            product: p._id,
-            name: p.name,
-            price: unitPrice,
-            quantity,
-            unit: p.unit,
-            image: p.image,
-          };
-        });
-        const subtotal = items.reduce((acc, it) => acc + it.price * it.quantity, 0);
-        const deliveryCharge = subtotal > 499 ? 0 : 40;
-        return {
-          user: customer._id,
-          items,
-          totalAmount: subtotal + deliveryCharge,
-          deliveryCharge,
-          address: {
-            name: 'Priya Sharma',
-            phone: '9840012345',
-            street: '45 Anna Nagar East',
-            city: 'Chennai',
-            pincode: '600102',
-          },
-          paymentMethod,
-          orderStatus,
-          ...(createdAt ? { createdAt } : {}),
-        };
-      };
-
-      const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-      await Order.insertMany([
-        { ...makeOrder([[0, 2], [6, 2], [14, 1]], 'UPI', 'Delivered', yesterday), trackingId: 'SG1001' },
-        { ...makeOrder([[4, 2], [13, 1]], 'Cash on Delivery', 'Out for Delivery'), trackingId: 'SG1002' },
-        { ...makeOrder([[9, 2], [16, 1]], 'UPI', 'Pending'), trackingId: 'SG1003' },
-      ]);
-      const { Counter } = require('../models/Order');
-      await Counter.findByIdAndUpdate('orderTrackingId', { $set: { seq: 1003 } }, { upsert: true });
-      console.log('Seeded 3 sample orders (SG1001, SG1002, SG1003).');
-    }
 
     console.log('Seeding completed successfully!');
   } catch (error) {

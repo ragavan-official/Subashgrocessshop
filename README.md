@@ -94,11 +94,9 @@ npm run seed
 ```
 
 This generates crisp local grocery illustrations inside `server/uploads/` and seeds:
-- **Admin account:** `admin@subash.com` / `admin123`
-- **Demo customer:** `priya@subash.com` / `customer123`
+- **Admin account:** created only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` (plus optional `ADMIN_NAME`, `ADMIN_PHONE`) are set in `server/.env`
 - **7 categories:** Vegetables, Fruits, Dairy, Bakery, Snacks, Beverages, Household
-- **20 grocery products** priced in Rs. (including 1 Out-of-Stock item to test disabled Add to Cart)
-- **3 sample orders** so the Admin Dashboard displays live stats immediately
+- **Grocery products** priced in Rs. (with multi-unit options and stock tracking)
 
 ### 5. Run the App
 
