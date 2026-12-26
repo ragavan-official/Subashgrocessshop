@@ -8,6 +8,7 @@ import {
   Auth3DField,
   Auth3DSubmitButton,
 } from '../components/auth/Auth3DStage';
+import { useRateLimitCountdown } from '../hooks/useRateLimitCountdown';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -30,6 +31,7 @@ export default function LoginPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const rateLimit = useRateLimitCountdown();
 
   const redirectTimerRef = useRef(null);
   const [reducedMotion] = useState(() =>
@@ -73,7 +75,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting || successMsg) return;
+    if (submitting || successMsg || rateLimit.isBlocked) return;
 
     setFormError('');
     if (!validate()) {
@@ -99,6 +101,7 @@ export default function LoginPage() {
         navigate(destination, { replace: true });
       }, reducedMotion ? 100 : 480);
     } catch (error) {
+      rateLimit.startFromError(error);
       const msg = error.response?.data?.message || 'Login failed';
       setFormError(msg);
       toast.error(msg);
@@ -167,13 +170,20 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {formError && (
+        {(formError || rateLimit.isBlocked) && (
           <div
             role="alert"
             className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs font-semibold text-red-700"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-            <span>{formError}</span>
+            <span>
+              {formError || 'Too many requests.'}
+              {rateLimit.isBlocked && (
+                <span className="mt-0.5 block font-mono text-[11px] font-bold text-red-800">
+                  Try again in {rateLimit.formatted}
+                </span>
+              )}
+            </span>
           </div>
         )}
 
@@ -188,7 +198,11 @@ export default function LoginPage() {
         )}
 
         <div className="pt-1">
-          <Auth3DSubmitButton submitting={submitting} label="Login" />
+          <Auth3DSubmitButton
+            submitting={submitting}
+            disabled={rateLimit.isBlocked}
+            label="Login"
+          />
         </div>
       </form>
 

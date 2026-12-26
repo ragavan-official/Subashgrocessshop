@@ -9,6 +9,9 @@ dotenv.config();
 
 const app = express();
 
+// Trust Render's reverse proxy so req.ip contains the real client IPv4/IPv6 address
+app.set('trust proxy', 1);
+
 // Connect to MongoDB
 connectDB();
 
@@ -32,6 +35,7 @@ app.use(
       return cb(new Error('Not allowed by CORS'));
     },
     credentials: true,
+    exposedHeaders: ['Retry-After'],
   })
 );
 

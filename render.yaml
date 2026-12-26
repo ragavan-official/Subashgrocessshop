@@ -24,6 +24,12 @@ services:
         value: Subash Groceries Shop <noreply@ssgroceryshop.com>
       - key: SHOP_WHATSAPP
         sync: false
+      - key: RATE_LIMIT_MAX_REQUESTS
+        value: "15"
+      - key: RATE_LIMIT_WINDOW_MINUTES
+        value: "5"
+      - key: RATE_LIMIT_BLOCK_MINUTES
+        value: "5"
 
   # Frontend React + Vite Static Site
   - type: web

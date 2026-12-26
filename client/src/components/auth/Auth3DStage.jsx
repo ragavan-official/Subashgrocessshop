@@ -619,11 +619,11 @@ export function Auth3DField({
 }
 
 /* ---------- Reusable 3D Pill Submit Button with Shine Sweep ---------- */
-export function Auth3DSubmitButton({ submitting, label }) {
+export function Auth3DSubmitButton({ submitting, disabled = false, label }) {
   return (
     <button
       type="submit"
-      disabled={submitting}
+      disabled={submitting || disabled}
       className="auth-btn-3d relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#22c55e] via-[#16a34a] to-[#15803d] py-3 text-sm font-extrabold text-white transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-70"
     >
       <span

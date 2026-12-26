@@ -15,6 +15,7 @@ import {
   Auth3DField,
   Auth3DSubmitButton,
 } from '../components/auth/Auth3DStage';
+import { useRateLimitCountdown } from '../hooks/useRateLimitCountdown';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,6 +42,7 @@ export default function ForgotPasswordPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const rateLimit = useRateLimitCountdown();
 
   const redirectTimerRef = useRef(null);
   const [reducedMotion] = useState(() =>
@@ -72,7 +74,7 @@ export default function ForgotPasswordPage() {
 
   const handleRequestOtp = async (e) => {
     e?.preventDefault();
-    if (submitting) return;
+    if (submitting || rateLimit.isBlocked) return;
     setFormError('');
     setSuccessMsg('');
 
@@ -101,6 +103,7 @@ export default function ForgotPasswordPage() {
           : `OTP sent to ${data.maskedEmail}`
       );
     } catch (error) {
+      rateLimit.startFromError(error);
       const msg = error.response?.data?.message || 'Could not send OTP email right now';
       if (error.response?.data?.retryAfterSeconds) {
         setCooldown(error.response.data.retryAfterSeconds);
@@ -115,7 +118,7 @@ export default function ForgotPasswordPage() {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || rateLimit.isBlocked) return;
     setFormError('');
     setSuccessMsg('');
 
@@ -138,6 +141,7 @@ export default function ForgotPasswordPage() {
       setStep(3);
       toast.success('OTP verified! Set your new password.');
     } catch (error) {
+      rateLimit.startFromError(error);
       const msg = error.response?.data?.message || 'OTP verification failed';
       setFormError(msg);
       toast.error(msg);
@@ -149,7 +153,7 @@ export default function ForgotPasswordPage() {
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
-    if (submitting || successMsg) return;
+    if (submitting || successMsg || rateLimit.isBlocked) return;
     setFormError('');
 
     const errs = {};
@@ -180,6 +184,7 @@ export default function ForgotPasswordPage() {
         });
       }, reducedMotion ? 150 : 900);
     } catch (error) {
+      rateLimit.startFromError(error);
       const msg = error.response?.data?.message || 'Could not reset password';
       setFormError(msg);
       toast.error(msg);
@@ -264,17 +269,28 @@ export default function ForgotPasswordPage() {
             reducedMotion={reducedMotion}
           />
 
-          {formError && (
+          {(formError || rateLimit.isBlocked) && (
             <div
               role="alert"
               className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs font-semibold text-red-700"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-              <span>{formError}</span>
+              <span>
+                {formError || 'Too many requests.'}
+                {rateLimit.isBlocked && (
+                  <span className="mt-0.5 block font-mono text-[11px] font-bold text-red-800">
+                    Try again in {rateLimit.formatted}
+                  </span>
+                )}
+              </span>
             </div>
           )}
 
-          <Auth3DSubmitButton submitting={submitting} label="Send OTP to Email" />
+          <Auth3DSubmitButton
+            submitting={submitting}
+            disabled={rateLimit.isBlocked}
+            label="Send OTP to Email"
+          />
         </form>
       )}
 
@@ -313,17 +329,28 @@ export default function ForgotPasswordPage() {
             reducedMotion={reducedMotion}
           />
 
-          {formError && (
+          {(formError || rateLimit.isBlocked) && (
             <div
               role="alert"
               className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs font-semibold text-red-700"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-              <span>{formError}</span>
+              <span>
+                {formError || 'Too many requests.'}
+                {rateLimit.isBlocked && (
+                  <span className="mt-0.5 block font-mono text-[11px] font-bold text-red-800">
+                    Try again in {rateLimit.formatted}
+                  </span>
+                )}
+              </span>
             </div>
           )}
 
-          <Auth3DSubmitButton submitting={submitting} label="Verify OTP" />
+          <Auth3DSubmitButton
+            submitting={submitting}
+            disabled={rateLimit.isBlocked}
+            label="Verify OTP"
+          />
 
           <div className="flex items-center justify-between text-xs font-semibold">
             <button
@@ -339,7 +366,7 @@ export default function ForgotPasswordPage() {
             </button>
             <button
               type="button"
-              disabled={cooldown > 0 || submitting}
+              disabled={cooldown > 0 || submitting || rateLimit.isBlocked}
               onClick={handleRequestOtp}
               className="inline-flex cursor-pointer items-center gap-1 text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400"
             >
@@ -392,13 +419,20 @@ export default function ForgotPasswordPage() {
             reducedMotion={reducedMotion}
           />
 
-          {formError && (
+          {(formError || rateLimit.isBlocked) && (
             <div
               role="alert"
               className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs font-semibold text-red-700"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
-              <span>{formError}</span>
+              <span>
+                {formError || 'Too many requests.'}
+                {rateLimit.isBlocked && (
+                  <span className="mt-0.5 block font-mono text-[11px] font-bold text-red-800">
+                    Try again in {rateLimit.formatted}
+                  </span>
+                )}
+              </span>
             </div>
           )}
 
@@ -412,7 +446,11 @@ export default function ForgotPasswordPage() {
             </div>
           )}
 
-          <Auth3DSubmitButton submitting={submitting} label="Update Password" />
+          <Auth3DSubmitButton
+            submitting={submitting}
+            disabled={rateLimit.isBlocked}
+            label="Update Password"
+          />
         </form>
       )}
 
