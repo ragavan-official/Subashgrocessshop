@@ -26,7 +26,7 @@ const escapeHtml = (str) =>
 
 /**
  * Sends a 6-digit password-reset OTP via Resend Email API.
- * Requires RESEND_API_KEY in server/.env (and optional RESEND_FROM).
+ * Requires RESEND_API_KEY in server/.env (and optional EMAIL_FROM / RESEND_FROM).
  */
 const sendEmailOtp = async ({ email, name, otp }) => {
   const recipient = String(email || '').trim().toLowerCase();
@@ -55,7 +55,9 @@ const sendEmailOtp = async ({ email, name, otp }) => {
   }
 
   const from = (
-    process.env.RESEND_FROM || 'Subash Groceries Shop <onboarding@resend.dev>'
+    process.env.EMAIL_FROM ||
+    process.env.RESEND_FROM ||
+    'Subash Groceries Shop <noreply@ssgroceryshop.com>'
   ).trim();
   const safeName = escapeHtml(name || 'Customer');
 

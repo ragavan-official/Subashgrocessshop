@@ -20,8 +20,8 @@ services:
         value: https://subash-groceries-shop.onrender.com
       - key: RESEND_API_KEY
         sync: false
-      - key: RESEND_FROM
-        value: Subash Groceries Shop <onboarding@resend.dev>
+      - key: EMAIL_FROM
+        value: Subash Groceries Shop <noreply@ssgroceryshop.com>
       - key: SHOP_WHATSAPP
         sync: false
 
