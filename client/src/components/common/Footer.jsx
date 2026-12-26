@@ -20,7 +20,7 @@ export default function Footer() {
   return (
     <footer
       id="contact-us"
-      className="relative mt-16 scroll-mt-16 overflow-hidden border-t border-[#22C55E]/20 bg-gradient-to-br from-[#0B1F14] via-[#0F2A1B] to-[#08170F] pb-[calc(6rem+env(safe-area-inset-bottom,0px))] text-[#F6EEDC] md:mt-20 md:pb-[calc(2rem+env(safe-area-inset-bottom,0px))]"
+      className="relative mt-16 scroll-mt-28 overflow-hidden border-t border-[#22C55E]/20 bg-gradient-to-br from-[#0B1F14] via-[#0F2A1B] to-[#08170F] pb-[calc(6rem+env(safe-area-inset-bottom,0px))] text-[#F6EEDC] md:mt-20 md:scroll-mt-[4.25rem] md:pb-[calc(2rem+env(safe-area-inset-bottom,0px))]"
     >
       {/* Subtle ambient emerald & amber glow matching the brand story stage */}
       <div

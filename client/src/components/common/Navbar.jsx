@@ -64,24 +64,30 @@ export default function Navbar() {
   const [overDarkStage, setOverDarkStage] = useState(location.pathname === '/');
 
   const searchWrapRef = useRef(null);
+  const mobileSearchWrapRef = useRef(null);
   const profileWrapRef = useRef(null);
 
-  // Switch seamlessly between dark emerald glass over ScrollStoryHome and light frosted glass below / other routes
+  // Switch smoothly between dark emerald header over ScrollStoryHome and light frosted header below / other routes
   useEffect(() => {
-    const updateTheme = () => {
-      if (location.pathname !== '/') {
-        setOverDarkStage(false);
-        return;
-      }
-      const threshold = Math.max(200, window.innerHeight - 130);
-      setOverDarkStage(window.scrollY < threshold);
+    let rafId = null;
+    const computeTheme = () => {
+      rafId = null;
+      const next =
+        location.pathname === '/'
+          ? window.scrollY < Math.max(200, window.innerHeight - 130)
+          : false;
+      setOverDarkStage((prev) => (prev === next ? prev : next));
     };
-    updateTheme();
-    window.addEventListener('scroll', updateTheme, { passive: true });
-    window.addEventListener('resize', updateTheme, { passive: true });
+    const onScrollOrResize = () => {
+      if (rafId === null) rafId = requestAnimationFrame(computeTheme);
+    };
+    computeTheme();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateTheme);
-      window.removeEventListener('resize', updateTheme);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, [location.pathname]);
 
@@ -96,7 +102,9 @@ export default function Navbar() {
   // Close dropdowns on outside click
   useEffect(() => {
     const onDocClick = (e) => {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+      const inDesktopSearch = searchWrapRef.current?.contains(e.target);
+      const inMobileSearch = mobileSearchWrapRef.current?.contains(e.target);
+      if (!inDesktopSearch && !inMobileSearch) {
         setSearchFocused(false);
         setActiveSuggestion(-1);
       }
@@ -251,11 +259,12 @@ export default function Navbar() {
 
   const renderSuggestions = () => (
     <motion.div
-      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+      initial={{ opacity: 0, y: -6, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 6, scale: 0.98 }}
-      transition={{ duration: 0.16 }}
-      className={`absolute inset-x-0 top-[calc(100%+10px)] z-[60] overflow-hidden rounded-2xl ${dropdownClasses}`}
+      exit={{ opacity: 0, y: -4, scale: 0.985, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      style={{ transformOrigin: 'top center' }}
+      className={`absolute inset-x-0 top-[calc(100%+8px)] z-[60] max-h-[60dvh] overflow-y-auto rounded-2xl will-change-transform ${dropdownClasses}`}
     >
       {!searchText.trim() ? (
         <div className="p-3.5">
@@ -409,9 +418,9 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 h-16 transition-colors duration-300 sm:h-[4.25rem] md:backdrop-blur-md ${headerClasses}`}
+      className={`sticky top-0 z-50 transition-[background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:h-[4.25rem] md:backdrop-blur-md ${headerClasses}`}
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-4">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 md:h-full lg:gap-4">
         {/* Brand */}
         <Link to="/" className="group flex shrink-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_8px_22px_rgba(34,197,94,0.3)] ring-1 ring-brand-200/80 transition-transform duration-200 group-hover:scale-105 sm:h-[52px] sm:w-[52px]">
@@ -528,7 +537,7 @@ export default function Navbar() {
                 key={to}
                 to={to}
                 onClick={to === '/track' ? handleTrackClick : undefined}
-                className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-bold transition-colors xl:px-3.5 ${
+                className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-bold transition-colors duration-300 ease-out xl:px-3.5 ${
                   active
                     ? isDark
                       ? 'text-[#0B1F14]'
@@ -541,8 +550,8 @@ export default function Navbar() {
                 {active && (
                   <motion.span
                     layoutId="navbar-active-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className={`absolute inset-0 rounded-full ${
+                    transition={{ type: 'spring', stiffness: 340, damping: 34, mass: 0.75 }}
+                    className={`absolute inset-0 rounded-full will-change-transform transition-[background-color,box-shadow] duration-300 ease-out ${
                       isDark
                         ? 'bg-[#22C55E] shadow-[0_4px_14px_rgba(34,197,94,0.4)]'
                         : 'bg-brand-600 shadow-sm'
@@ -592,13 +601,12 @@ export default function Navbar() {
             <PhoneCall className="h-4 w-4" />
           </a>
 
-          {/* Cart Pill (live count + live total when non-empty) */}
-          <motion.button
+          {/* Cart Pill (live count) */}
+          <button
             type="button"
-            whileTap={{ scale: 0.94 }}
             onClick={() => setDrawerOpen(true)}
             aria-label="Open cart drawer"
-            className={`relative inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-bold transition ${
+            className={`relative inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-bold transition-[transform,background-color,color,box-shadow] duration-200 ease-out active:scale-95 ${
               isDark
                 ? 'bg-[#F59E0B] text-[#0B1F14] shadow-[0_8px_22px_rgba(245,158,11,0.3)] hover:bg-[#fbbf24]'
                 : 'bg-brand-600 text-white shadow-glow hover:bg-brand-700'
@@ -607,13 +615,13 @@ export default function Navbar() {
             <ShoppingCart className="h-4 w-4" strokeWidth={2.4} />
             <span className="hidden sm:inline">Cart</span>
             <span
-              className={`flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-extrabold ${
+              className={`flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-extrabold transition-colors duration-200 ${
                 isDark ? 'bg-[#0B1F14] text-[#F6EEDC]' : 'bg-accent-500 text-white'
               }`}
             >
               {cart.totalItems}
             </span>
-          </motion.button>
+          </button>
 
           {/* Profile Dropdown (consolidates Profile, Orders, Admin, Logout!) */}
           {isAuthenticated ? (
@@ -635,7 +643,7 @@ export default function Navbar() {
                 </span>
                 <span className="max-w-[84px] truncate">{user?.name?.split(' ')[0]}</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 opacity-65 transition-transform ${
+                  className={`h-3.5 w-3.5 opacity-65 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     profileOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -644,11 +652,12 @@ export default function Navbar() {
               <AnimatePresence>
                 {profileOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                    transition={{ duration: 0.16 }}
-                    className={`absolute right-0 top-[calc(100%+10px)] z-[60] w-56 overflow-hidden rounded-2xl p-1.5 ${dropdownClasses}`}
+                    exit={{ opacity: 0, y: -4, scale: 0.975, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ transformOrigin: 'top right' }}
+                    className={`absolute right-0 top-[calc(100%+10px)] z-[60] w-56 overflow-hidden rounded-2xl p-1.5 will-change-transform ${dropdownClasses}`}
                   >
                     <div
                       className={`mb-1 border-b px-3 py-2 ${
@@ -747,124 +756,113 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile Menu Toggle with smooth icon crossfade/rotate */}
           <button
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => {
+              setSearchFocused(false);
+              setMenuOpen((v) => !v);
+            }}
             aria-label="Toggle menu"
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition md:hidden ${
+            aria-expanded={menuOpen}
+            className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition-[transform,background-color,border-color,color] duration-200 active:scale-95 md:hidden ${
               isDark
                 ? 'border-[#F6EEDC]/20 bg-[#12301f] text-[#F6EEDC]'
                 : 'border-slate-200 bg-white text-slate-700'
             }`}
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={menuOpen ? 'close' : 'open'}
+                initial={{ opacity: 0, rotate: menuOpen ? -45 : 45, scale: 0.8 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: menuOpen ? 45 : -45, scale: 0.8 }}
+                transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-center"
+              >
+                {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </motion.span>
+            </AnimatePresence>
           </button>
         </div>
       </div>
 
-      {/* Mobile expandable search (with live suggestions!) + links */}
+      {/* Always-visible Mobile Search Bar (with live product suggestions) */}
+      <div ref={mobileSearchWrapRef} className="relative px-3 pb-2.5 pt-0.5 md:hidden">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitSearch();
+          }}
+          className="relative"
+        >
+          <Search
+            className={`pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors ${
+              searchFocused
+                ? 'text-brand-500'
+                : isDark
+                ? 'text-[#F6EEDC]/55'
+                : 'text-slate-400'
+            }`}
+          />
+          <input
+            type="text"
+            value={searchText}
+            onFocus={() => {
+              setMenuOpen(false);
+              setSearchFocused(true);
+            }}
+            onChange={(e) => {
+              setSearchText(e.target.value);
+              setSearchFocused(true);
+            }}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Search tomatoes, milk, bread..."
+            aria-label="Search groceries"
+            autoComplete="off"
+            className={`h-10 w-full rounded-full pl-10 pr-9 text-sm outline-none transition ${
+              isDark
+                ? 'border border-[#F6EEDC]/20 bg-[#12301f] text-[#F6EEDC] placeholder:text-[#F6EEDC]/50 focus:border-[#22C55E] focus:ring-2 focus:ring-[#22C55E]/25'
+                : 'border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100'
+            }`}
+          />
+          {searchText && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchText('');
+                setSuggestions([]);
+              }}
+              aria-label="Clear search"
+              className={`absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 transition ${
+                isDark
+                  ? 'text-[#F6EEDC]/65 hover:bg-[#19462c] hover:text-white'
+                  : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
+              }`}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </form>
+
+        <AnimatePresence>{searchFocused && renderSuggestions()}</AnimatePresence>
+      </div>
+
+      {/* Mobile overlay drawer animated strictly with GPU transform + opacity (zero layout reflow!) */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            className={`overflow-visible border-t md:hidden ${
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-6.75rem)] overflow-y-auto border-t shadow-2xl md:hidden ${
               isDark
                 ? 'border-[#22C55E]/20 bg-[#0B1F14] text-[#F6EEDC]'
                 : 'border-slate-200 bg-white text-slate-900'
             }`}
           >
             <div className="space-y-3 px-4 py-4">
-              <div className="relative">
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    submitSearch();
-                  }}
-                  className="relative"
-                >
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
-                  <input
-                    type="text"
-                    value={searchText}
-                    onFocus={() => setSearchFocused(true)}
-                    onChange={(e) => {
-                      setSearchText(e.target.value);
-                      setSearchFocused(true);
-                    }}
-                    placeholder="Search groceries..."
-                    className={`w-full rounded-full py-2.5 pl-10 pr-9 text-sm outline-none ${
-                      isDark
-                        ? 'border border-[#F6EEDC]/20 bg-[#12301f] text-[#F6EEDC] placeholder:text-[#F6EEDC]/45 focus:border-[#22C55E]'
-                        : 'border border-slate-200 bg-slate-50 text-slate-800 focus:border-brand-500 focus:bg-white'
-                    }`}
-                  />
-                  {searchText && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchText('');
-                        setSuggestions([]);
-                      }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 opacity-60"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
-                </form>
-
-                {/* Mobile inline live results */}
-                {searchText.trim() && (
-                  <div className={`mt-2 overflow-hidden rounded-2xl ${dropdownClasses}`}>
-                    {searching ? (
-                      <div className="flex items-center justify-center gap-2 py-4 text-xs font-semibold opacity-75">
-                        <Loader2 className="h-4 w-4 animate-spin text-brand-500" />
-                        Searching...
-                      </div>
-                    ) : visibleSuggestions.length === 0 ? (
-                      <p className="py-4 text-center text-xs opacity-70">No matching products</p>
-                    ) : (
-                      <ul className={`divide-y ${isDark ? 'divide-[#F6EEDC]/10' : 'divide-slate-100'}`}>
-                        {visibleSuggestions.slice(0, 4).map((product) => (
-                          <li key={product._id}>
-                            <div
-                              onClick={() => {
-                                setMenuOpen(false);
-                                navigate(`/product/${product._id}`);
-                              }}
-                              className="flex items-center gap-3 px-3 py-2"
-                            >
-                              <img
-                                src={getImageUrl(product.image)}
-                                alt={product.name}
-                                className="h-10 w-10 rounded-lg bg-white object-cover"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-bold">{product.name}</p>
-                                <p className="text-[11px] opacity-65">
-                                  {product.unit} · {formatRs(getEffectivePrice(product))}
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                disabled={!product.isAvailable || product.stock <= 0}
-                                onClick={(e) => handleQuickAdd(e, product)}
-                                className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white disabled:opacity-40"
-                              >
-                                <Plus className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-              </div>
-
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   to="/"

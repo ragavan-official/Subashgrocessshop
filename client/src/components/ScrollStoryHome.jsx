@@ -668,7 +668,7 @@ export default function ScrollStoryHome() {
     <section
       ref={stageRef}
       aria-label="Subash Groceries interactive story"
-      className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#0B1F14] text-[#F6EEDC]"
+      className="relative h-[calc(100dvh-6.75rem)] w-full overflow-hidden bg-[#0B1F14] text-[#F6EEDC] md:h-[calc(100dvh-4.25rem)]"
     >
       {/* Static radial-gradient layers crossfaded via opacity only (avoid holding 4 full-screen GPU layers in mobile RAM) */}
       {[
