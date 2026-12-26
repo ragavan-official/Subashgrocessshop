@@ -62,7 +62,7 @@ export default function CartDrawer() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 z-[70] bg-slate-900/45 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[70] bg-slate-900/50 md:backdrop-blur-[2px]"
           />
 
           {/* Slide-in drawer */}

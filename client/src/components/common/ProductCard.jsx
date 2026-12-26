@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Plus, Minus, ShoppingCart, Loader2 } from 'lucide-react';
 import { SpotlightCard } from '../reactbits';
 import { useCart } from '../../context/CartContext';
@@ -11,7 +10,7 @@ import {
   getImageUrl,
 } from '../../utils/format';
 
-export default function ProductCard({ product }) {
+function ProductCard({ product }) {
   const { addToCart, updateQuantity, getItemQuantity } = useCart();
   const [busy, setBusy] = useState(false);
 
@@ -145,40 +144,37 @@ export default function ProductCard({ product }) {
 
             {qty > 0 && !outOfStock ? (
               <div className="flex shrink-0 items-center rounded-md bg-brand-600 text-white shadow-sm sm:rounded-lg">
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.85 }}
                   disabled={busy}
                   onClick={(e) => handleQtyChange(e, qty - 1)}
                   aria-label="Decrease quantity"
-                  className="flex h-6 w-5 items-center justify-center rounded-l-md hover:bg-brand-700 disabled:opacity-60 sm:h-7 sm:w-7 sm:rounded-l-lg"
+                  className="flex h-6 w-5 items-center justify-center rounded-l-md transition-transform active:scale-90 hover:bg-brand-700 disabled:opacity-60 sm:h-7 sm:w-7 sm:rounded-l-lg"
                 >
                   <Minus className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                </motion.button>
+                </button>
                 <span className="min-w-[14px] text-center text-[10px] font-extrabold sm:min-w-[18px] sm:text-[11px]">
                   {busy ? <Loader2 className="mx-auto h-2.5 w-2.5 animate-spin sm:h-3 sm:w-3" /> : qty}
                 </span>
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.85 }}
                   disabled={busy || qty >= activeStock}
                   onClick={(e) => handleQtyChange(e, qty + 1)}
                   aria-label="Increase quantity"
-                  className="flex h-6 w-5 items-center justify-center rounded-r-md hover:bg-brand-700 disabled:opacity-50 sm:h-7 sm:w-7 sm:rounded-r-lg"
+                  className="flex h-6 w-5 items-center justify-center rounded-r-md transition-transform active:scale-90 hover:bg-brand-700 disabled:opacity-50 sm:h-7 sm:w-7 sm:rounded-r-lg"
                 >
                   <Plus className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                </motion.button>
+                </button>
               </div>
             ) : (
-              <motion.button
+              <button
                 type="button"
-                whileTap={!outOfStock ? { scale: 0.9 } : undefined}
                 disabled={outOfStock || busy}
                 onClick={handleAdd}
-                className={`inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded-md px-1.5 text-[10px] font-bold transition sm:h-7 sm:gap-1 sm:rounded-lg sm:px-2.5 sm:text-[11px] ${
+                className={`inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded-md px-1.5 text-[10px] font-bold transition-[transform,background-color,border-color] sm:h-7 sm:gap-1 sm:rounded-lg sm:px-2.5 sm:text-[11px] ${
                   outOfStock
                     ? 'cursor-not-allowed bg-slate-100 text-slate-400'
-                    : 'border border-brand-600 bg-brand-600 text-white shadow-sm hover:border-brand-700 hover:bg-brand-700 active:bg-brand-800'
+                    : 'border border-brand-600 bg-brand-600 text-white shadow-sm hover:border-brand-700 hover:bg-brand-700 active:scale-90 active:bg-brand-800'
                 }`}
               >
                 {busy ? (
@@ -191,7 +187,7 @@ export default function ProductCard({ product }) {
                     Add
                   </>
                 )}
-              </motion.button>
+              </button>
             )}
           </div>
         </div>
@@ -199,3 +195,5 @@ export default function ProductCard({ product }) {
     </SpotlightCard>
   );
 }
+
+export default memo(ProductCard);

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { canHover, subscribeCanHover } from '../../utils/device';
 
 export default function TiltedCard({
   children,
@@ -11,23 +12,18 @@ export default function TiltedCard({
   const glareRef = useRef(null);
   const rafRef = useRef(null);
   const nextRef = useRef({ rx: 0, ry: 0, gx: 0, gy: 0 });
-  const canHoverRef = useRef(false);
+  const [hoverEnabled, setHoverEnabled] = useState(canHover);
 
   useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    canHoverRef.current = mq.matches;
-    const onChange = (e) => {
-      canHoverRef.current = e.matches;
-    };
-    mq.addEventListener('change', onChange);
+    const unsub = subscribeCanHover(setHoverEnabled);
     return () => {
-      mq.removeEventListener('change', onChange);
+      unsub();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   const handleMove = (e) => {
-    if (!canHoverRef.current || !cardRef.current) return;
+    if (!hoverEnabled || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
@@ -70,19 +66,21 @@ export default function TiltedCard({
     <div
       ref={cardRef}
       onClick={onClick}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onMouseMove={hoverEnabled ? handleMove : undefined}
+      onMouseLeave={hoverEnabled ? handleLeave : undefined}
       className={`relative overflow-hidden rounded-2xl ${className}`}
     >
       {children}
-      <div
-        ref={glareRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-1/2 rounded-full opacity-0 transition-opacity duration-200"
-        style={{
-          background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.75), transparent 58%)',
-        }}
-      />
+      {hoverEnabled && (
+        <div
+          ref={glareRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-1/2 rounded-full opacity-0 transition-opacity duration-200"
+          style={{
+            background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.75), transparent 58%)',
+          }}
+        />
+      )}
     </div>
   );
 }

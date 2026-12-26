@@ -15,12 +15,12 @@ export default function GradientText({
     return (
       <div className={`relative inline-flex items-center justify-center rounded-full p-[1.5px] overflow-hidden ${className}`}>
         <div
-          className="absolute inset-0 animate-gradient"
+          className="absolute inset-0 md:animate-gradient"
           style={gradientStyle}
         />
         <span className="relative z-10 rounded-full bg-white/95 px-4 py-1 text-sm font-semibold">
           <span
-            className="bg-clip-text text-transparent animate-gradient"
+            className="bg-clip-text text-transparent md:animate-gradient"
             style={gradientStyle}
           >
             {children}
@@ -32,7 +32,7 @@ export default function GradientText({
 
   return (
     <span
-      className={`inline-block bg-clip-text text-transparent animate-gradient ${className}`}
+      className={`inline-block bg-clip-text text-transparent md:animate-gradient ${className}`}
       style={gradientStyle}
     >
       {children}

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { canHover, subscribeCanHover } from '../../utils/device';
 
 export default function Magnet({
   children,
@@ -11,17 +12,12 @@ export default function Magnet({
   const innerRef = useRef(null);
   const rafRef = useRef(null);
   const targetRef = useRef({ x: 0, y: 0, active: false });
-  const canHoverRef = useRef(false);
+  const [hoverEnabled, setHoverEnabled] = useState(canHover);
 
   useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    canHoverRef.current = mq.matches;
-    const onChange = (e) => {
-      canHoverRef.current = e.matches;
-    };
-    mq.addEventListener('change', onChange);
+    const unsub = subscribeCanHover(setHoverEnabled);
     return () => {
-      mq.removeEventListener('change', onChange);
+      unsub();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
@@ -37,7 +33,7 @@ export default function Magnet({
   };
 
   const handleMouseMove = (e) => {
-    if (disabled || !canHoverRef.current || !ref.current) return;
+    if (disabled || !hoverEnabled || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const distX = e.clientX - (rect.left + rect.width / 2);
     const distY = e.clientY - (rect.top + rect.height / 2);
@@ -61,11 +57,11 @@ export default function Magnet({
   return (
     <div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseMove={hoverEnabled ? handleMouseMove : undefined}
+      onMouseLeave={hoverEnabled ? handleMouseLeave : undefined}
       className={`inline-block ${className}`}
     >
-      <div ref={innerRef} className="will-change-transform">
+      <div ref={innerRef} className={hoverEnabled ? 'will-change-transform' : undefined}>
         {children}
       </div>
     </div>

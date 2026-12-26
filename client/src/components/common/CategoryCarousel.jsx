@@ -37,7 +37,10 @@ export default function CategoryCarousel({ title, subtitle, categoryName, produc
   if (!products.length) return null;
 
   return (
-    <section className="mt-7 sm:mt-12">
+    <section
+      className="mt-7 sm:mt-12"
+      style={{ contain: 'layout style', contentVisibility: 'auto', containIntrinsicSize: 'auto 340px' }}
+    >
       {/* Clean Header */}
       <div className="mb-2.5 sm:mb-4">
         <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-2xl">

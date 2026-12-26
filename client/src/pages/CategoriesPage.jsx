@@ -189,7 +189,7 @@ export default function CategoriesPage() {
                 onClick={() => selectCategory('All')}
                 className={`flex flex-col items-center justify-center rounded-xl p-1.5 text-center transition sm:rounded-2xl sm:p-3 ${
                   selectedCategory === 'All'
-                    ? 'bg-brand-600/90 text-white shadow-glow backdrop-blur-md ring-1 ring-white/40'
+                    ? 'bg-brand-600/95 text-white shadow-glow ring-1 ring-white/40'
                     : 'glass-card text-slate-700'
                 }`}
               >

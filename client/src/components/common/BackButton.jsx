@@ -18,7 +18,7 @@ export default function BackButton({
 
   const baseClasses =
     variant === 'pill'
-      ? 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
+      ? 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
       : 'inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition hover:text-brand-700';
 
   const content = (

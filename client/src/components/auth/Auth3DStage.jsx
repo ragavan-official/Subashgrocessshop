@@ -423,7 +423,7 @@ export function Auth3DStage({
       <div
         ref={bgGlowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-12 will-change-transform"
+        className="pointer-events-none absolute -inset-12 md:will-change-transform"
         style={{
           background:
             'radial-gradient(ellipse 48% 58% at 14% 48%, rgba(74, 222, 128, 0.42), transparent 68%), radial-gradient(ellipse 44% 46% at 88% 16%, rgba(251, 146, 60, 0.36), transparent 66%), radial-gradient(ellipse 58% 42% at 50% 94%, rgba(167, 243, 208, 0.55), transparent 70%)',
@@ -441,7 +441,7 @@ export function Auth3DStage({
             ref={(el) => {
               itemRefs.current[idx] = el;
             }}
-            className={`absolute will-change-transform ${item.className}`}
+            className={`absolute md:will-change-transform ${item.className}`}
           >
             <div
               className="auth-float h-full w-full"
@@ -475,7 +475,7 @@ export function Auth3DStage({
             {/* Mouse-tilt 3D card wrapper (flat child plane keeps cursor/click hit-testing exact in all browsers) */}
             <div
               ref={cardRef}
-              className="relative rounded-[2rem] p-6 will-change-transform sm:p-8"
+              className="relative rounded-[2rem] p-6 md:will-change-transform sm:p-8"
             >
               {/* Separate Glass Background Plane (z-0, pointer-events-none) */}
               <div
@@ -485,7 +485,7 @@ export function Auth3DStage({
                 <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95" />
                 <div
                   ref={sheenRef}
-                  className="pointer-events-none absolute -left-[40%] -top-[40%] h-[180%] w-[180%] opacity-0 transition-opacity duration-200 will-change-transform"
+                  className="pointer-events-none absolute -left-[40%] -top-[40%] h-[180%] w-[180%] opacity-0 transition-opacity duration-200 md:will-change-transform"
                   style={{
                     background:
                       'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.42), transparent 55%)',
@@ -504,7 +504,7 @@ export function Auth3DStage({
                 <div className="pointer-events-none relative mb-5 text-center">
                   <div
                     ref={logoLayerRef}
-                    className="mx-auto mb-3.5 w-fit will-change-transform"
+                    className="mx-auto mb-3.5 w-fit md:will-change-transform"
                   >
                     <div className="auth-logo-bounce flex h-28 w-28 items-center justify-center overflow-hidden rounded-3xl bg-white p-1.5 shadow-[0_16px_32px_-6px_rgba(22,163,74,0.34),0_6px_0_rgba(22,163,74,0.22),inset_0_2px_2px_rgba(255,255,255,0.95)] ring-1 ring-brand-200/80 sm:h-32 sm:w-32">
                       <img
@@ -515,7 +515,7 @@ export function Auth3DStage({
                     </div>
                   </div>
 
-                  <div ref={headingLayerRef} className="will-change-transform">
+                  <div ref={headingLayerRef} className="md:will-change-transform">
                     <h1 className={`text-2xl font-extrabold tracking-tight sm:text-3xl ${headingClass}`}>
                       {heading}
                     </h1>

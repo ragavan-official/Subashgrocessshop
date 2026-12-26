@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { TiltedCard } from '../reactbits';
 import { getImageUrl } from '../../utils/format';
 
-export default function CategoryCard({ category, active = false, onClick }) {
+function CategoryCard({ category, active = false, onClick }) {
   return (
     <TiltedCard maxTilt={9} scale={1.04} onClick={onClick} className="cursor-pointer">
       <div
@@ -34,3 +35,5 @@ export default function CategoryCard({ category, active = false, onClick }) {
     </TiltedCard>
   );
 }
+
+export default memo(CategoryCard);

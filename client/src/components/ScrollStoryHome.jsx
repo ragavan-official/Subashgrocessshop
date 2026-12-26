@@ -670,7 +670,7 @@ export default function ScrollStoryHome() {
       aria-label="Subash Groceries interactive story"
       className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#0B1F14] text-[#F6EEDC]"
     >
-      {/* Static radial-gradient layers crossfaded via GPU opacity only (zero gradient repaints) */}
+      {/* Static radial-gradient layers crossfaded via opacity only (avoid holding 4 full-screen GPU layers in mobile RAM) */}
       {[
         'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(34,197,94,0.2), transparent 72%), radial-gradient(circle at 12% 16%, rgba(245,158,11,0.1), transparent 40%)',
         'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(34,197,94,0.24), transparent 72%), radial-gradient(circle at 86% 20%, rgba(245,158,11,0.14), transparent 42%)',
@@ -684,7 +684,6 @@ export default function ScrollStoryHome() {
           style={{
             background: bg,
             opacity: stage === idx ? 1 : 0,
-            willChange: 'opacity',
           }}
         />
       ))}
@@ -1243,7 +1242,7 @@ export default function ScrollStoryHome() {
       {/* =======================================================
           BOTTOM NAVIGATION BAR: Backward / Step Counter / Forward
       ======================================================== */}
-      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit items-center gap-2 rounded-full border-2 border-[#22C55E]/40 bg-[#07160e]/95 px-2.5 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.6)] backdrop-blur-sm md:bottom-5 md:gap-3">
+      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit items-center gap-2 rounded-full border-2 border-[#22C55E]/40 bg-[#07160e] px-2.5 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.6)] md:bottom-5 md:gap-3 md:bg-[#07160e]/95 md:backdrop-blur-sm">
         <button
           type="button"
           onClick={stepBackward}

@@ -6,7 +6,7 @@ export default function Dock({ items = [], className = '' }) {
       aria-label="Mobile navigation"
       className={`fixed bottom-2.5 left-1/2 z-40 max-w-[calc(100vw-0.75rem)] -translate-x-1/2 md:hidden ${className}`}
     >
-      <div className="flex items-center gap-0.5 rounded-2xl border border-brand-200/80 bg-white/95 px-1.5 py-1 shadow-[0_12px_32px_rgba(15,23,42,0.16)] backdrop-blur-md sm:gap-1 sm:px-2 sm:py-1.5">
+      <div className="flex items-center gap-0.5 rounded-2xl border border-brand-200/80 bg-white/95 px-1.5 py-1 shadow-[0_10px_28px_rgba(15,23,42,0.16)] sm:gap-1 sm:px-2 sm:py-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = item.active;

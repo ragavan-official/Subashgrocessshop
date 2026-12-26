@@ -58,7 +58,7 @@ export function ToastProvider({ children }) {
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, x: 48, scale: 0.94 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-4 py-3 shadow-lg backdrop-blur-md ${styles}`}
+                className={`pointer-events-auto flex items-start gap-2.5 rounded-2xl border px-4 py-3 shadow-lg ${styles}`}
               >
                 <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
                 <p className="flex-1 text-sm font-semibold leading-snug">{item.message}</p>

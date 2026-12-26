@@ -137,7 +137,7 @@ export default function AdminLayout() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
+              className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
             />
             <motion.aside
               initial={{ x: '-100%' }}
@@ -158,7 +158,7 @@ export default function AdminLayout() {
 
       {/* Main content area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/90 px-3 backdrop-blur-md sm:h-16 sm:px-6 lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/95 px-3 sm:h-16 sm:px-6 lg:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -193,7 +193,7 @@ export default function AdminLayout() {
         <nav
           aria-label="Admin mobile navigation"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 lg:hidden"
         >
           <div className="mx-auto grid max-w-md grid-cols-5 px-1 py-1">
             {[
