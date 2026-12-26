@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#c2410c" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="400" height="400" rx="36" fill="url(#bg)"/>
+  <circle cx="200" cy="175" r="145" fill="url(#glow)"/>
+  <circle cx="330" cy="70" r="46" fill="#ffffff" fill-opacity="0.28"/>
+  <circle cx="66" cy="316" r="62" fill="#c2410c" fill-opacity="0.08"/>
+  <ellipse cx="200" cy="288" rx="88" ry="16" fill="#c2410c" fill-opacity="0.16"/>
+  <g filter="url(#shadow)">
+    
+      <path d="M108 228 C126 146 274 146 292 228 C258 242 232 222 200 222 C168 222 142 242 108 228 Z" fill="#d97706"/>
+      <path d="M148 164 C162 184 162 208 152 228 M200 156 L200 222 M252 164 C238 184 238 208 248 228" stroke="#92400e" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="200" cy="176" rx="22" ry="10" fill="#fcd34d" opacity="0.6"/>
+    
+  </g>
+  
+  <g transform="translate(322, 42)">
+          <rect x="-48" y="-16" width="96" height="32" rx="16" fill="#c2410c" fill-opacity="0.92"/>
+          <text x="0" y="5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#ffffff">4 pcs</text>
+        </g>
+</svg>

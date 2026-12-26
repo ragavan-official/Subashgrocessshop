@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="46%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" rx="34" fill="url(#bg)"/>
+  <circle cx="200" cy="175" r="142" fill="url(#glow)"/>
+  <circle cx="332" cy="74" r="44" fill="#ffffff" fill-opacity="0.28"/>
+  <ellipse cx="200" cy="272" rx="76" ry="14" fill="#b45309" fill-opacity="0.14"/>
+  <g><path d="M116 218 C116 146 284 146 284 218 L274 244 C274 252 266 256 256 256 L144 256 C134 256 126 252 126 244 Z" fill="#b45309"/><path d="M130 212 C140 166 260 166 270 212 Z" fill="#f59e0b"/><path d="M168 184 L182 206 M200 176 L212 204 M232 184 L244 206" stroke="#fef3c7" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(324, 42)">
+    <rect x="-52" y="-16" width="104" height="32" rx="16" fill="#b45309" fill-opacity="0.92"/>
+    <text x="0" y="5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#ffffff">300g</text>
+  </g>
+  <g transform="translate(200, 344)">
+    <rect x="-152" y="-22" width="304" height="42" rx="21" fill="#ffffff" fill-opacity="0.88"/>
+    <text x="0" y="5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#b45309">Vanilla Sponge Cake</text>
+  </g>
+</svg>
