@@ -13,9 +13,15 @@ const app = express();
 connectDB();
 
 // CORS configuration
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const defaultOrigins = [
+  'http://localhost:5173',
+  'https://subash-groceries-shop.onrender.com',
+];
+const envOrigins = (process.env.CLIENT_URL || '')
   .split(',')
-  .map((s) => s.trim());
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 
 app.use(
   cors({

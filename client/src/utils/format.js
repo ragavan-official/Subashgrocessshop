@@ -37,11 +37,11 @@ export const getDiscountPercent = (product) => {
 };
 
 export const getImageUrl = (imagePath) => {
-  if (!imagePath) return '/uploads/prod-default.svg';
+  const serverBase = (import.meta.env.VITE_ASSET_URL || '').replace(/\/+$/, '');
+  if (!imagePath) return `${serverBase}/uploads/prod-default.svg`;
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('data:')) {
     return imagePath;
   }
-  const serverBase = import.meta.env.VITE_ASSET_URL || '';
   const normalized = imagePath.startsWith('/') ? imagePath : `/${imagePath}`;
   return `${serverBase}${normalized}`;
 };
