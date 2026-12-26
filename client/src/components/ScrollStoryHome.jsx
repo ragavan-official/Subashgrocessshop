@@ -668,7 +668,7 @@ export default function ScrollStoryHome() {
     <section
       ref={stageRef}
       aria-label="Subash Groceries interactive story"
-      className="relative h-[calc(100dvh-6.75rem)] w-full overflow-hidden bg-[#0B1F14] text-[#F6EEDC] md:h-[calc(100dvh-4.25rem)]"
+      className="relative h-[calc(100dvh-6.125rem)] w-full overflow-hidden bg-[#0B1F14] text-[#F6EEDC] md:h-[calc(100dvh-4.25rem)]"
     >
       {/* Static radial-gradient layers crossfaded via opacity only (avoid holding 4 full-screen GPU layers in mobile RAM) */}
       {[
@@ -728,15 +728,15 @@ export default function ScrollStoryHome() {
               : stage === 2
               ? 0.75
               : stage === 1 && isMobile
-              ? 0.84
+              ? 0.88
               : stage === 0 && isMobile
-              ? 0.9
+              ? 0.78
               : 1,
           y:
             stage === 0
-              ? isMobile ? -10 : 52
+              ? isMobile ? -26 : 52
               : stage === 1
-              ? isMobile ? -44 : 26
+              ? isMobile ? -18 : 26
               : stage === 3
               ? isMobile ? 4 : 18
               : 32,
@@ -828,7 +828,7 @@ export default function ScrollStoryHome() {
           ACTIVE STAGE CONTENT (Simultaneous GPU Crossfade + Slide — zero blank beat)
       ======================================================== */}
       <AnimatePresence initial={false}>
-        {/* SECTION 1 — GROCERIES INTO THE BAG */}
+        {/* SECTION 1 — GROCERIES INTO THE BAG (with Search Bar moved from Section 2) */}
         {stage === 0 && (
           <motion.div
             key="stage-0"
@@ -836,10 +836,10 @@ export default function ScrollStoryHome() {
             animate={{ opacity: 1, y: 0 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
             transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
-            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9rem] pt-4 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
+            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9.5rem] pt-3 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#22C55E] sm:text-xs">
+              <span className="inline-flex items-center gap-2 font-jost text-[10px] font-semibold uppercase tracking-[0.2em] text-[#22C55E] sm:text-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
                 Section 1 — Fresh Groceries
               </span>
@@ -848,32 +848,53 @@ export default function ScrollStoryHome() {
               </span>
             </div>
 
-            <div className="flex flex-1 flex-col justify-between py-2 md:my-auto md:grid md:flex-none md:grid-cols-12 md:items-center md:gap-4">
-              <div className="md:col-span-4">
-                <h1 className="font-castoro text-[1.45rem] leading-[1.12] text-[#F6EEDC] sm:text-4xl lg:text-[2.85rem]">
+            <div className="flex flex-1 flex-col justify-between py-1 md:my-auto md:grid md:flex-none md:grid-cols-12 md:items-center md:gap-4">
+              <div className="relative z-30 md:col-span-4">
+                <h1 className="font-castoro text-[1.35rem] leading-[1.1] text-[#F6EEDC] sm:text-4xl lg:text-[2.75rem]">
                   Groceries, packed one item at a time.
                 </h1>
-                <p className="mt-1 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F59E0B] md:hidden">
+                {/* Story Search Bar (placed in Section 1) */}
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="mt-2.5 flex max-w-sm items-center gap-1.5 rounded-full border border-[#F6EEDC]/30 bg-[#102b1c] p-1 shadow-[0_8px_22px_rgba(0,0,0,0.4)] focus-within:border-[#22C55E] sm:mt-4 sm:gap-2 sm:p-1.5"
+                >
+                  <Search className="ml-2.5 h-3.5 w-3.5 shrink-0 text-[#22C55E] sm:ml-3 sm:h-4 sm:w-4" />
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search vegetables, fruits, dairy..."
+                    aria-label="Search groceries"
+                    className="min-h-[32px] min-w-0 flex-1 bg-transparent text-xs text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/55 sm:min-h-[38px] sm:text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="min-h-[32px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-3.5 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B1F14] transition hover:bg-[#fbbf24] sm:min-h-[38px] sm:px-5 sm:text-[11px]"
+                  >
+                    Search
+                  </button>
+                </form>
+                <p className="mt-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F59E0B] md:hidden">
                   {hoveredProduct ? hoveredProduct.label : 'Tap any item above the bag'}
                 </p>
               </div>
 
-              <div className="min-h-[160px] max-h-[260px] flex-1 md:col-span-4 md:h-auto md:max-h-none md:min-h-0" />
+              <div className="min-h-[120px] max-h-[240px] flex-1 md:col-span-4 md:h-auto md:max-h-none md:min-h-0" />
 
-              <div className="md:col-span-4 md:text-right">
-                <h2 className="font-castoro text-xl leading-tight text-[#22C55E] sm:text-3xl">
+              <div className="relative z-30 md:col-span-4 md:text-right">
+                <h2 className="font-castoro text-lg leading-tight text-[#22C55E] sm:text-3xl">
                   Fresh to your door.
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#F6EEDC]/80 sm:text-sm md:ml-auto md:max-w-xs">
+                <p className="mt-1 text-[11px] leading-snug text-[#F6EEDC]/80 sm:mt-1.5 sm:text-sm sm:leading-relaxed md:ml-auto md:max-w-xs">
                   Vegetables, fruits, dairy, bakery and daily essentials — picked fresh, packed
                   carefully and delivered fast.
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate('/products')}
-                  className="mt-3.5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#22C55E] px-6 py-2.5 font-jost text-xs font-semibold uppercase tracking-[0.16em] text-[#0B1F14] shadow-[0_10px_30px_rgba(34,197,94,0.35)] transition hover:bg-[#16a34a] hover:text-white"
+                  className="mt-2.5 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-[#22C55E] px-5 py-2 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B1F14] shadow-[0_10px_28px_rgba(34,197,94,0.35)] transition hover:bg-[#16a34a] hover:text-white sm:mt-3.5 sm:min-h-[44px] sm:px-6 sm:text-xs"
                 >
-                  Order Now <ArrowRight className="h-4 w-4" />
+                  Order Now <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
               </div>
             </div>
@@ -964,41 +985,21 @@ export default function ScrollStoryHome() {
               </motion.button>
             ))}
 
-            {/* Bottom Controls: Clean 2x2 Category Grid on Mobile + Solid Search Bar */}
-            <div className="relative z-30 mx-auto w-full max-w-xl space-y-2.5 text-center">
-              <div className="grid grid-cols-2 gap-2 md:hidden">
+            {/* Bottom Controls: Clean 2x2 Category Grid on Mobile + Category List on Desktop */}
+            <div className="relative z-30 mx-auto w-full max-w-xl text-center">
+              <div className="grid grid-cols-2 gap-2.5 md:hidden">
                 {LEADER_LABELS.map((lbl) => (
                   <button
                     key={lbl.id}
                     type="button"
                     onClick={() => handleProductNav(lbl.category)}
-                    className="min-h-[38px] cursor-pointer rounded-full border border-[#22C55E]/55 bg-[#0B1F14] px-2.5 py-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F6EEDC] transition-colors active:scale-95 active:border-[#F59E0B] active:bg-[#133322]"
+                    className="min-h-[40px] cursor-pointer rounded-full border border-[#22C55E]/55 bg-[#0B1F14] px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F6EEDC] transition-colors active:scale-95 active:border-[#F59E0B] active:bg-[#133322]"
                   >
                     {lbl.text}
                   </button>
                 ))}
               </div>
-
-              <form
-                onSubmit={handleSearchSubmit}
-                className="flex items-center gap-2 rounded-full border border-[#F6EEDC]/30 bg-[#102b1c] p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)] focus-within:border-[#22C55E]"
-              >
-                <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#22C55E] sm:ml-3" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search vegetables, fruits, dairy..."
-                  className="min-h-[38px] min-w-0 flex-1 bg-transparent text-xs text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/55 sm:min-h-[40px] sm:text-sm"
-                />
-                <button
-                  type="submit"
-                  className="min-h-[38px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-4 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B1F14] transition hover:bg-[#fbbf24] sm:min-h-[40px] sm:px-5"
-                >
-                  Search
-                </button>
-              </form>
-              <p className="hidden font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC]/55 sm:block">
+              <p className="hidden font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F6EEDC]/60 md:block">
                 {DB_CATEGORIES.join(' · ')}
               </p>
             </div>

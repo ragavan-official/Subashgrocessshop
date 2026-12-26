@@ -420,10 +420,10 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-50 transition-[background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:h-[4.25rem] md:backdrop-blur-md ${headerClasses}`}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6 md:h-full lg:gap-4">
+      <div className="mx-auto flex h-[3.25rem] max-w-7xl items-center gap-2.5 px-3 sm:px-6 md:h-full md:gap-3 lg:gap-4">
         {/* Brand */}
-        <Link to="/" className="group flex shrink-0 items-center gap-2.5 sm:gap-3">
-          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_8px_22px_rgba(34,197,94,0.3)] ring-1 ring-brand-200/80 transition-transform duration-200 group-hover:scale-105 sm:h-[52px] sm:w-[52px]">
+        <Link to="/" className="group flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[0_6px_18px_rgba(34,197,94,0.28)] ring-1 ring-brand-200/80 transition-transform duration-200 group-hover:scale-105 sm:h-[52px] sm:w-[52px] sm:rounded-2xl">
             <img
               src="/logo-mark.png"
               alt="Subash Groceries Shop"
@@ -788,7 +788,7 @@ export default function Navbar() {
       </div>
 
       {/* Always-visible Mobile Search Bar (with live product suggestions) */}
-      <div ref={mobileSearchWrapRef} className="relative px-3 pb-2.5 pt-0.5 md:hidden">
+      <div ref={mobileSearchWrapRef} className="relative px-3 pb-2 pt-0.5 md:hidden">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -820,7 +820,7 @@ export default function Navbar() {
             placeholder="Search tomatoes, milk, bread..."
             aria-label="Search groceries"
             autoComplete="off"
-            className={`h-10 w-full rounded-full pl-10 pr-9 text-sm outline-none transition ${
+            className={`h-9 w-full rounded-full pl-10 pr-9 text-sm outline-none transition ${
               isDark
                 ? 'border border-[#F6EEDC]/20 bg-[#12301f] text-[#F6EEDC] placeholder:text-[#F6EEDC]/50 focus:border-[#22C55E] focus:ring-2 focus:ring-[#22C55E]/25'
                 : 'border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100'
@@ -856,7 +856,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-6.75rem)] overflow-y-auto border-t shadow-2xl md:hidden ${
+            className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-6.125rem)] overflow-y-auto border-t shadow-2xl md:hidden ${
               isDark
                 ? 'border-[#22C55E]/20 bg-[#0B1F14] text-[#F6EEDC]'
                 : 'border-slate-200 bg-white text-slate-900'

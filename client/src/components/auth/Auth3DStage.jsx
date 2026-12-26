@@ -417,7 +417,7 @@ export function Auth3DStage({
         background:
           'linear-gradient(135deg, #dcfce7 0%, #effcf3 42%, #ffedd5 78%, #ecfdf5 100%)',
       }}
-      className="relative flex min-h-[calc(100dvh-6.75rem)] w-full items-center justify-center overflow-hidden px-4 py-8 sm:px-6 sm:py-12 md:min-h-[calc(100dvh-4.25rem)]"
+      className="relative flex min-h-[calc(100dvh-6.125rem)] w-full items-center justify-center overflow-hidden px-4 py-8 sm:px-6 sm:py-12 md:min-h-[calc(100dvh-4.25rem)]"
     >
       {/* Parallax Depth Glows (light green left, warm orange top-right, pale mint bottom) */}
       <div
