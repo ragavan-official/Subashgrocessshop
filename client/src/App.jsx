@@ -45,7 +45,14 @@ function AppShell() {
       <ScrollToTop />
       {!isAdminRoute && <Navbar />}
       <main className={`flex-1 ${!isAdminRoute ? 'pb-dock-safe md:pb-0' : ''}`}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence
+          mode="wait"
+          onExitComplete={() => {
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+          }}
+        >
           <Routes location={location} key={isAdminRoute ? 'admin' : location.pathname}>
             {/* Public Storefront */}
             <Route path="/" element={<HomePage />} />
@@ -119,7 +126,14 @@ export default function App() {
         <ToastProvider>
           <AuthProvider>
             <CartProvider>
-              <AnimatePresence mode="wait">
+              <AnimatePresence
+          mode="wait"
+          onExitComplete={() => {
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+          }}
+        >
                 {showSplash ? (
                   <SplashScreen key="splash" onFinish={handleSplashFinish} />
                 ) : (

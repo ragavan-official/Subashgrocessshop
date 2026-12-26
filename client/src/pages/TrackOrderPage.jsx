@@ -108,7 +108,7 @@ export default function TrackOrderPage() {
 
   return (
     <PageTransition>
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <div id="track-section" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-6 sm:px-6 sm:py-10">
         <BackButton fallback="/" label="Back" className="mb-4" />
         <div className="glass-panel rounded-3xl p-6 sm:p-9">
           {/* Heading */}
@@ -140,7 +140,7 @@ export default function TrackOrderPage() {
                 }}
                 placeholder="Enter your Tracking ID, e.g. SG1001"
                 aria-label="Tracking ID"
-                className="min-h-[48px] w-full rounded-full border border-white/80 bg-white/80 pl-11 pr-4 text-sm font-semibold uppercase tracking-wide text-slate-900 outline-none backdrop-blur-md transition placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+                className="min-h-[48px] w-full rounded-full border border-white/80 bg-white/90 pl-11 pr-4 text-sm font-semibold uppercase tracking-wide text-slate-900 outline-none transition placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
               />
             </div>
             <button
@@ -196,15 +196,17 @@ export default function TrackOrderPage() {
                 </div>
               ) : (
                 <div className="glass-card rounded-2xl p-5">
-                  {/* Animated Rider Track */}
+                  {/* Animated Rider Track (GPU translateX) */}
                   <div className="relative h-14 w-full border-b-2 border-dashed border-brand-400/70">
                     <motion.div
-                      initial={{ left: '0%' }}
-                      animate={{ left: `calc(${riderPct}% - 28px)` }}
-                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute bottom-0.5"
+                      initial={{ x: '0%' }}
+                      animate={{ x: `${Math.max(0, Math.min(100, riderPct))}%` }}
+                      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-y-0 left-0 w-[calc(100%-4rem)] will-change-transform"
                     >
-                      <DeliveryRiderSvg className="h-12 w-16" />
+                      <div className="absolute bottom-0.5 left-0">
+                        <DeliveryRiderSvg className="h-12 w-16" />
+                      </div>
                     </motion.div>
                   </div>
 

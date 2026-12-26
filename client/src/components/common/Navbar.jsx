@@ -191,6 +191,14 @@ export default function Navbar() {
     navigate('/', { replace: true });
   };
 
+  const handleTrackClick = () => {
+    setMenuOpen(false);
+    setProfileOpen(false);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
   const handleContactClick = (e) => {
     e?.preventDefault();
     setMenuOpen(false);
@@ -519,6 +527,7 @@ export default function Navbar() {
               <Link
                 key={to}
                 to={to}
+                onClick={to === '/track' ? handleTrackClick : undefined}
                 className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-bold transition-colors xl:px-3.5 ${
                   active
                     ? isDark
@@ -558,6 +567,7 @@ export default function Navbar() {
           {/* Tablet quick track & contact buttons (md–lg) */}
           <Link
             to="/track"
+            onClick={handleTrackClick}
             title="Track Delivery"
             aria-label="Track Delivery"
             className={`hidden h-9 w-9 items-center justify-center rounded-full border transition md:flex lg:hidden ${
@@ -689,7 +699,7 @@ export default function Navbar() {
                     </Link>
                     <Link
                       to="/track"
-                      onClick={() => setProfileOpen(false)}
+                      onClick={handleTrackClick}
                       className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${
                         isDark ? 'hover:bg-[#163d27]' : 'hover:bg-slate-100'
                       }`}
@@ -876,7 +886,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   to="/track"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={handleTrackClick}
                   className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold ${
                     isDark
                       ? 'border border-[#22C55E]/40 bg-[#12301f] text-[#22C55E]'
