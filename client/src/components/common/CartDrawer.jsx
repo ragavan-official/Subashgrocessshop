@@ -137,10 +137,10 @@ export default function CartDrawer() {
                   }`}
                 >
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${freeProgress}%` }}
-                    transition={{ duration: 0.4 }}
-                    className={`h-full rounded-full ${
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: freeProgress / 100 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className={`h-full w-full origin-left rounded-full will-change-transform ${
                       belowMinOrder
                         ? 'bg-gradient-to-r from-amber-400 to-accent-500'
                         : 'bg-gradient-to-r from-brand-500 to-accent-500'

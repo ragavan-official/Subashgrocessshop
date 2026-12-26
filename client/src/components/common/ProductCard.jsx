@@ -63,7 +63,8 @@ export default function ProductCard({ product }) {
             src={getImageUrl(product.image)}
             alt={product.name}
             loading="lazy"
-            className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+            decoding="async"
+            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
               outOfStock ? 'grayscale opacity-70' : ''
             }`}
           />
@@ -77,7 +78,7 @@ export default function ProductCard({ product }) {
 
           {/* Stock badge */}
           {outOfStock ? (
-            <span className="absolute inset-x-1 bottom-1 rounded bg-slate-900/80 py-0.5 text-center text-[8.5px] font-bold text-white backdrop-blur-sm sm:inset-x-1.5 sm:bottom-1.5 sm:rounded-md sm:text-[10px]">
+            <span className="absolute inset-x-1 bottom-1 rounded bg-slate-900/85 py-0.5 text-center text-[8.5px] font-bold text-white sm:inset-x-1.5 sm:bottom-1.5 sm:rounded-md sm:text-[10px]">
               Out of Stock
             </span>
           ) : lowStock ? (
@@ -108,7 +109,7 @@ export default function ProductCard({ product }) {
                 ))}
               </select>
             ) : (
-              <span className="shrink-0 rounded border border-white/80 bg-white/65 px-1 py-0 text-[8.5px] font-semibold text-slate-600 backdrop-blur-sm sm:py-0.5 sm:text-[10px]">
+              <span className="shrink-0 rounded border border-white/80 bg-white/80 px-1 py-0 text-[8.5px] font-semibold text-slate-600 sm:py-0.5 sm:text-[10px]">
                 {activeUnit}
               </span>
             )}

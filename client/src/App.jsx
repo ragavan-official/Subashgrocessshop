@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
@@ -114,20 +114,22 @@ export default function App() {
   const handleSplashFinish = useCallback(() => setShowSplash(false), []);
 
   return (
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <CartProvider>
-            <AnimatePresence mode="wait">
-              {showSplash ? (
-                <SplashScreen key="splash" onFinish={handleSplashFinish} />
-              ) : (
-                <AppShell key="app" />
-              )}
-            </AnimatePresence>
-          </CartProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ToastProvider>
+          <AuthProvider>
+            <CartProvider>
+              <AnimatePresence mode="wait">
+                {showSplash ? (
+                  <SplashScreen key="splash" onFinish={handleSplashFinish} />
+                ) : (
+                  <AppShell key="app" />
+                )}
+              </AnimatePresence>
+            </CartProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }

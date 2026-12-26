@@ -51,13 +51,13 @@ export default function Footer() {
             {
               icon: ShieldCheck,
               title: 'Safe Payments',
-              desc: 'Cash on Delivery & UPI',
+              desc: 'Cash on Delivery',
               bg: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/30',
             },
           ].map(({ icon: Icon, title, desc, bg }) => (
             <div
               key={title}
-              className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md transition hover:border-[#22C55E]/35 hover:bg-white/[0.07]"
+              className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition-colors hover:border-[#22C55E]/35 hover:bg-white/[0.09]"
             >
               <div
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${bg}`}
@@ -75,7 +75,7 @@ export default function Footer() {
         {/* Main 2-Column Balanced Grid: Brand & Contact | Store Location Map */}
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
           {/* Left Panel: Brand + Contact Cards + Hours + Address */}
-          <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-md sm:p-7 lg:col-span-6">
+          <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.06] p-6 sm:p-7 lg:col-span-6">
             <div>
               <Link to="/" className="group inline-flex flex-wrap items-center gap-4">
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_12px_30px_rgba(34,197,94,0.34)] ring-2 ring-white/50 transition group-hover:scale-105 sm:h-28 sm:w-28">
@@ -148,7 +148,7 @@ export default function Footer() {
           </div>
 
           {/* Right Panel: Embedded Store Map Card */}
-          <div className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-md sm:p-4 lg:col-span-6">
+          <div className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-3 sm:p-4 lg:col-span-6">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#F59E0B]">

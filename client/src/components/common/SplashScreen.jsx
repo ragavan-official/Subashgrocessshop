@@ -8,10 +8,11 @@ const COVER_QUERY = '(max-aspect-ratio: 2/3), (min-aspect-ratio: 3/2)';
 
 export default function SplashScreen({ onFinish }) {
   const videoRef = useRef(null);
+  const progressBarRef = useRef(null);
   const doneRef = useRef(false);
+  const prevSrcRef = useRef('');
   const [muted, setMuted] = useState(true);
   const [needsInteraction, setNeedsInteraction] = useState(false);
-  const [progress, setProgress] = useState(0);
 
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia(PORTRAIT_QUERY).matches : false
@@ -39,6 +40,7 @@ export default function SplashScreen({ onFinish }) {
   const finishOnce = useCallback(() => {
     if (doneRef.current) return;
     doneRef.current = true;
+    videoRef.current?.pause();
     onFinish?.();
   }, [onFinish]);
 
@@ -48,8 +50,11 @@ export default function SplashScreen({ onFinish }) {
 
     const tryPlay = async () => {
       try {
-        video.load();
-        video.currentTime = 0;
+        // Only call load() when orientation flips src; avoids double download on initial mount
+        if (prevSrcRef.current && prevSrcRef.current !== videoSrc) {
+          video.load();
+        }
+        prevSrcRef.current = videoSrc;
         await video.play();
         setNeedsInteraction(false);
       } catch {
@@ -81,16 +86,17 @@ export default function SplashScreen({ onFinish }) {
 
   const handleTimeUpdate = () => {
     const video = videoRef.current;
-    if (!video || !video.duration) return;
-    setProgress(Math.min(100, (video.currentTime / video.duration) * 100));
+    if (!video || !video.duration || !progressBarRef.current) return;
+    const ratio = Math.min(1, video.currentTime / video.duration);
+    progressBarRef.current.style.transform = `scaleX(${ratio})`;
   };
 
   return (
     <motion.div
       key="splash-video"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.02 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-0 z-[200] flex h-[100dvh] w-screen items-center justify-center overflow-hidden ${
         isPortrait
           ? 'bg-gradient-to-b from-[#fbf5e6] via-[#f1fae9] to-[#5ec340]'
@@ -162,8 +168,9 @@ export default function SplashScreen({ onFinish }) {
         className="absolute inset-x-0 z-30 h-1.5 bg-black/10"
       >
         <div
-          style={{ width: `${progress}%` }}
-          className="h-full bg-gradient-to-r from-brand-500 via-brand-400 to-accent-500 transition-[width] duration-100 ease-linear"
+          ref={progressBarRef}
+          style={{ transform: 'scaleX(0)' }}
+          className="h-full w-full origin-left bg-gradient-to-r from-brand-500 via-brand-400 to-accent-500 will-change-transform"
         />
       </div>
     </motion.div>

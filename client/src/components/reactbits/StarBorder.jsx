@@ -13,14 +13,14 @@ export default function StarBorder({
       {...rest}
     >
       <span
-        className="pointer-events-none absolute -bottom-2 -right-[250%] z-0 h-[55%] w-[300%] rounded-full opacity-90 animate-star-movement-bottom"
+        className="pointer-events-none absolute -bottom-2 -right-[250%] z-0 h-[55%] w-[300%] animate-star-movement-bottom rounded-full opacity-90 will-change-transform motion-reduce:animate-none"
         style={{
           background: `radial-gradient(circle, ${color}, transparent 16%)`,
           animationDuration: speed,
         }}
       />
       <span
-        className="pointer-events-none absolute -left-[250%] -top-2 z-0 h-[55%] w-[300%] rounded-full opacity-90 animate-star-movement-top"
+        className="pointer-events-none absolute -left-[250%] -top-2 z-0 h-[55%] w-[300%] animate-star-movement-top rounded-full opacity-90 will-change-transform motion-reduce:animate-none"
         style={{
           background: `radial-gradient(circle, #4ade80, transparent 16%)`,
           animationDuration: speed,

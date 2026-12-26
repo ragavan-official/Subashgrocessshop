@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 export default function Magnet({
   children,
@@ -8,35 +8,54 @@ export default function Magnet({
   className = '',
 }) {
   const ref = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [active, setActive] = useState(false);
+  const innerRef = useRef(null);
+  const rafRef = useRef(null);
+  const targetRef = useRef({ x: 0, y: 0, active: false });
+  const canHoverRef = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    canHoverRef.current = mq.matches;
+    const onChange = (e) => {
+      canHoverRef.current = e.matches;
+    };
+    mq.addEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const applyTransform = () => {
+    rafRef.current = null;
+    if (!innerRef.current) return;
+    const { x, y, active } = targetRef.current;
+    innerRef.current.style.transition = active
+      ? 'transform 110ms ease-out'
+      : 'transform 340ms cubic-bezier(0.22,1,0.36,1)';
+    innerRef.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+  };
 
   const handleMouseMove = (e) => {
-    if (disabled || !ref.current) return;
+    if (disabled || !canHoverRef.current || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const distX = e.clientX - centerX;
-    const distY = e.clientY - centerY;
+    const distX = e.clientX - (rect.left + rect.width / 2);
+    const distY = e.clientY - (rect.top + rect.height / 2);
 
     if (
       Math.abs(distX) < rect.width / 2 + padding &&
       Math.abs(distY) < rect.height / 2 + padding
     ) {
-      setActive(true);
-      setPosition({
-        x: distX / magnetStrength,
-        y: distY / magnetStrength,
-      });
+      targetRef.current = { x: distX / magnetStrength, y: distY / magnetStrength, active: true };
     } else {
-      setActive(false);
-      setPosition({ x: 0, y: 0 });
+      targetRef.current = { x: 0, y: 0, active: false };
     }
+    if (rafRef.current === null) rafRef.current = requestAnimationFrame(applyTransform);
   };
 
   const handleMouseLeave = () => {
-    setActive(false);
-    setPosition({ x: 0, y: 0 });
+    targetRef.current = { x: 0, y: 0, active: false };
+    if (rafRef.current === null) rafRef.current = requestAnimationFrame(applyTransform);
   };
 
   return (
@@ -46,13 +65,7 @@ export default function Magnet({
       onMouseLeave={handleMouseLeave}
       className={`inline-block ${className}`}
     >
-      <div
-        style={{
-          transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
-          transition: active ? 'transform 120ms ease-out' : 'transform 380ms cubic-bezier(0.22,1,0.36,1)',
-        }}
-        className="will-change-transform"
-      >
+      <div ref={innerRef} className="will-change-transform">
         {children}
       </div>
     </div>

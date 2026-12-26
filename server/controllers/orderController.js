@@ -18,7 +18,7 @@ const {
 const createOrder = async (req, res, next) => {
   const decremented = [];
   try {
-    const { address, paymentMethod } = req.body;
+    const { address } = req.body;
 
     if (!address || !address.name || !address.phone || !address.street || !address.city || !address.pincode) {
       return res.status(400).json({
@@ -26,8 +26,7 @@ const createOrder = async (req, res, next) => {
       });
     }
 
-    const allowedPayments = ['Cash on Delivery', 'UPI'];
-    const method = allowedPayments.includes(paymentMethod) ? paymentMethod : 'Cash on Delivery';
+    const method = 'Cash on Delivery';
 
     // If logged in, read from user's persisted cart (or optional product/qty ids); if guest, read product/qty ids ONLY (NEVER trust prices!)
     const isGuest = !req.user;

@@ -336,7 +336,14 @@ export default function HomePage() {
           {/* Promo Banner */}
           <FadeContent className="mt-14" delay={0.1}>
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-emerald-600 px-6 py-8 text-white shadow-glow sm:px-10 sm:py-10">
-              <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-accent-500/40 blur-2xl" />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(249,115,22,0.5) 0%, transparent 68%)',
+                }}
+              />
               <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
                 <div>
                   <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-50">

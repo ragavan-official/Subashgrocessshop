@@ -41,19 +41,19 @@ export default function BlurText({
       {elements.map((segment, idx) => (
         <motion.span
           key={`${segment}-${idx}`}
-          initial={{ filter: 'blur(10px)', opacity: 0, y: yOffset }}
+          initial={{ filter: 'blur(6px)', opacity: 0, y: yOffset }}
           animate={
             inView
               ? { filter: 'blur(0px)', opacity: 1, y: 0 }
-              : { filter: 'blur(10px)', opacity: 0, y: yOffset }
+              : { filter: 'blur(6px)', opacity: 0, y: yOffset }
           }
           transition={{
-            duration: 0.52,
+            duration: 0.45,
             delay: (idx * delay) / 1000,
             ease: [0.22, 1, 0.36, 1],
           }}
           onAnimationComplete={idx === elements.length - 1 ? onAnimationComplete : undefined}
-          className="inline-block will-change-transform"
+          className="inline-block will-change-[transform,opacity]"
         >
           {segment === ' ' ? '\u00A0' : segment}
           {animateBy === 'words' && idx < elements.length - 1 ? '\u00A0' : ''}

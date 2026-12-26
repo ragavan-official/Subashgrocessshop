@@ -230,14 +230,14 @@ export default function Navbar() {
 
   const isDark = overDarkStage;
 
-  // Adaptive color classes
+  // Adaptive color classes (lighter blur radius + slightly denser fill keeps glass crisp at 60fps)
   const headerClasses = isDark
-    ? 'border-b border-[#22C55E]/20 bg-[#0B1F14]/90 text-[#F6EEDC] shadow-[0_10px_30px_rgba(0,0,0,0.35)]'
-    : 'border-b border-white/80 bg-white/75 text-slate-900 shadow-[0_8px_30px_rgba(20,83,45,0.08)]';
+    ? 'border-b border-[#22C55E]/20 bg-[#0B1F14]/94 text-[#F6EEDC] shadow-[0_10px_26px_rgba(0,0,0,0.32)]'
+    : 'border-b border-white/80 bg-white/86 text-slate-900 shadow-[0_8px_24px_rgba(20,83,45,0.08)]';
 
   const dropdownClasses = isDark
-    ? 'border border-[#22C55E]/30 bg-[#0F291A]/95 text-[#F6EEDC] shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl'
-    : 'border border-white/85 bg-white/95 text-slate-900 shadow-[0_24px_60px_rgba(15,23,42,0.14)] backdrop-blur-2xl';
+    ? 'border border-[#22C55E]/30 bg-[#0F291A]/96 text-[#F6EEDC] shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-md'
+    : 'border border-white/85 bg-white/96 text-slate-900 shadow-[0_20px_50px_rgba(15,23,42,0.14)] backdrop-blur-md';
 
   const visibleSuggestions = suggestions.slice(0, 6);
 
@@ -401,7 +401,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 h-16 backdrop-blur-2xl transition-colors duration-300 sm:h-[4.25rem] ${headerClasses}`}
+      className={`sticky top-0 z-50 h-16 backdrop-blur-md transition-colors duration-300 sm:h-[4.25rem] ${headerClasses}`}
     >
       <div className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-4">
         {/* Brand */}
@@ -763,8 +763,8 @@ export default function Navbar() {
             transition={{ duration: 0.22 }}
             className={`overflow-visible border-t md:hidden ${
               isDark
-                ? 'border-[#22C55E]/20 bg-[#0B1F14]/95 text-[#F6EEDC] backdrop-blur-2xl'
-                : 'border-slate-200 bg-white/95 text-slate-900 backdrop-blur-2xl'
+                ? 'border-[#22C55E]/20 bg-[#0B1F14]/96 text-[#F6EEDC] backdrop-blur-md'
+                : 'border-slate-200 bg-white/96 text-slate-900 backdrop-blur-md'
             }`}
           >
             <div className="space-y-3 px-4 py-4">

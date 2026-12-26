@@ -208,7 +208,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-0.8s',
     rotate: '-10deg',
     className:
-      'left-[2%] top-[10%] h-14 w-14 opacity-50 sm:left-[6%] sm:top-[16%] sm:h-20 sm:w-20 sm:opacity-95 lg:left-[12%] lg:h-24 lg:w-24 drop-shadow-[0_18px_28px_rgba(185,28,28,0.28)]',
+      'left-[2%] top-[10%] h-14 w-14 opacity-55 sm:left-[6%] sm:top-[16%] sm:h-20 sm:w-20 sm:opacity-95 lg:left-[12%] lg:h-24 lg:w-24',
   },
   {
     id: 'milk',
@@ -218,7 +218,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-2.1s',
     rotate: '11deg',
     className:
-      'right-[3%] top-[9%] h-12 w-12 opacity-40 blur-[1.2px] sm:right-[7%] sm:top-[14%] sm:h-16 sm:w-16 sm:opacity-75 sm:blur-[1.6px] lg:right-[15%] lg:h-20 lg:w-20 drop-shadow-[0_14px_20px_rgba(2,132,199,0.2)]',
+      'right-[3%] top-[9%] h-12 w-12 opacity-35 sm:right-[7%] sm:top-[14%] sm:h-16 sm:w-16 sm:opacity-65 lg:right-[15%] lg:h-20 lg:w-20',
   },
   {
     id: 'carrot',
@@ -228,7 +228,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-3.4s',
     rotate: '-16deg',
     className:
-      'left-[3%] bottom-[16%] h-14 w-14 opacity-45 sm:left-[8%] sm:bottom-[14%] sm:h-20 sm:w-20 sm:opacity-90 lg:left-[16%] lg:bottom-[16%] lg:h-24 lg:w-24 drop-shadow-[0_16px_26px_rgba(234,88,12,0.26)]',
+      'left-[3%] bottom-[16%] h-14 w-14 opacity-48 sm:left-[8%] sm:bottom-[14%] sm:h-20 sm:w-20 sm:opacity-90 lg:left-[16%] lg:bottom-[16%] lg:h-24 lg:w-24',
   },
   {
     id: 'banana',
@@ -238,7 +238,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-1.3s',
     rotate: '14deg',
     className:
-      'right-[2%] top-[44%] h-12 w-12 opacity-40 sm:right-[5%] sm:top-[42%] sm:h-20 sm:w-20 sm:opacity-90 lg:right-[11%] lg:h-24 lg:w-24 drop-shadow-[0_14px_24px_rgba(202,138,4,0.26)]',
+      'right-[2%] top-[44%] h-12 w-12 opacity-42 sm:right-[5%] sm:top-[42%] sm:h-20 sm:w-20 sm:opacity-90 lg:right-[11%] lg:h-24 lg:w-24',
   },
   {
     id: 'bread',
@@ -248,7 +248,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-4.2s',
     rotate: '8deg',
     className:
-      'left-[1%] top-[47%] h-11 w-11 opacity-35 blur-[0.8px] sm:left-[4%] sm:top-[46%] sm:h-16 sm:w-16 sm:opacity-80 sm:blur-[0.6px] lg:left-[9%] lg:h-20 lg:w-20 drop-shadow-[0_14px_22px_rgba(180,83,9,0.22)]',
+      'left-[1%] top-[47%] h-11 w-11 opacity-38 sm:left-[4%] sm:top-[46%] sm:h-16 sm:w-16 sm:opacity-78 lg:left-[9%] lg:h-20 lg:w-20',
   },
   {
     id: 'leaf',
@@ -258,7 +258,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-0.4s',
     rotate: '-22deg',
     className:
-      'left-[36%] top-[4%] h-10 w-10 opacity-35 blur-[1.4px] sm:left-[30%] sm:top-[6%] sm:h-14 sm:w-14 sm:opacity-70 sm:blur-[1.6px] drop-shadow-[0_10px_18px_rgba(22,163,74,0.22)]',
+      'left-[36%] top-[4%] h-10 w-10 opacity-32 sm:left-[30%] sm:top-[6%] sm:h-14 sm:w-14 sm:opacity-58',
   },
   {
     id: 'bag',
@@ -268,7 +268,7 @@ const FLOATING_ITEMS = [
     floatDelay: '-2.6s',
     rotate: '-7deg',
     className:
-      'right-[3%] bottom-[10%] h-14 w-14 opacity-45 sm:right-[7%] sm:bottom-[10%] sm:h-24 sm:w-24 sm:opacity-95 lg:right-[13%] lg:bottom-[13%] lg:h-28 lg:w-28 drop-shadow-[0_22px_32px_rgba(21,128,61,0.3)]',
+      'right-[3%] bottom-[10%] h-14 w-14 opacity-50 sm:right-[7%] sm:bottom-[10%] sm:h-24 sm:w-24 sm:opacity-95 lg:right-[13%] lg:bottom-[13%] lg:h-28 lg:w-28',
   },
 ];
 
@@ -352,10 +352,8 @@ export function Auth3DStage({
           headingLayerRef.current.style.transform = `translate3d(${(cur.x * 5).toFixed(1)}px, ${(cur.y * 4).toFixed(1)}px, 0)`;
         }
         if (sheenRef.current) {
-          const pctX = 50 + cur.x * 38;
-          const pctY = 50 + cur.y * 38;
-          sheenRef.current.style.background = `radial-gradient(circle at ${pctX.toFixed(1)}% ${pctY.toFixed(1)}%, rgba(255,255,255,0.42), transparent 58%)`;
-          sheenRef.current.style.opacity = Math.min(0.95, Math.hypot(cur.x, cur.y) * 1.1).toFixed(2);
+          sheenRef.current.style.transform = `translate3d(${(cur.x * 24).toFixed(1)}%, ${(cur.y * 24).toFixed(1)}%, 0)`;
+          sheenRef.current.style.opacity = Math.min(0.9, Math.hypot(cur.x, cur.y) * 1.1).toFixed(2);
         }
         itemRefs.current.forEach((el, idx) => {
           if (!el) return;
@@ -487,7 +485,11 @@ export function Auth3DStage({
                 <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95" />
                 <div
                   ref={sheenRef}
-                  className="absolute inset-0 opacity-0 transition-opacity duration-300"
+                  className="pointer-events-none absolute -left-[40%] -top-[40%] h-[180%] w-[180%] opacity-0 transition-opacity duration-200 will-change-transform"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.42), transparent 55%)',
+                  }}
                 />
               </div>
 

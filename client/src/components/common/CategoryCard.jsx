@@ -5,7 +5,7 @@ export default function CategoryCard({ category, active = false, onClick }) {
   return (
     <TiltedCard maxTilt={9} scale={1.04} onClick={onClick} className="cursor-pointer">
       <div
-        className={`flex h-full flex-col items-center rounded-xl p-1.5 text-center transition-all duration-200 sm:rounded-2xl sm:p-2.5 ${
+        className={`flex h-full flex-col items-center rounded-xl p-1.5 text-center transition-[transform,box-shadow,border-color,background-color] duration-200 sm:rounded-2xl sm:p-2.5 ${
           active ? 'glass-card-active ring-2 ring-brand-300/60' : 'glass-card'
         }`}
       >
@@ -14,6 +14,7 @@ export default function CategoryCard({ category, active = false, onClick }) {
             src={getImageUrl(category.image)}
             alt={category.name}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-300 hover:scale-110"
           />
         </div>

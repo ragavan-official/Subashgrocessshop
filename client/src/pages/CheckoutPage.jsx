@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   MapPin,
   Banknote,
-  Smartphone,
   ShieldCheck,
   Loader2,
   ArrowLeft,
@@ -34,7 +33,7 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState({});
   const [gpsLocation, setGpsLocation] = useState(null); // { lat, lng }
   const [locating, setLocating] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
+  const paymentMethod = 'Cash on Delivery';
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -421,45 +420,16 @@ export default function CheckoutPage() {
             {/* Payment Method */}
             <div className="glass-panel rounded-2xl p-5 sm:p-6">
               <h2 className="mb-4 text-lg font-extrabold text-slate-900">Payment Method</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {[
-                  {
-                    value: 'Cash on Delivery',
-                    desc: 'Pay cash when groceries arrive',
-                    icon: Banknote,
-                  },
-                  {
-                    value: 'UPI',
-                    desc: 'GPay / PhonePe / Paytm at delivery',
-                    icon: Smartphone,
-                  },
-                ].map(({ value, desc, icon: Icon }) => {
-                  const selected = paymentMethod === value;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setPaymentMethod(value)}
-                      className={`flex items-start gap-3 rounded-2xl p-4 text-left transition ${
-                        selected
-                          ? 'glass-card-active ring-2 ring-brand-200/70'
-                          : 'glass-card'
-                      }`}
-                    >
-                      <div
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                          selected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-extrabold text-slate-900">{value}</p>
-                        <p className="text-xs text-slate-500">{desc}</p>
-                      </div>
-                    </button>
-                  );
-                })}
+              <div className="grid grid-cols-1 gap-3">
+                <div className="glass-card-active flex items-start gap-3 rounded-2xl p-4 text-left ring-2 ring-brand-200/70">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
+                    <Banknote className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-extrabold text-slate-900">Cash on Delivery</p>
+                    <p className="text-xs text-slate-500">Pay cash when groceries arrive</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

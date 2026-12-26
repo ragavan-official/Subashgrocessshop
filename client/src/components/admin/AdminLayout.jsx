@@ -193,7 +193,7 @@ export default function AdminLayout() {
         <nav
           aria-label="Admin mobile navigation"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-xl lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md lg:hidden"
         >
           <div className="mx-auto grid max-w-md grid-cols-5 px-1 py-1">
             {[

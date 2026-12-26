@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 export default function TiltedCard({
   children,
@@ -8,39 +8,62 @@ export default function TiltedCard({
   onClick,
 }) {
   const cardRef = useRef(null);
-  const [style, setStyle] = useState({
-    transform: 'perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)',
-    glareX: 50,
-    glareY: 50,
-    glareOpacity: 0,
-  });
+  const glareRef = useRef(null);
+  const rafRef = useRef(null);
+  const nextRef = useRef({ rx: 0, ry: 0, gx: 0, gy: 0 });
+  const canHoverRef = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    canHoverRef.current = mq.matches;
+    const onChange = (e) => {
+      canHoverRef.current = e.matches;
+    };
+    mq.addEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handleMove = (e) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / rect.width;
-    const py = y / rect.height;
-    const rotateY = (px - 0.5) * maxTilt * 2;
-    const rotateX = (0.5 - py) * maxTilt * 2;
+    if (!canHoverRef.current || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    nextRef.current = {
+      ry: (px - 0.5) * maxTilt * 2,
+      rx: (0.5 - py) * maxTilt * 2,
+      gx: (px - 0.5) * rect.width * 0.7,
+      gy: (py - 0.5) * rect.height * 0.7,
+    };
 
-    setStyle({
-      transform: `perspective(800px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(${scale})`,
-      glareX: px * 100,
-      glareY: py * 100,
-      glareOpacity: 0.28,
-    });
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        if (!cardRef.current) return;
+        const { rx, ry, gx, gy } = nextRef.current;
+        cardRef.current.style.transition = 'transform 80ms ease-out';
+        cardRef.current.style.transform = `perspective(800px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${scale})`;
+        if (glareRef.current) {
+          glareRef.current.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+          glareRef.current.style.opacity = '0.28';
+        }
+      });
+    }
   };
 
   const handleLeave = () => {
-    setStyle({
-      transform: 'perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)',
-      glareX: 50,
-      glareY: 50,
-      glareOpacity: 0,
-    });
+    if (!cardRef.current) return;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    cardRef.current.style.transition = 'transform 320ms cubic-bezier(0.22,1,0.36,1)';
+    cardRef.current.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)';
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '0';
+    }
   };
 
   return (
@@ -49,19 +72,15 @@ export default function TiltedCard({
       onClick={onClick}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      style={{
-        transform: style.transform,
-        transition: style.glareOpacity ? 'transform 80ms ease-out' : 'transform 350ms cubic-bezier(0.22,1,0.36,1)',
-        transformStyle: 'preserve-3d',
-      }}
-      className={`relative overflow-hidden rounded-2xl will-change-transform ${className}`}
+      className={`relative overflow-hidden rounded-2xl ${className}`}
     >
       {children}
       <div
-        className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300"
+        ref={glareRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-1/2 rounded-full opacity-0 transition-opacity duration-200"
         style={{
-          opacity: style.glareOpacity,
-          background: `radial-gradient(circle at ${style.glareX}% ${style.glareY}%, rgba(255,255,255,0.75), transparent 60%)`,
+          background: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.75), transparent 58%)',
         }}
       />
     </div>

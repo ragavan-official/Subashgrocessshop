@@ -243,43 +243,40 @@ function TileIcon({ icon }) {
 }
 
 function GroceryBagBackSvg({ open = false }) {
-  const spread = open ? 10 : 0;
-  const handleTilt = open ? 12 : 0;
   return (
     <svg
       viewBox="0 0 220 220"
       className="pointer-events-none absolute inset-0 z-0 h-full w-full"
       aria-hidden="true"
     >
-      {/* Back handle behind items */}
-      <path
-        d={`M76 70 C76 ${22 - handleTilt} 144 ${22 - handleTilt} 144 70`}
-        fill="none"
-        stroke="#B45309"
-        strokeWidth="9"
-        strokeLinecap="round"
-        style={{ transition: 'all 620ms cubic-bezier(0.22,1,0.36,1)' }}
-      />
-      {/* Dark interior cavity so dropped items sit inside the bag */}
-      <ellipse
-        cx="110"
-        cy="68"
-        rx={58 + spread}
-        ry={13 + (open ? 6 : 0)}
-        fill="#0D3B22"
-        style={{ transition: 'all 620ms cubic-bezier(0.22,1,0.36,1)' }}
-      />
+      {/* Lightweight static shadow ellipse instead of animated CSS drop-shadow */}
+      <ellipse cx="110" cy="206" rx="68" ry="10" fill="rgba(0,0,0,0.34)" />
+      {/* GPU-composited group transform instead of CPU SVG path/rx/ry transitions */}
+      <g
+        style={{
+          transformOrigin: '110px 70px',
+          transform: open ? 'scale3d(1.12, 1.18, 1)' : 'scale3d(1, 1, 1)',
+          transition: 'transform 420ms cubic-bezier(0.22,1,0.36,1)',
+        }}
+      >
+        <path
+          d="M76 70 C76 22 144 22 144 70"
+          fill="none"
+          stroke="#B45309"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        <ellipse cx="110" cy="68" rx="60" ry="14" fill="#0D3B22" />
+      </g>
     </svg>
   );
 }
 
 function GroceryBagFrontSvg({ open = false }) {
-  const spread = open ? 10 : 0;
-  const handleTilt = open ? 12 : 0;
   return (
     <svg
       viewBox="0 0 220 220"
-      className="pointer-events-none absolute inset-0 z-20 h-full w-full drop-shadow-[0_24px_50px_rgba(0,0,0,0.48)]"
+      className="pointer-events-none absolute inset-0 z-20 h-full w-full"
       aria-hidden="true"
     >
       <defs>
@@ -288,37 +285,43 @@ function GroceryBagFrontSvg({ open = false }) {
           <stop offset="100%" stopColor="#15803D" />
         </linearGradient>
       </defs>
-      {/* Front green bag body overlaps bottom halves of dropped groceries */}
-      <path
-        d={`M${48 - spread * 0.6} 70 L${172 + spread * 0.6} 70 L182 190 C183 198 176 204 168 204 L52 204 C44 204 37 198 38 190 Z`}
-        fill="url(#bagGradSmooth)"
-        style={{ transition: 'all 620ms cubic-bezier(0.22,1,0.36,1)' }}
-      />
-      <path
-        d={`M${44 - spread * 0.8} 66 L${176 + spread * 0.8} 66 L${172 + spread * 0.6} 84 L${48 - spread * 0.6} 84 Z`}
-        fill="#15803D"
-        style={{ transition: 'all 620ms cubic-bezier(0.22,1,0.36,1)' }}
-      />
-      <path d="M158 84 L172 84 L180 194 C180 199 175 204 168 204 L162 204 Z" fill="#14532D" opacity="0.45" />
-      <circle cx="110" cy="142" r="28" fill="#0B1F14" fillOpacity="0.22" />
-      <path d="M110 158 C94 150 90 132 108 122 C110 134 110 144 110 158 Z" fill="#F6EEDC" />
-      <path d="M110 158 C126 148 130 130 112 126 C111 138 110 148 110 158 Z" fill="#BBF7D0" />
-      {/* Front curved orange handle */}
-      <path
-        d={`M76 80 C76 ${32 + handleTilt * 0.4} 144 ${32 + handleTilt * 0.4} 144 80`}
-        fill="none"
-        stroke="#F59E0B"
-        strokeWidth="9"
-        strokeLinecap="round"
-        style={{ transition: 'all 620ms cubic-bezier(0.22,1,0.36,1)' }}
-      />
+      <g
+        style={{
+          transformOrigin: '110px 204px',
+          transform: open ? 'scale3d(1.06, 1.02, 1)' : 'scale3d(1, 1, 1)',
+          transition: 'transform 420ms cubic-bezier(0.22,1,0.36,1)',
+        }}
+      >
+        {/* Front green bag body overlaps bottom halves of dropped groceries */}
+        <path
+          d="M48 70 L172 70 L182 190 C183 198 176 204 168 204 L52 204 C44 204 37 198 38 190 Z"
+          fill="url(#bagGradSmooth)"
+        />
+        <path
+          d="M44 66 L176 66 L172 84 L48 84 Z"
+          fill="#15803D"
+        />
+        <path d="M158 84 L172 84 L180 194 C180 199 175 204 168 204 L162 204 Z" fill="#14532D" opacity="0.45" />
+        <circle cx="110" cy="142" r="28" fill="#0B1F14" fillOpacity="0.22" />
+        <path d="M110 158 C94 150 90 132 108 122 C110 134 110 144 110 158 Z" fill="#F6EEDC" />
+        <path d="M110 158 C126 148 130 130 112 126 C111 138 110 148 110 158 Z" fill="#BBF7D0" />
+        {/* Front curved orange handle */}
+        <path
+          d="M76 80 C76 32 144 32 144 80"
+          fill="none"
+          stroke="#F59E0B"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+      </g>
     </svg>
   );
 }
 
 function DeliveryBoxSvg({ sealed = false }) {
   return (
-    <svg viewBox="0 0 220 200" className="h-full w-full drop-shadow-[0_22px_45px_rgba(0,0,0,0.45)]" aria-hidden="true">
+    <svg viewBox="0 0 220 200" className="h-full w-full" aria-hidden="true">
+      <ellipse cx="110" cy="186" rx="70" ry="9" fill="rgba(0,0,0,0.34)" />
       <motion.g
         initial={{ rotate: -48 }}
         animate={{ rotate: sealed ? 0 : -48 }}
@@ -658,7 +661,8 @@ export default function ScrollStoryHome() {
   const spreadItems = stage === 1;
   const showFloatingItems = stage === 0 || stage === 1;
 
-  const motionDuration = reducedMotion ? 0.01 : 0.68;
+  const motionDuration = reducedMotion ? 0.01 : 0.42;
+  const stageExitDuration = reducedMotion ? 0.01 : 0.22;
 
   return (
     <section
@@ -666,22 +670,24 @@ export default function ScrollStoryHome() {
       aria-label="Subash Groceries interactive story"
       className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#0B1F14] text-[#F6EEDC]"
     >
-      {/* Ambient radial emerald & amber glows shifting subtly per stage */}
-      <motion.div
-        aria-hidden="true"
-        animate={{
-          background:
-            stage === 0
-              ? 'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(34,197,94,0.2), transparent 72%), radial-gradient(circle at 12% 16%, rgba(245,158,11,0.1), transparent 40%)'
-              : stage === 1
-              ? 'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(34,197,94,0.24), transparent 72%), radial-gradient(circle at 86% 20%, rgba(245,158,11,0.14), transparent 42%)'
-              : stage === 2
-              ? 'radial-gradient(ellipse 60% 48% at 50% 48%, rgba(245,158,11,0.16), transparent 70%), radial-gradient(circle at 18% 82%, rgba(34,197,94,0.16), transparent 44%)'
-              : 'radial-gradient(ellipse 65% 52% at 50% 54%, rgba(34,197,94,0.22), transparent 70%), radial-gradient(circle at 50% 15%, rgba(245,158,11,0.12), transparent 44%)',
-        }}
-        transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
-        className="pointer-events-none absolute inset-0"
-      />
+      {/* Static radial-gradient layers crossfaded via GPU opacity only (zero gradient repaints) */}
+      {[
+        'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(34,197,94,0.2), transparent 72%), radial-gradient(circle at 12% 16%, rgba(245,158,11,0.1), transparent 40%)',
+        'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(34,197,94,0.24), transparent 72%), radial-gradient(circle at 86% 20%, rgba(245,158,11,0.14), transparent 42%)',
+        'radial-gradient(ellipse 60% 48% at 50% 48%, rgba(245,158,11,0.16), transparent 70%), radial-gradient(circle at 18% 82%, rgba(34,197,94,0.16), transparent 44%)',
+        'radial-gradient(ellipse 65% 52% at 50% 54%, rgba(34,197,94,0.22), transparent 70%), radial-gradient(circle at 50% 15%, rgba(245,158,11,0.12), transparent 44%)',
+      ].map((bg, idx) => (
+        <div
+          key={idx}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out"
+          style={{
+            background: bg,
+            opacity: stage === idx ? 1 : 0,
+            willChange: 'opacity',
+          }}
+        />
+      ))}
 
       {/* Subtle dot grain */}
       <div
@@ -787,11 +793,11 @@ export default function ScrollStoryHome() {
                     ease: stage === 0 ? [0.22, 1.28, 0.36, 1] : SMOOTH_EASE,
                   }}
                   style={{ pointerEvents: showFloatingItems ? 'auto' : 'none' }}
-                  className="group absolute left-1/2 top-1/2 -ml-6 -mt-6 flex h-12 w-12 cursor-pointer items-center justify-center bg-transparent p-0 focus:outline-none sm:-ml-8 sm:-mt-8 sm:h-16 sm:w-16"
+                  className="group absolute left-1/2 top-1/2 -ml-6 -mt-6 flex h-12 w-12 cursor-pointer items-center justify-center bg-transparent p-0 will-change-transform focus:outline-none sm:-ml-8 sm:-mt-8 sm:h-16 sm:w-16"
                 >
                   <GrocerySvg
                     id={item.id}
-                    className="h-12 w-12 drop-shadow-[0_10px_18px_rgba(0,0,0,0.42)] transition-transform duration-150 group-focus-visible:ring-2 group-focus-visible:ring-[#F59E0B] sm:h-16 sm:w-16"
+                    className="h-12 w-12 transition-transform duration-150 group-focus-visible:ring-2 group-focus-visible:ring-[#F59E0B] sm:h-16 sm:w-16"
                   />
                   <span
                     className={`pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#22C55E]/60 bg-[#0B1F14]/95 px-2.5 py-1 font-jost text-[10px] font-semibold uppercase tracking-wider text-[#F6EEDC] shadow-lg transition-opacity duration-150 ${
@@ -818,10 +824,10 @@ export default function ScrollStoryHome() {
         {stage === 0 && (
           <motion.div
             key="stage-0"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -24 }}
-            transition={{ duration: motionDuration * 0.85, ease: SMOOTH_EASE }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-5 pb-36 pt-8 sm:px-8 sm:pt-12 md:pb-20 lg:px-12"
           >
             <div className="flex items-center justify-between gap-3">
@@ -874,10 +880,10 @@ export default function ScrollStoryHome() {
         {stage === 1 && (
           <motion.div
             key="stage-1"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -24 }}
-            transition={{ duration: motionDuration * 0.85, ease: SMOOTH_EASE }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-36 pt-6 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="text-center">
@@ -944,7 +950,7 @@ export default function ScrollStoryHome() {
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.96 }}
-                className={`absolute z-30 min-h-[42px] cursor-pointer rounded-full border border-[#22C55E]/50 bg-[#0B1F14]/90 px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] backdrop-blur-md transition-colors hover:border-[#F59E0B] hover:bg-[#133322] hover:text-[#F59E0B] sm:px-4 sm:text-xs ${
+                className={`absolute z-30 min-h-[42px] cursor-pointer rounded-full border border-[#22C55E]/50 bg-[#0B1F14]/94 px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] transition-colors hover:border-[#F59E0B] hover:bg-[#133322] hover:text-[#F59E0B] sm:px-4 sm:text-xs ${
                   isMobile ? lbl.mobilePos : lbl.desktopPos
                 }`}
               >
@@ -956,7 +962,7 @@ export default function ScrollStoryHome() {
             <div className="relative z-30 mx-auto w-full max-w-xl text-center">
               <form
                 onSubmit={handleSearchSubmit}
-                className="flex items-center gap-2 rounded-full border border-[#F6EEDC]/25 bg-[#102b1c]/90 p-1.5 backdrop-blur-xl focus-within:border-[#22C55E]"
+                className="flex items-center gap-2 rounded-full border border-[#F6EEDC]/25 bg-[#102b1c]/95 p-1.5 focus-within:border-[#22C55E]"
               >
                 <Search className="ml-3 h-4 w-4 shrink-0 text-[#22C55E]" />
                 <input
@@ -984,10 +990,10 @@ export default function ScrollStoryHome() {
         {stage === 2 && (
           <motion.div
             key="stage-2"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 26, scale: 0.98 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -26, scale: 0.98 }}
-            transition={{ duration: motionDuration * 0.85, ease: SMOOTH_EASE }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, scale: 0.985, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
             className="absolute inset-0 z-30 mx-auto flex max-w-4xl flex-col justify-center overflow-y-auto px-4 pb-36 pt-6 sm:px-8 md:pb-24"
           >
             <div className="text-center">
@@ -1006,13 +1012,16 @@ export default function ScrollStoryHome() {
 
               <div className="w-full flex-1">
                 <div className="relative h-14 w-full border-b-2 border-dashed border-[#22C55E]/45">
+                  {/* GPU translateX track: width = container - rider width (64px) so x% lands accurately at 0..100% */}
                   <motion.div
-                    initial={{ left: '0%' }}
-                    animate={{ left: `calc(${clamp(riderPct, 0, 100)}% - 28px)` }}
-                    transition={{ duration: reducedMotion ? 0.01 : 0.85, ease: SMOOTH_EASE }}
-                    className="absolute bottom-0.5"
+                    initial={{ x: '0%' }}
+                    animate={{ x: `${clamp(riderPct, 0, 100)}%` }}
+                    transition={{ duration: reducedMotion ? 0.01 : 0.72, ease: SMOOTH_EASE }}
+                    className="absolute inset-y-0 left-0 w-[calc(100%-4rem)] will-change-transform"
                   >
-                    <DeliveryRiderSvg className="h-12 w-16" />
+                    <div className="absolute bottom-0.5 left-0">
+                      <DeliveryRiderSvg className="h-12 w-16" />
+                    </div>
                   </motion.div>
                 </div>
 
@@ -1097,10 +1106,10 @@ export default function ScrollStoryHome() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: SMOOTH_EASE }}
-                className={`mx-auto mt-4 w-full max-w-xl rounded-2xl border p-4 backdrop-blur-md ${
+                className={`mx-auto mt-4 w-full max-w-xl rounded-2xl border p-4 ${
                   trackResult.status === 'Cancelled'
-                    ? 'border-red-400/60 bg-red-950/60'
-                    : 'border-[#22C55E]/40 bg-[#102b1c]/88'
+                    ? 'border-red-400/60 bg-red-950/85'
+                    : 'border-[#22C55E]/40 bg-[#102b1c]/94'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F6EEDC]/15 pb-2.5">
@@ -1163,10 +1172,10 @@ export default function ScrollStoryHome() {
         {stage === 3 && (
           <motion.div
             key="stage-3"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 26 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -26 }}
-            transition={{ duration: motionDuration * 0.85, ease: SMOOTH_EASE }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
             className="absolute inset-0 z-20 mx-auto flex max-w-6xl flex-col items-center justify-between px-4 pb-36 pt-6 text-center sm:px-8 sm:pt-10 md:pb-20"
           >
             <div>
@@ -1189,7 +1198,7 @@ export default function ScrollStoryHome() {
                   transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.08 + i * 0.06, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/18 bg-[#102b1c]/85 p-2.5 backdrop-blur-md transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
+                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/18 bg-[#102b1c]/92 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
                   <span className="font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] sm:text-[11px]">
@@ -1210,7 +1219,7 @@ export default function ScrollStoryHome() {
                   transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.24 + i * 0.06, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/18 bg-[#102b1c]/85 p-2.5 backdrop-blur-md transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
+                  className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F6EEDC]/18 bg-[#102b1c]/92 p-2.5 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
                   <span className="font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] sm:text-[11px]">
@@ -1234,7 +1243,7 @@ export default function ScrollStoryHome() {
       {/* =======================================================
           BOTTOM NAVIGATION BAR: Backward / Step Counter / Forward
       ======================================================== */}
-      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit items-center gap-2 rounded-full border-2 border-[#22C55E]/40 bg-[#07160e]/95 px-2.5 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.6)] backdrop-blur-xl md:bottom-5 md:gap-3">
+      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit items-center gap-2 rounded-full border-2 border-[#22C55E]/40 bg-[#07160e]/95 px-2.5 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.6)] backdrop-blur-sm md:bottom-5 md:gap-3">
         <button
           type="button"
           onClick={stepBackward}
