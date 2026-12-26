@@ -41,9 +41,9 @@ app.use(express.urlencoded({ extended: true }));
 // Static product/category uploads directory
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Health check
+// Health check (no auth, no DB query — safe for UptimeRobot / Render health checks)
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', app: 'Subash Groceries Shop API' });
+  res.status(200).json({ status: 'ok' });
 });
 
 // Mount REST API routes
