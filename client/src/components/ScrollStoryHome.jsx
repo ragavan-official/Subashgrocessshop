@@ -123,18 +123,18 @@ const LEADER_LABELS = [
     id: 'dairy',
     text: 'DAIRY & BAKERY',
     category: 'Dairy',
-    desktopPos: 'left-[3%] bottom-[27%]',
+    desktopPos: 'left-[3%] bottom-[32%]',
     mobilePos: 'left-2 bottom-[28%]',
-    line: { x1: 22, y1: 68, x2: 37, y2: 53 },
+    line: { x1: 22, y1: 63, x2: 37, y2: 53 },
     delay: 0.34,
   },
   {
     id: 'snacks',
     text: 'SNACKS & HOUSEHOLD',
     category: 'Snacks',
-    desktopPos: 'right-[3%] bottom-[27%]',
+    desktopPos: 'right-[3%] bottom-[32%]',
     mobilePos: 'right-2 bottom-[28%]',
-    line: { x1: 78, y1: 68, x2: 63, y2: 53 },
+    line: { x1: 78, y1: 63, x2: 63, y2: 53 },
     delay: 0.44,
   },
 ];
@@ -722,12 +722,19 @@ export default function ScrollStoryHome() {
       <motion.div
         animate={{
           opacity: showBag ? 1 : 0,
-          scale: stage === 3 ? (isMobile ? 0.72 : 0.84) : stage === 2 ? 0.75 : 1,
+          scale:
+            stage === 3
+              ? isMobile ? 0.72 : 0.84
+              : stage === 2
+              ? 0.75
+              : stage === 1 && isMobile
+              ? 0.86
+              : 1,
           y:
             stage === 0
               ? isMobile ? 12 : 52
               : stage === 1
-              ? isMobile ? 8 : 26
+              ? isMobile ? -46 : 26
               : stage === 3
               ? isMobile ? 6 : 22
               : 32,
@@ -883,23 +890,23 @@ export default function ScrollStoryHome() {
             animate={{ opacity: 1, y: 0 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
             transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
-            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-36 pt-6 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
+            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-3 pb-36 pt-4 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="text-center">
               <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#22C55E] sm:text-xs">
                 Section 2 — Shop by Category
               </span>
-              <h2 className="mt-1.5 font-castoro text-2xl leading-tight text-[#F6EEDC] sm:text-4xl lg:text-5xl">
+              <h2 className="mt-1 font-castoro text-2xl leading-tight text-[#F6EEDC] sm:text-4xl lg:text-5xl">
                 Everything your home needs.
               </h2>
             </div>
 
-            {/* Animated SVG Leader Lines */}
+            {/* Animated SVG Leader Lines (desktop/tablet only so mobile never collides) */}
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full"
+              className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
             >
               {LEADER_LABELS.map((lbl) => (
                 <g key={lbl.id}>
@@ -934,7 +941,7 @@ export default function ScrollStoryHome() {
               ))}
             </svg>
 
-            {/* Clickable Leader Labels */}
+            {/* Desktop/Tablet Floating Leader Labels */}
             {LEADER_LABELS.map((lbl) => (
               <motion.button
                 key={lbl.id}
@@ -949,36 +956,47 @@ export default function ScrollStoryHome() {
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.96 }}
-                className={`absolute z-30 min-h-[42px] cursor-pointer rounded-full border border-[#22C55E]/50 bg-[#0B1F14]/95 px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] transition-colors hover:border-[#F59E0B] hover:bg-[#133322] hover:text-[#F59E0B] sm:px-4 sm:text-xs ${
-                  isMobile ? lbl.mobilePos : lbl.desktopPos
-                }`}
+                className={`absolute z-30 hidden min-h-[42px] cursor-pointer rounded-full border border-[#22C55E]/50 bg-[#0B1F14] px-4 py-2 font-jost text-xs font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] transition-colors hover:border-[#F59E0B] hover:bg-[#133322] hover:text-[#F59E0B] md:block ${lbl.desktopPos}`}
               >
                 {lbl.text}
               </motion.button>
             ))}
 
-            {/* Bottom Search Bar */}
-            <div className="relative z-30 mx-auto w-full max-w-xl text-center">
+            {/* Bottom Controls: Clean 2x2 Category Grid on Mobile + Solid Search Bar */}
+            <div className="relative z-30 mx-auto w-full max-w-xl space-y-2.5 text-center">
+              <div className="grid grid-cols-2 gap-2 md:hidden">
+                {LEADER_LABELS.map((lbl) => (
+                  <button
+                    key={lbl.id}
+                    type="button"
+                    onClick={() => handleProductNav(lbl.category)}
+                    className="min-h-[38px] cursor-pointer rounded-full border border-[#22C55E]/55 bg-[#0B1F14] px-2.5 py-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F6EEDC] transition-colors active:scale-95 active:border-[#F59E0B] active:bg-[#133322]"
+                  >
+                    {lbl.text}
+                  </button>
+                ))}
+              </div>
+
               <form
                 onSubmit={handleSearchSubmit}
-                className="flex items-center gap-2 rounded-full border border-[#F6EEDC]/25 bg-[#102b1c]/95 p-1.5 focus-within:border-[#22C55E]"
+                className="flex items-center gap-2 rounded-full border border-[#F6EEDC]/30 bg-[#102b1c] p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)] focus-within:border-[#22C55E]"
               >
-                <Search className="ml-3 h-4 w-4 shrink-0 text-[#22C55E]" />
+                <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#22C55E] sm:ml-3" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search Vegetables, Fruits, Dairy, Bakery..."
-                  className="min-h-[40px] w-full bg-transparent text-xs text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/50 sm:text-sm"
+                  placeholder="Search vegetables, fruits, dairy..."
+                  className="min-h-[38px] min-w-0 flex-1 bg-transparent text-xs text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/55 sm:min-h-[40px] sm:text-sm"
                 />
                 <button
                   type="submit"
-                  className="min-h-[40px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-5 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B1F14] transition hover:bg-[#fbbf24]"
+                  className="min-h-[38px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-4 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B1F14] transition hover:bg-[#fbbf24] sm:min-h-[40px] sm:px-5"
                 >
                   Search
                 </button>
               </form>
-              <p className="mt-2 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC]/55">
+              <p className="hidden font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F6EEDC]/55 sm:block">
                 {DB_CATEGORIES.join(' · ')}
               </p>
             </div>
