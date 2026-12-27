@@ -78,7 +78,7 @@ export default function Footer() {
           <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.06] p-6 sm:p-7 lg:col-span-6">
             <div>
               <Link to="/" className="group inline-flex flex-wrap items-center gap-4">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_12px_30px_rgba(34,197,94,0.34)] ring-2 ring-white/50 transition group-hover:scale-105 sm:h-28 sm:w-28">
+                <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_12px_30px_rgba(34,197,94,0.34)] ring-2 ring-white/50 transition group-hover:scale-105 sm:h-32 sm:w-32">
                   <img
                     src="/logo-full.png"
                     alt="Subash Groceries Shop — Fresh Groceries, Delivered Fast"

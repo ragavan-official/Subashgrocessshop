@@ -393,9 +393,9 @@ export default function Navbar() {
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2.5 px-3 sm:px-6 md:h-full md:gap-3 lg:gap-4">
         {/* Brand */}
         <Link to="/" className="group flex shrink-0 items-center gap-2 sm:gap-3">
-          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[0_6px_18px_rgba(34,197,94,0.28)] ring-1 ring-brand-200/80 transition-transform duration-200 group-hover:scale-105 sm:h-[52px] sm:w-[52px] sm:rounded-2xl">
+          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-[0_6px_18px_rgba(34,197,94,0.28)] ring-1 ring-brand-200/80 transition-transform duration-200 group-hover:scale-105 sm:h-[60px] sm:w-[60px] sm:rounded-2xl">
             <img
-              src="/logo-mark.png"
+              src="/logo-full.png"
               alt="Subash Groceries Shop"
               className="h-full w-full object-contain"
             />

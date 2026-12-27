@@ -58,9 +58,9 @@ export default function AdminLayout() {
     <div className="flex h-full flex-col bg-slate-900 text-slate-200">
       <div className="flex items-center justify-between border-b border-slate-800 px-5 py-5">
         <Link to="/admin" className="flex items-center gap-3" onClick={() => setSidebarOpen(false)}>
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-white/40">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-lg ring-1 ring-white/40">
             <img
-              src="/logo-mark.png"
+              src="/logo-full.png"
               alt="Subash Groceries Shop"
               className="h-full w-full object-contain"
             />
@@ -171,9 +171,9 @@ export default function AdminLayout() {
           </button>
           <Link to="/admin" className="flex items-center gap-2 truncate">
             <img
-              src="/logo-mark.png"
+              src="/logo-full.png"
               alt="Subash Groceries Shop"
-              className="h-8 w-8 shrink-0 rounded-lg bg-white object-contain shadow-sm ring-1 ring-brand-200/70"
+              className="h-10 w-10 shrink-0 rounded-xl bg-white p-0.5 object-contain shadow-sm ring-1 ring-brand-200/70"
             />
             <span className="truncate text-sm font-extrabold text-slate-900">
               Subash <span className="text-brand-600">Admin</span>
