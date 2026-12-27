@@ -1,25 +1,15 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Search,
   ArrowRight,
-  Zap,
-  ShieldCheck,
-  Leaf,
   Clock,
-  Sparkles,
   MapPin,
   ChevronDown,
 } from 'lucide-react';
 import api from '../api/axios';
 import SEO from '../components/SEO';
-import {
-  Aurora,
-  GradientText,
-  FadeContent,
-  Magnet,
-  StarBorder,
-} from '../components/reactbits';
+import { FadeContent, Magnet } from '../components/reactbits';
+import DiscountPosterSection from '../components/common/DiscountPosterSection';
 import CategoryCard from '../components/common/CategoryCard';
 import CategoryCarousel from '../components/common/CategoryCarousel';
 import PromoBannerCarousel from '../components/common/PromoBannerCarousel';
@@ -128,9 +118,10 @@ export default function HomePage() {
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [posters, setPosters] = useState([]);
   const [loadingCats, setLoadingCats] = useState(true);
   const [loadingProds, setLoadingProds] = useState(true);
+  const [loadingPosters, setLoadingPosters] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -138,18 +129,22 @@ export default function HomePage() {
       try {
         setLoadingCats(true);
         setLoadingProds(true);
+        setLoadingPosters(true);
         setError('');
-        const [catRes, prodRes] = await Promise.all([
+        const [catRes, prodRes, posterRes] = await Promise.all([
           api.get('/categories'),
           api.get('/products'),
+          api.get('/posters').catch(() => ({ data: { posters: [] } })),
         ]);
         setCategories(catRes.data.categories || []);
         setProducts(prodRes.data.products || []);
+        setPosters(posterRes.data.posters || []);
       } catch {
         setError('Unable to load products. Make sure the backend server is running.');
       } finally {
         setLoadingCats(false);
         setLoadingProds(false);
+        setLoadingPosters(false);
       }
     };
     fetchAll();
@@ -189,16 +184,6 @@ export default function HomePage() {
     return ordered;
   }, [categories, products]);
 
-  const handleHeroSearch = (e) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (q) {
-      navigate(`/products?search=${encodeURIComponent(q)}`);
-    } else {
-      navigate('/products');
-    }
-  };
-
   return (
     <>
       <SEO
@@ -209,112 +194,9 @@ export default function HomePage() {
       />
       <ScrollStoryHome />
       <PageTransition>
-        <div className="mx-auto max-w-7xl px-2.5 pb-6 pt-4 sm:px-6 sm:pb-8 sm:pt-10">
-          {/* Hero Banner with Aurora + GradientText */}
-          <section className="glass-panel relative overflow-hidden rounded-2xl px-4 py-6 sm:rounded-3xl sm:px-10 sm:py-14 lg:px-14">
-            <Aurora colorStops={['#16a34a', '#4ade80', '#f97316']} opacity={0.28} />
-            <div className="bg-fresh-grid pointer-events-none absolute inset-0 opacity-45" />
-
-            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-brand-700 shadow-sm ring-1 ring-brand-200/80">
-                  <Zap className="h-3.5 w-3.5 text-accent-500" />
-                  Min order Rs.100 · Rs.20 delivery (FREE above Rs.499)
-                </div>
-
-                <h1 className="mt-3 text-2xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:mt-4 sm:text-5xl lg:text-[3.4rem]">
-                  <GradientText
-                    colors={['#15803d', '#16a34a', '#f97316', '#16a34a', '#15803d']}
-                    animationSpeed={6}
-                  >
-                    Fresh Groceries
-                  </GradientText>
-                  <br />
-                  <span>Delivered Fast in Melapalayam</span>
-                </h1>
-
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                  Shop farm-fresh vegetables, juicy fruits, dairy, artisan bakery, snacks, and
-                  everyday household essentials at{' '}
-                  <strong className="text-slate-800">Subash Groceries Shop</strong>.
-                </p>
-
-                {/* Hero Search Bar */}
-                <form
-                  onSubmit={handleHeroSearch}
-                  className="mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-slate-200/90 focus-within:ring-2 focus-within:ring-brand-500"
-                >
-                  <Search className="ml-2.5 h-5 w-5 shrink-0 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search tomatoes, milk, almonds..."
-                    className="w-full bg-transparent py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400"
-                  />
-                  <button
-                    type="submit"
-                    className="shrink-0 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
-                  >
-                    Search
-                  </button>
-                </form>
-
-                {/* Primary CTAs with Magnet + StarBorder */}
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Magnet padding={30} magnetStrength={4}>
-                    <StarBorder
-                      as="button"
-                      type="button"
-                      onClick={() => navigate('/products')}
-                      color="#f97316"
-                      speed="4s"
-                    >
-                      Shop All Fresh Picks <ArrowRight className="h-4 w-4" />
-                    </StarBorder>
-                  </Magnet>
-
-                  <Link
-                    to="/products?category=Vegetables"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-white/90 px-5 py-3 text-sm font-bold text-brand-800 shadow-sm transition hover:border-brand-400 hover:bg-brand-50"
-                  >
-                    <Sparkles className="h-4 w-4 text-accent-500" />
-                    Daily Veggies
-                  </Link>
-                </div>
-              </div>
-
-              {/* Hero Highlight Card */}
-              <div className="hidden lg:col-span-4 lg:block">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="glass-card rounded-2xl p-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100/90 text-brand-700">
-                      <Clock className="h-5 w-5" />
-                    </div>
-                    <p className="mt-3 text-2xl font-extrabold text-slate-900">Fast</p>
-                    <p className="text-xs font-medium text-slate-500">Doorstep delivery</p>
-                  </div>
-                  <div className="glass-card rounded-2xl p-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-100/90 text-accent-600">
-                      <Leaf className="h-5 w-5" />
-                    </div>
-                    <p className="mt-3 text-2xl font-extrabold text-slate-900">100%</p>
-                    <p className="text-xs font-medium text-slate-500">Fresh guarantee</p>
-                  </div>
-                  <div className="col-span-2 flex items-center justify-between rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 p-4 text-white shadow-glow">
-                    <div>
-                      <p className="text-xs font-semibold text-brand-100">Delivery Offer</p>
-                      <p className="mt-0.5 text-lg font-extrabold">FREE above Rs.499</p>
-                      <p className="text-[11px] text-brand-100">Rs.20 delivery for Rs.100–Rs.499</p>
-                    </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20">
-                      <ShieldCheck className="h-6 w-6 text-white" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+        <div className="mx-auto max-w-7xl px-2.5 pb-6 pt-4 sm:px-6 sm:pb-8 sm:pt-8">
+          {/* Admin-managed Discount Poster Section */}
+          <DiscountPosterSection posters={posters} loading={loadingPosters} />
 
           {/* Error notice */}
           {error && (

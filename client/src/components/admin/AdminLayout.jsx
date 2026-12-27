@@ -5,6 +5,7 @@ import {
   PlusSquare,
   Package,
   Tags,
+  Image as ImageIcon,
   ClipboardList,
   Users,
   ArrowLeft,
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/admin/products/add', label: 'Add Product', icon: PlusSquare },
   { to: '/admin/products', label: 'Manage Products', icon: Package, end: true },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/posters', label: 'Discount Posters', icon: ImageIcon },
   { to: '/admin/orders', label: 'Orders', icon: ClipboardList },
   { to: '/admin/users', label: 'Users', icon: Users },
 ];
