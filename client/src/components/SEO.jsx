@@ -6,7 +6,7 @@ const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 const DEFAULT_TITLE =
   'Subash Groceries Shop | Fresh Groceries Delivered Fast in Melapalayam';
 const DEFAULT_DESCRIPTION =
-  'Order fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials online from Subash Groceries Shop in Melapalayam, Tirunelveli. Fast grocery home delivery.';
+  'Subash Groceries Shop (ssgroceryshop.com) delivers fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials in Melapalayam, Tirunelveli. Order groceries online.';
 
 export default function SEO({
   title = DEFAULT_TITLE,

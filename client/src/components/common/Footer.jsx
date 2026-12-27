@@ -190,7 +190,12 @@ export default function Footer() {
 
         {/* Bottom Copyright & Developer Credit Bar */}
         <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-center text-xs text-[#F6EEDC]/60 sm:flex-row sm:text-left">
-          <p>© {new Date().getFullYear()} Subash Groceries Shop. All rights reserved.</p>
+          <div>
+            <p className="font-semibold text-[#F6EEDC]/80">
+              Subash Groceries Shop - ssgroceryshop.com - Melapalayam, Tirunelveli
+            </p>
+            <p className="mt-0.5">© {new Date().getFullYear()} Subash Groceries Shop. All rights reserved.</p>
+          </div>
           <p className="font-medium text-[#F6EEDC]/80">
             Developed by <span className="font-bold text-[#22C55E]">KRStudio</span>
             <span className="mx-2 text-[#F6EEDC]/25">·</span>

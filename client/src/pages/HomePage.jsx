@@ -58,6 +58,7 @@ const HOME_JSON_LD = [
     '@context': 'https://schema.org',
     '@type': 'GroceryStore',
     name: 'Subash Groceries Shop',
+    alternateName: ['ssgroceryshop', 'SS Grocery Shop'],
     url: 'https://ssgroceryshop.com/',
     logo: 'https://ssgroceryshop.com/logo.png',
     image: 'https://ssgroceryshop.com/og-image.jpg',
@@ -90,6 +91,7 @@ const HOME_JSON_LD = [
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Subash Groceries Shop',
+    alternateName: ['ssgroceryshop', 'SS Grocery Shop', 'Subash Grocery Shop'],
     url: 'https://ssgroceryshop.com/',
     potentialAction: {
       '@type': 'SearchAction',
@@ -191,8 +193,7 @@ export default function HomePage() {
     <>
       <SEO
         title="Subash Groceries Shop | Fresh Groceries Delivered Fast in Melapalayam"
-        description="Order fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials online from Subash Groceries Shop in Melapalayam, Tirunelveli. Fast grocery home delivery."
-        ogDescription="Order fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks and household essentials online in Melapalayam, Tirunelveli."
+        description="Subash Groceries Shop (ssgroceryshop.com) delivers fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials in Melapalayam, Tirunelveli. Order groceries online."
         path="/"
         jsonLd={HOME_JSON_LD}
       />
