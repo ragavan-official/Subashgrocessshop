@@ -250,8 +250,8 @@ export default function HomePage() {
           )}
 
           {/* Shop by Category Carousel */}
-          <FadeContent className="mt-7 sm:mt-10" delay={0.05}>
-            <div className="mb-2.5 sm:mb-4">
+          <FadeContent className="mt-5 sm:mt-7" delay={0.05}>
+            <div className="mb-1.5 sm:mb-2.5">
               <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-2xl">
                 Shop by Category
               </h2>
@@ -334,7 +334,7 @@ export default function HomePage() {
           )}
 
           {/* Promo Banner */}
-          <FadeContent className="mt-14" delay={0.1}>
+          <FadeContent className="mt-8 sm:mt-10" delay={0.1}>
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-emerald-600 px-6 py-8 text-white shadow-glow sm:px-10 sm:py-10">
               <div
                 aria-hidden="true"
