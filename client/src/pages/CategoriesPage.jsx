@@ -211,22 +211,30 @@ export default function CategoriesPage() {
         {/* Top Category Switcher Strip: always shown when a category is tapped (so users
             can switch categories in 1 tap while the left rail shows subcategory images),
             and shown on mobile when browsing All Products. */}
-        <div className={`mb-3 sm:mb-4 ${isCategorySelected ? 'block' : 'lg:hidden'}`}>
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+        <div className={`mb-3.5 sm:mb-4 ${isCategorySelected ? 'block' : 'lg:hidden'}`}>
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:gap-2.5 lg:flex-wrap lg:overflow-visible">
             <button
               type="button"
               onClick={() => selectCategory('All')}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-extrabold transition sm:px-4 sm:py-2 sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-sm ${
                 selectedCategory === 'All'
-                  ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)]'
-                  : 'border border-brand-200/80 bg-white text-[#123524] shadow-sm hover:border-brand-400 hover:bg-[#F7FDF3]'
+                  ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_8px_20px_rgba(22,163,74,0.32)]'
+                  : 'border border-brand-200/90 bg-white/[0.95] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] hover:border-brand-400 hover:bg-[#F7FDF3]'
               }`}
             >
-              <ShoppingBag className="h-3.5 w-3.5" />
+              <span
+                className={`flex h-7 w-7 items-center justify-center rounded-xl sm:h-8 sm:w-8 ${
+                  selectedCategory === 'All'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-brand-50 text-brand-700'
+                }`}
+              >
+                <ShoppingBag className="h-4 w-4" />
+              </span>
               <span>All Categories</span>
               {totalProducts > 0 && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-none ${
                     selectedCategory === 'All'
                       ? 'bg-white/25 text-white'
                       : 'bg-brand-50 text-brand-700'
@@ -238,25 +246,37 @@ export default function CategoriesPage() {
             </button>
             {categories.map((cat) => {
               const isAct = selectedCategory.toLowerCase() === cat.name.toLowerCase();
+              const catCount = Number(cat.productCount) || 0;
               return (
                 <button
                   key={cat._id}
                   type="button"
                   onClick={() => selectCategory(cat.name)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-xs font-bold transition ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-2xl py-1.5 pl-1.5 pr-3.5 text-xs font-extrabold transition sm:gap-2.5 sm:py-1.5 sm:pl-2 sm:pr-4 sm:text-[13px] lg:py-2 lg:pl-2 lg:pr-4 lg:text-sm ${
                     isAct
-                      ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)]'
-                      : 'border border-brand-200/80 bg-white text-[#123524] shadow-sm hover:border-brand-400 hover:bg-[#F7FDF3]'
+                      ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_8px_20px_rgba(22,163,74,0.32)]'
+                      : 'border border-brand-200/90 bg-white/[0.95] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] hover:border-brand-400 hover:bg-[#F7FDF3]'
                   }`}
                 >
                   <img
                     src={getImageUrl(cat.image)}
                     alt=""
-                    className={`h-6 w-6 rounded-full object-cover ${
-                      isAct ? 'bg-white/95 ring-1 ring-white/60' : 'bg-[#F0FAF3]'
+                    className={`h-7 w-7 rounded-xl object-cover sm:h-8 sm:w-8 lg:h-9 lg:w-9 ${
+                      isAct ? 'bg-white/95 ring-2 ring-white/70' : 'bg-[#F0FAF3] ring-1 ring-brand-100'
                     }`}
                   />
                   <span>{cat.name}</span>
+                  {catCount > 0 && (
+                    <span
+                      className={`hidden rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none sm:inline-block ${
+                        isAct
+                          ? 'bg-white/25 text-white'
+                          : 'bg-brand-50 text-[#355846]'
+                      }`}
+                    >
+                      {catCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -270,18 +290,18 @@ export default function CategoriesPage() {
               : 'flex-col gap-5 lg:flex-row'
           }`}
         >
-          {/* MODE A: Combined Image-2 Blinkit-style Subcategory Image Rail when a category is tapped */}
+          {/* MODE A: Combined Blinkit-style Subcategory Image Rail when a category is tapped */}
           {showSubImageRail ? (
             <aside
               aria-label={`${activeCategoryObj.name} subcategories`}
-              className="sticky top-[5.85rem] w-[4.75rem] shrink-0 self-start sm:w-24 lg:top-[7rem] lg:w-[6.75rem] xl:w-[7.25rem]"
+              className="sticky top-[5.85rem] w-[5rem] shrink-0 self-start sm:w-[6.25rem] lg:top-[7rem] lg:w-[7.5rem] xl:w-[8.25rem]"
             >
-              <div className="max-h-[calc(100dvh-11.4rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/90 bg-white/[0.94] py-1.5 shadow-[0_12px_32px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:max-h-[calc(100dvh-8rem)] lg:rounded-[22px] lg:py-2 lg:backdrop-blur-md">
+              <div className="no-scrollbar max-h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/90 bg-white/[0.95] py-1 shadow-[0_12px_32px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:max-h-[calc(100dvh-7.75rem)] lg:rounded-[22px] lg:py-1.5 lg:backdrop-blur-md">
                 {/* "All in Category" Tile */}
                 <button
                   type="button"
                   onClick={() => selectSubcategory(activeCategoryObj.name, '')}
-                  className={`group relative flex w-full flex-col items-center px-1.5 py-2 text-center transition sm:px-2 sm:py-2.5 ${
+                  className={`group relative flex w-full flex-col items-center px-1.5 py-1.5 text-center transition sm:px-2 sm:py-2 ${
                     !selectedSubcategory
                       ? 'bg-gradient-to-b from-[#EFFFF3] to-[#DCFCE7]'
                       : 'hover:bg-[#F7FDF3]'
@@ -290,37 +310,39 @@ export default function CategoriesPage() {
                   {!selectedSubcategory && (
                     <span className="absolute bottom-1.5 right-0 top-1.5 w-1 rounded-l-full bg-brand-600" />
                   )}
-                  <span
-                    className={`relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#F0FAF3] transition sm:h-14 sm:w-14 lg:h-[3.75rem] lg:w-[3.75rem] lg:rounded-2xl ${
-                      !selectedSubcategory
-                        ? 'shadow-[0_6px_14px_rgba(22,163,74,0.22)] ring-2 ring-brand-500'
-                        : 'ring-1 ring-brand-100 group-hover:ring-brand-300'
-                    }`}
-                  >
-                    <img
-                      src={getImageUrl(activeCategoryObj.image)}
-                      alt={activeCategoryObj.name}
-                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                      loading="lazy"
-                    />
+                  <span className="relative inline-flex">
+                    <span
+                      className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-[#F0FAF3] transition sm:h-12 sm:w-12 lg:h-12 lg:w-12 lg:rounded-2xl ${
+                        !selectedSubcategory
+                          ? 'shadow-[0_6px_14px_rgba(22,163,74,0.22)] ring-2 ring-brand-500'
+                          : 'ring-1 ring-brand-100 group-hover:ring-brand-300'
+                      }`}
+                    >
+                      <img
+                        src={getImageUrl(activeCategoryObj.image)}
+                        alt={activeCategoryObj.name}
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    </span>
+                    <span
+                      className={`absolute -right-1.5 -top-1.5 hidden min-w-[18px] rounded-full px-1 py-0.5 text-center text-[9px] font-extrabold leading-none shadow-sm sm:inline-block ${
+                        !selectedSubcategory
+                          ? 'bg-brand-600 text-white'
+                          : 'bg-white text-brand-700 ring-1 ring-brand-200'
+                      }`}
+                    >
+                      {Number(activeCategoryObj.productCount) || 0}
+                    </span>
                   </span>
                   <span
-                    className={`mt-1.5 line-clamp-2 text-[9.5px] leading-tight sm:text-[11px] ${
+                    className={`mt-1 line-clamp-2 text-[9.5px] leading-tight sm:text-[10.5px] lg:text-[11px] ${
                       !selectedSubcategory
                         ? 'font-extrabold text-[#123524]'
                         : 'font-bold text-[#355846] group-hover:text-[#123524]'
                     }`}
                   >
                     All {activeCategoryObj.name}
-                  </span>
-                  <span
-                    className={`mt-0.5 hidden rounded-full px-1.5 py-0.5 text-[9px] font-extrabold leading-none sm:inline-block ${
-                      !selectedSubcategory
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-brand-50 text-brand-700'
-                    }`}
-                  >
-                    {Number(activeCategoryObj.productCount) || 0}
                   </span>
                 </button>
 
@@ -340,7 +362,7 @@ export default function CategoriesPage() {
                           type="button"
                           onClick={() => selectSubcategory(activeCategoryObj.name, sub)}
                           aria-pressed={isSubAct}
-                          className={`group relative flex w-full flex-col items-center px-1.5 py-2 text-center transition sm:px-2 sm:py-2.5 ${
+                          className={`group relative flex w-full flex-col items-center px-1.5 py-1.5 text-center transition sm:px-2 sm:py-2 ${
                             isSubAct
                               ? 'bg-gradient-to-b from-[#EFFFF3] to-[#DCFCE7]'
                               : 'hover:bg-[#F7FDF3]'
@@ -349,22 +371,35 @@ export default function CategoriesPage() {
                           {isSubAct && (
                             <span className="absolute bottom-1.5 right-0 top-1.5 w-1 rounded-l-full bg-brand-600" />
                           )}
-                          <span
-                            className={`relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#F7FDF3] transition sm:h-14 sm:w-14 lg:h-[3.75rem] lg:w-[3.75rem] lg:rounded-2xl ${
-                              isSubAct
-                                ? 'shadow-[0_6px_14px_rgba(22,163,74,0.22)] ring-2 ring-brand-500'
-                                : 'ring-1 ring-brand-100/90 group-hover:ring-brand-300'
-                            }`}
-                          >
-                            <img
-                              src={getImageUrl(subImg)}
-                              alt={sub}
-                              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                              loading="lazy"
-                            />
+                          <span className="relative inline-flex">
+                            <span
+                              className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-[#F7FDF3] transition sm:h-12 sm:w-12 lg:h-12 lg:w-12 lg:rounded-2xl ${
+                                isSubAct
+                                  ? 'shadow-[0_6px_14px_rgba(22,163,74,0.22)] ring-2 ring-brand-500'
+                                  : 'ring-1 ring-brand-100/90 group-hover:ring-brand-300'
+                              }`}
+                            >
+                              <img
+                                src={getImageUrl(subImg)}
+                                alt={sub}
+                                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                                loading="lazy"
+                              />
+                            </span>
+                            {subCount > 0 && (
+                              <span
+                                className={`absolute -right-1.5 -top-1.5 hidden min-w-[18px] rounded-full px-1 py-0.5 text-center text-[9px] font-extrabold leading-none shadow-sm sm:inline-block ${
+                                  isSubAct
+                                    ? 'bg-brand-600 text-white'
+                                    : 'bg-white text-[#355846] ring-1 ring-brand-200/80'
+                                }`}
+                              >
+                                {subCount}
+                              </span>
+                            )}
                           </span>
                           <span
-                            className={`mt-1.5 line-clamp-2 text-[9.5px] leading-tight sm:text-[11px] ${
+                            className={`mt-1 line-clamp-2 text-[9.5px] leading-tight sm:text-[10.5px] lg:text-[11px] ${
                               isSubAct
                                 ? 'font-extrabold text-[#123524]'
                                 : 'font-semibold text-[#355846] group-hover:text-[#123524]'
@@ -372,17 +407,6 @@ export default function CategoriesPage() {
                           >
                             {sub}
                           </span>
-                          {subCount > 0 && (
-                            <span
-                              className={`mt-0.5 hidden rounded-full px-1.5 py-0.5 text-[9px] font-extrabold leading-none sm:inline-block ${
-                                isSubAct
-                                  ? 'bg-brand-600 text-white'
-                                  : 'bg-brand-50 text-[#6B7F72]'
-                              }`}
-                            >
-                              {subCount}
-                            </span>
-                          )}
                         </button>
                       </li>
                     );
