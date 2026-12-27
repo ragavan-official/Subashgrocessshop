@@ -68,7 +68,7 @@ export default function OrderSuccessPage() {
     return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
   };
 
-  const shopWaLink = whatsappShopUrl || buildFallbackWa('919876543210');
+  const shopWaLink = whatsappShopUrl || buildFallbackWa('919489204601');
   const customerWaLink =
     whatsappCustomerUrl || (order?.address?.phone ? buildFallbackWa(order.address.phone) : '');
 

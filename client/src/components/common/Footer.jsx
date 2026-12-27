@@ -101,9 +101,9 @@ export default function Footer() {
               </p>
 
               {/* Contact Cards */}
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+919489204601"
                   className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0B1F14]/70 px-4 py-3 transition hover:border-[#22C55E]/50"
                 >
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#22C55E]/15 text-[#22C55E]">
@@ -113,12 +113,14 @@ export default function Footer() {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[#F6EEDC]/50">
                       Phone
                     </p>
-                    <p className="truncate text-sm font-bold text-[#F6EEDC]">+91 98765 43210</p>
+                    <p className="whitespace-nowrap text-sm font-bold text-[#F6EEDC]">
+                      +91 94892 04601
+                    </p>
                   </div>
                 </a>
 
                 <a
-                  href="mailto:support@subash.com"
+                  href="mailto:ssgroupgrocerystore.27@gmail.com"
                   className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0B1F14]/70 px-4 py-3 transition hover:border-[#F59E0B]/50"
                 >
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#F59E0B]">
@@ -128,7 +130,9 @@ export default function Footer() {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[#F6EEDC]/50">
                       Email
                     </p>
-                    <p className="truncate text-sm font-bold text-[#F6EEDC]">support@subash.com</p>
+                    <p className="break-all text-xs font-bold leading-snug text-[#F6EEDC] sm:text-[13px]">
+                      ssgroupgrocerystore.27@gmail.com
+                    </p>
                   </div>
                 </a>
               </div>

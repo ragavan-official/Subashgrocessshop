@@ -252,7 +252,7 @@ const createOrder = async (req, res, next) => {
       `Delivery: ${order.deliveryCharge === 0 ? 'FREE' : `Rs.${order.deliveryCharge}`}`,
       `Total: Rs.${order.totalAmount}`,
     ].join('\n');
-    const shopWaPhone = normalizeWaPhone(process.env.SHOP_WHATSAPP || '919876543210');
+    const shopWaPhone = normalizeWaPhone(process.env.SHOP_WHATSAPP || '919489204601');
     const customerWaPhone = normalizeWaPhone(order.address.phone);
     const encodedMsg = encodeURIComponent(waMessage);
 
