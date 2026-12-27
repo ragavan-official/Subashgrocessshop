@@ -420,11 +420,14 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Payment Method */}
-            <div className="glass-panel rounded-2xl p-5 sm:p-6">
-              <h2 className="mb-4 text-lg font-extrabold text-slate-900">Payment Method</h2>
-              <div className="grid grid-cols-1 gap-3">
-                <div className="glass-card-active flex items-start gap-3 rounded-2xl p-4 text-left ring-2 ring-brand-200/70">
+            {/* Payment Method & Message to Shopkeeper Side by Side */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-stretch">
+              {/* Payment Method */}
+              <div className="glass-panel flex h-full flex-col rounded-2xl p-4 sm:p-5">
+                <h2 className="mb-3 text-base font-extrabold text-slate-900 sm:text-lg">
+                  Payment Method
+                </h2>
+                <div className="glass-card-active flex flex-1 items-center gap-3 rounded-2xl p-4 text-left ring-2 ring-brand-200/70">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
                     <Banknote className="h-5 w-5" />
                   </div>
@@ -434,37 +437,37 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Optional Custom Message to Shopkeeper */}
-            <div className="glass-panel rounded-2xl p-5 sm:p-6">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF8E7] text-amber-700 ring-1 ring-amber-200">
-                    <MessageSquareText className="h-5 w-5" />
+              {/* Optional Custom Message to Shopkeeper */}
+              <div className="glass-panel flex h-full flex-col rounded-2xl p-4 sm:p-5">
+                <div className="mb-2.5 flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FFF8E7] text-amber-700 ring-1 ring-amber-200">
+                      <MessageSquareText className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-extrabold leading-tight text-slate-900 sm:text-base">
+                        Message to Shopkeeper
+                      </h2>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        Optional note
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-                      Message to Shopkeeper
-                    </h2>
-                    <p className="text-[11px] font-medium text-slate-500">
-                      Optional · Special instructions or item preferences
-                    </p>
-                  </div>
+                  <span className="shrink-0 text-[10px] font-bold text-slate-400">
+                    {customerNote.length}/300
+                  </span>
                 </div>
-                <span className="shrink-0 text-[11px] font-bold text-slate-400">
-                  {customerNote.length}/300
-                </span>
+                <textarea
+                  name="customerNote"
+                  rows={3}
+                  maxLength={300}
+                  value={customerNote}
+                  onChange={(e) => setCustomerNote(e.target.value)}
+                  placeholder="E.g. Pack ripe bananas, call before delivery..."
+                  className="w-full flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+                />
               </div>
-              <textarea
-                name="customerNote"
-                rows={3}
-                maxLength={300}
-                value={customerNote}
-                onChange={(e) => setCustomerNote(e.target.value)}
-                placeholder="E.g. Please pack ripe bananas, call before delivery, keep milk chilled..."
-                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
-              />
             </div>
           </div>
 
