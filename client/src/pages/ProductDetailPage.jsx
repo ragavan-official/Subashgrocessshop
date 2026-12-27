@@ -29,6 +29,7 @@ export default function ProductDetailPage() {
 
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
+  const [relatedHeading, setRelatedHeading] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -39,25 +40,51 @@ export default function ProductDetailPage() {
   }, [id]);
 
   useEffect(() => {
+    let cancelled = false;
     const load = async () => {
       try {
         setLoading(true);
         setError('');
+        setRelated([]);
+        setRelatedHeading('');
         const { data } = await api.get(`/products/${id}`);
+        if (cancelled) return;
         setProduct(data.product);
         if (data.product?.category?.name) {
+          const catName = data.product.category.name;
+          const subName = String(data.product.subcategory || '').trim();
           const relRes = await api.get(
-            `/products?category=${encodeURIComponent(data.product.category.name)}`
+            `/products?category=${encodeURIComponent(catName)}`
           );
-          setRelated((relRes.data.products || []).filter((p) => p._id !== id).slice(0, 4));
+          if (cancelled) return;
+          const others = (relRes.data.products || []).filter((p) => p._id !== id);
+          const sameSub = subName
+            ? others.filter(
+                (p) => String(p.subcategory || '').trim().toLowerCase() === subName.toLowerCase()
+              )
+            : [];
+          if (sameSub.length > 0) {
+            setRelated(sameSub.slice(0, 8));
+            setRelatedHeading(`More in ${subName}`);
+          } else {
+            setRelated(others.slice(0, 4));
+            setRelatedHeading(`More in ${catName}`);
+          }
         }
       } catch (err) {
-        setError(err.response?.data?.message || 'Product not found');
+        if (!cancelled) {
+          setError(err.response?.data?.message || 'Product not found');
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
     load();
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   if (loading) {
@@ -302,7 +329,9 @@ export default function ProductDetailPage() {
 
         {related.length > 0 && (
           <section className="mt-12">
-            <h2 className="mb-4 text-xl font-extrabold text-slate-900">More in {product.category?.name}</h2>
+            <h2 className="mb-4 text-xl font-extrabold text-slate-900">
+              {relatedHeading || `More in ${product.category?.name}`}
+            </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
               {related.map((item) => (
                 <ProductCard key={item._id} product={item} />
