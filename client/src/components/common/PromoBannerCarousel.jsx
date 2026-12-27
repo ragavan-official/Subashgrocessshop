@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -48,11 +48,35 @@ const BANNERS = [
 const AUTO_INTERVAL_MS = 3000;
 
 export default function PromoBannerCarousel() {
+  const [perSlide, setPerSlide] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(min-width: 640px)').matches ? 2 : 1
+  );
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef(null);
   const touchDeltaX = useRef(0);
-  const total = BANNERS.length;
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(min-width: 640px)');
+    const onChange = (e) => setPerSlide(e.matches ? 2 : 1);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  const slides = useMemo(() => {
+    const groups = [];
+    for (let i = 0; i < BANNERS.length; i += perSlide) {
+      groups.push(BANNERS.slice(i, i + perSlide));
+    }
+    return groups;
+  }, [perSlide]);
+
+  const total = slides.length;
+
+  useEffect(() => {
+    setActive((cur) => (cur >= total ? 0 : cur));
+  }, [total]);
 
   const goTo = useCallback(
     (idx) => {
@@ -102,47 +126,58 @@ export default function PromoBannerCarousel() {
     <section
       aria-label="Featured store promotions"
       aria-roledescription="carousel"
-      className="mx-auto my-4 w-full max-w-3xl sm:my-5"
+      className="my-4 w-full sm:my-6"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative overflow-hidden rounded-2xl border border-white/90 bg-white shadow-[0_12px_28px_rgba(18,53,36,0.12)]">
-        {/* Sliding GPU Track */}
-        <div
-          className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-          style={{ transform: `translate3d(-${active * 100}%, 0, 0)` }}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
-        >
-          {BANNERS.map((banner, idx) => (
-            <Link
-              key={banner.src}
-              to={banner.to}
-              tabIndex={idx === active ? 0 : -1}
-              aria-hidden={idx !== active}
-              className="block w-full shrink-0 overflow-hidden focus:outline-none"
-            >
-              <div className="relative aspect-[22/10] w-full bg-[#F7FDF3]">
-                <img
-                  src={banner.src}
-                  alt={banner.alt}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  draggable={false}
-                  className="h-full w-full select-none object-cover object-center"
-                />
+      <div className="relative">
+        <div className="overflow-hidden rounded-2xl">
+          {/* Sliding GPU Track */}
+          <div
+            className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+            style={{ transform: `translate3d(-${active * 100}%, 0, 0)` }}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+          >
+            {slides.map((group, slideIdx) => (
+              <div
+                key={slideIdx}
+                className={`grid w-full shrink-0 gap-3 sm:gap-4 ${
+                  perSlide === 2 ? 'grid-cols-2' : 'grid-cols-1'
+                }`}
+              >
+                {group.map((banner, itemIdx) => (
+                  <Link
+                    key={banner.src}
+                    to={banner.to}
+                    tabIndex={slideIdx === active ? 0 : -1}
+                    aria-hidden={slideIdx !== active}
+                    className="group block overflow-hidden rounded-2xl border border-white/90 bg-white shadow-[0_10px_24px_rgba(18,53,36,0.10)] transition-shadow hover:shadow-[0_14px_30px_rgba(22,163,74,0.18)] focus:outline-none"
+                  >
+                    <div className="relative aspect-[22/10] w-full bg-white">
+                      <img
+                        src={banner.src}
+                        alt={banner.alt}
+                        loading={slideIdx === 0 && itemIdx < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable={false}
+                        className="h-full w-full select-none object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                    </div>
+                  </Link>
+                ))}
               </div>
-            </Link>
-          ))}
+            ))}
+          </div>
         </div>
 
         {/* Previous / Next Controls */}
         <button
           type="button"
           onClick={prev}
-          aria-label="Previous banner"
-          className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/90 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:left-3 sm:h-9 sm:w-9"
+          aria-label="Previous banners"
+          className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/95 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:-left-3 sm:h-9 sm:w-9"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -150,8 +185,8 @@ export default function PromoBannerCarousel() {
         <button
           type="button"
           onClick={next}
-          aria-label="Next banner"
-          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/90 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:right-3 sm:h-9 sm:w-9"
+          aria-label="Next banners"
+          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/95 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:-right-3 sm:h-9 sm:w-9"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -163,11 +198,11 @@ export default function PromoBannerCarousel() {
         role="tablist"
         aria-label="Choose banner slide"
       >
-        {BANNERS.map((banner, idx) => {
+        {slides.map((_, idx) => {
           const isCurrent = idx === active;
           return (
             <button
-              key={banner.src}
+              key={idx}
               type="button"
               role="tab"
               aria-selected={isCurrent}
