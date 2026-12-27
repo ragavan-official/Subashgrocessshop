@@ -18,7 +18,8 @@ const {
 const createOrder = async (req, res, next) => {
   const decremented = [];
   try {
-    const { address } = req.body;
+    const { address, customerNote: rawCustomerNote } = req.body;
+    const customerNote = String(rawCustomerNote || '').trim().slice(0, 300);
 
     if (!address || !address.name || !address.phone || !address.street || !address.city || !address.pincode) {
       return res.status(400).json({
@@ -205,6 +206,7 @@ const createOrder = async (req, res, next) => {
         ...(hasValidGps ? { location: { lat, lng } } : {}),
       },
       paymentMethod: method,
+      customerNote,
       orderStatus: 'Pending',
     });
 
@@ -243,6 +245,7 @@ const createOrder = async (req, res, next) => {
       `Customer: ${order.address.name} (${order.address.phone})`,
       `Address: ${order.address.street}, ${order.address.city} - ${order.address.pincode}`,
       ...(mapLine ? [mapLine] : []),
+      ...(order.customerNote ? [`Customer Message: ${order.customerNote}`] : []),
       `Payment: ${order.paymentMethod}`,
       'Items:',
       itemsSummary,

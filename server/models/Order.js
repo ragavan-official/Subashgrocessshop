@@ -102,6 +102,12 @@ const orderSchema = new mongoose.Schema(
       required: true,
       default: 'Cash on Delivery',
     },
+    customerNote: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 300,
+    },
     orderStatus: {
       type: String,
       enum: ORDER_STATUSES,

@@ -8,6 +8,7 @@ import {
   Home,
   Copy,
   MessageCircle,
+  MessageSquareText,
   Truck,
 } from 'lucide-react';
 import api from '../api/axios';
@@ -60,6 +61,7 @@ export default function OrderSuccessPage() {
     const msg = [
       'Subash Groceries Shop - Order Confirmed!',
       `Order / Tracking ID: ${order.trackingId}`,
+      ...(order.customerNote ? [`Customer Message: ${order.customerNote}`] : []),
       `Total: Rs.${order.totalAmount}`,
       `Track: ${window.location.origin}/track?id=${order.trackingId}`,
     ].join('\n');
@@ -143,6 +145,19 @@ export default function OrderSuccessPage() {
                 <span className="font-extrabold text-slate-900">
                   {formatRs(order.totalAmount)}
                 </span>
+              </div>
+            )}
+            {order?.customerNote && (
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-[#FFF8E7] px-3 py-2 text-xs text-slate-800">
+                <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+                    Your Message to Shopkeeper
+                  </span>
+                  <span className="mt-0.5 block whitespace-pre-wrap break-words font-medium leading-snug">
+                    {order.customerNote}
+                  </span>
+                </div>
               </div>
             )}
           </div>

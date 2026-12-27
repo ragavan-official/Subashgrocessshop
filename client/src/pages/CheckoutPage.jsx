@@ -9,6 +9,7 @@ import {
   LocateFixed,
   ExternalLink,
   X,
+  MessageSquareText,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -33,6 +34,7 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState({});
   const [gpsLocation, setGpsLocation] = useState(null); // { lat, lng }
   const [locating, setLocating] = useState(false);
+  const [customerNote, setCustomerNote] = useState('');
   const paymentMethod = 'Cash on Delivery';
   const [submitting, setSubmitting] = useState(false);
 
@@ -183,6 +185,7 @@ export default function CheckoutPage() {
       const payload = {
         address: addressPayload,
         paymentMethod,
+        ...(customerNote.trim() ? { customerNote: customerNote.trim().slice(0, 300) } : {}),
         ...(!isAuthenticated && {
           items: cart.items.map((i) => ({
             productId: i.product._id,
@@ -431,6 +434,37 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Optional Custom Message to Shopkeeper */}
+            <div className="glass-panel rounded-2xl p-5 sm:p-6">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF8E7] text-amber-700 ring-1 ring-amber-200">
+                    <MessageSquareText className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                      Message to Shopkeeper
+                    </h2>
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Optional · Special instructions or item preferences
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0 text-[11px] font-bold text-slate-400">
+                  {customerNote.length}/300
+                </span>
+              </div>
+              <textarea
+                name="customerNote"
+                rows={3}
+                maxLength={300}
+                value={customerNote}
+                onChange={(e) => setCustomerNote(e.target.value)}
+                placeholder="E.g. Please pack ripe bananas, call before delivery, keep milk chilled..."
+                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
+              />
             </div>
           </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, MapPin, CreditCard, RefreshCw, ArrowRight, Copy, Check } from 'lucide-react';
+import { Package, MapPin, CreditCard, RefreshCw, ArrowRight, Copy, Check, MessageSquareText } from 'lucide-react';
 import api from '../api/axios';
 import StatusBadge from '../components/common/StatusBadge';
 import PageTransition from '../components/common/PageTransition';
@@ -196,6 +196,19 @@ export default function MyOrdersPage() {
                             </span>
                           </li>
                         ))}
+                        {order.customerNote && (
+                          <li className="flex items-start gap-2 rounded-xl border border-amber-200 bg-[#FFF8E7] px-3 py-2 text-xs text-slate-800">
+                            <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                            <div className="min-w-0">
+                              <span className="block text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+                                Message to Shopkeeper
+                              </span>
+                              <span className="mt-0.5 block whitespace-pre-wrap break-words font-medium leading-snug">
+                                {order.customerNote}
+                              </span>
+                            </div>
+                          </li>
+                        )}
                       </ul>
 
                       <div className="space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600 md:col-span-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">

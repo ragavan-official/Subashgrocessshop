@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, MapPin, Phone, ExternalLink } from 'lucide-react';
+import { RefreshCw, MapPin, Phone, ExternalLink, MessageSquareText } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -183,6 +183,21 @@ export default function AdminOrders() {
                   ))}
                 </ul>
 
+                {/* Customer Message to Shopkeeper */}
+                {order.customerNote && (
+                  <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-[#FFF8E7] px-3 py-2 text-xs text-[#123524]">
+                    <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+                        Customer Message
+                      </p>
+                      <p className="mt-0.5 whitespace-pre-wrap break-words font-medium leading-snug text-slate-800">
+                        {order.customerNote}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 {/* Footer: Total + Status Select */}
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-2.5">
                   <div>
@@ -290,6 +305,19 @@ export default function AdminOrders() {
                             </li>
                           ))}
                         </ul>
+                        {order.customerNote && (
+                          <div className="mt-2 flex max-w-[260px] items-start gap-1.5 rounded-lg border border-amber-200 bg-[#FFF8E7] px-2.5 py-1.5 text-[11px] text-slate-800">
+                            <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                            <div className="min-w-0">
+                              <span className="block text-[9px] font-extrabold uppercase tracking-wide text-amber-800">
+                                Note
+                              </span>
+                              <span className="whitespace-pre-wrap break-words font-medium leading-snug">
+                                {order.customerNote}
+                              </span>
+                            </div>
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-3 text-xs leading-snug text-slate-600 2xl:px-4">
                         {order.address?.street}, {order.address?.city} - {order.address?.pincode}
