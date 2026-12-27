@@ -184,7 +184,7 @@ export default function AdminOrders() {
                 </ul>
 
                 {/* Customer Message to Shopkeeper */}
-                {order.customerNote && (
+                {order.customerNote?.trim() ? (
                   <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-[#FFF8E7] px-3 py-2 text-xs text-[#123524]">
                     <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
                     <div className="min-w-0">
@@ -195,6 +195,11 @@ export default function AdminOrders() {
                         {order.customerNote}
                       </p>
                     </div>
+                  </div>
+                ) : (
+                  <div className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 text-[11px] font-medium italic text-slate-400 ring-1 ring-slate-100">
+                    <MessageSquareText className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                    <span>No message</span>
                   </div>
                 )}
 
@@ -239,6 +244,7 @@ export default function AdminOrders() {
                   <th className="px-3 py-3 2xl:px-4">Customer</th>
                   <th className="px-3 py-3 2xl:px-4">Items</th>
                   <th className="px-3 py-3 2xl:px-4">Address</th>
+                  <th className="px-3 py-3 2xl:px-4">Message</th>
                   <th className="px-3 py-3 2xl:px-4">Total</th>
                   <th className="px-3 py-3 2xl:px-4">Status</th>
                 </tr>
@@ -246,13 +252,13 @@ export default function AdminOrders() {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-slate-400">
+                    <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
                       Loading orders...
                     </td>
                   </tr>
                 ) : orders.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-slate-400">
+                    <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
                       No orders found for this status.
                     </td>
                   </tr>
@@ -305,19 +311,6 @@ export default function AdminOrders() {
                             </li>
                           ))}
                         </ul>
-                        {order.customerNote && (
-                          <div className="mt-2 flex max-w-[260px] items-start gap-1.5 rounded-lg border border-amber-200 bg-[#FFF8E7] px-2.5 py-1.5 text-[11px] text-slate-800">
-                            <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-                            <div className="min-w-0">
-                              <span className="block text-[9px] font-extrabold uppercase tracking-wide text-amber-800">
-                                Note
-                              </span>
-                              <span className="whitespace-pre-wrap break-words font-medium leading-snug">
-                                {order.customerNote}
-                              </span>
-                            </div>
-                          </div>
-                        )}
                       </td>
                       <td className="px-3 py-3 text-xs leading-snug text-slate-600 2xl:px-4">
                         {order.address?.street}, {order.address?.city} - {order.address?.pincode}
@@ -332,6 +325,20 @@ export default function AdminOrders() {
                               Map <ExternalLink className="h-2.5 w-2.5" />
                             </a>
                           )}
+                      </td>
+                      <td className="px-3 py-3 2xl:px-4">
+                        {order.customerNote?.trim() ? (
+                          <div className="flex max-w-[200px] items-start gap-1.5 rounded-lg border border-amber-200 bg-[#FFF8E7] px-2.5 py-1.5 text-[11px] text-slate-800">
+                            <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                            <span className="whitespace-pre-wrap break-words font-medium leading-snug">
+                              {order.customerNote}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium italic text-slate-400">
+                            No message
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap font-extrabold text-slate-900 2xl:px-4">
                         {formatRs(order.totalAmount)}
