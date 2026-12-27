@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -8,8 +8,6 @@ import {
   Leaf,
   Clock,
   Sparkles,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 import api from '../api/axios';
 import {
@@ -30,7 +28,6 @@ import ScrollStoryHome from '../components/ScrollStoryHome';
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const catTrackRef = useRef(null);
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
@@ -38,8 +35,6 @@ export default function HomePage() {
   const [loadingCats, setLoadingCats] = useState(true);
   const [loadingProds, setLoadingProds] = useState(true);
   const [error, setError] = useState('');
-  const [canCatPrev, setCanCatPrev] = useState(false);
-  const [canCatNext, setCanCatNext] = useState(false);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -96,30 +91,6 @@ export default function HomePage() {
     }
     return ordered;
   }, [categories, products]);
-
-  useEffect(() => {
-    const updateCatScroll = () => {
-      const el = catTrackRef.current;
-      if (!el) return;
-      setCanCatPrev(el.scrollLeft > 4);
-      setCanCatNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-    };
-    updateCatScroll();
-    const el = catTrackRef.current;
-    if (!el) return;
-    el.addEventListener('scroll', updateCatScroll, { passive: true });
-    window.addEventListener('resize', updateCatScroll, { passive: true });
-    return () => {
-      el.removeEventListener('scroll', updateCatScroll);
-      window.removeEventListener('resize', updateCatScroll);
-    };
-  }, [categories.length]);
-
-  const scrollCategories = (dir) => {
-    const el = catTrackRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * Math.max(240, el.clientWidth * 0.72), behavior: 'smooth' });
-  };
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
@@ -249,61 +220,30 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Shop by Category Carousel */}
+          {/* Shop by Category Grid (all categories visible at once — no carousel) */}
           <FadeContent className="mt-5 sm:mt-7" delay={0.05}>
-            <div className="mb-1.5 sm:mb-2.5">
+            <div className="mb-2 sm:mb-3">
               <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-2xl">
                 Shop by Category
               </h2>
               <p className="text-[11px] text-slate-500 sm:text-sm">
-                Browse every aisle with quick swipe or arrows
+                Tap any category to explore fresh picks
               </p>
             </div>
 
             {loadingCats ? (
               <CategorySkeletonRow count={7} />
             ) : (
-              <div className="relative flex items-center gap-1.5 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={() => scrollCategories(-1)}
-                  disabled={!canCatPrev}
-                  aria-label="Previous categories"
-                  title="Previous categories"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-600 bg-brand-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)] transition hover:border-brand-700 hover:bg-brand-700 active:scale-95 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-white/90 disabled:text-slate-400 disabled:shadow-sm sm:h-10 sm:w-10 sm:border-2"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5 sm:h-5 sm:w-5" strokeWidth={2.8} />
-                </button>
-
-                <div
-                  ref={catTrackRef}
-                  className="no-scrollbar flex min-w-0 flex-1 snap-x snap-mandatory gap-2 overflow-x-auto pb-2 pt-1 sm:gap-3"
-                >
-                  {categories.map((cat) => (
-                    <div
-                      key={cat._id}
-                      className="w-[calc((100%-16px)/3)] min-w-[68px] shrink-0 snap-start sm:w-[22%] md:w-[15.5%] lg:w-[13.4%]"
-                    >
-                      <CategoryCard
-                        category={cat}
-                        onClick={() =>
-                          navigate(`/products?category=${encodeURIComponent(cat.name)}`)
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => scrollCategories(1)}
-                  disabled={!canCatNext}
-                  aria-label="Next categories"
-                  title="Next categories"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-600 bg-brand-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)] transition hover:border-brand-700 hover:bg-brand-700 active:scale-95 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-white/90 disabled:text-slate-400 disabled:shadow-sm sm:h-10 sm:w-10 sm:border-2"
-                >
-                  <ChevronRight className="h-3.5 w-3.5 sm:h-5 sm:w-5" strokeWidth={2.8} />
-                </button>
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-7">
+                {categories.map((cat) => (
+                  <CategoryCard
+                    key={cat._id}
+                    category={cat}
+                    onClick={() =>
+                      navigate(`/products?category=${encodeURIComponent(cat.name)}`)
+                    }
+                  />
+                ))}
               </div>
             )}
           </FadeContent>
