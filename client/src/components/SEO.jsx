@@ -3,12 +3,15 @@ import { Helmet } from 'react-helmet-async';
 const SITE_URL = 'https://ssgroceryshop.com';
 const SITE_NAME = 'Subash Groceries Shop';
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
+const DEFAULT_TITLE =
+  'Subash Groceries Shop | Fresh Groceries Delivered Fast in Melapalayam';
 const DEFAULT_DESCRIPTION =
-  'Order fresh vegetables, fruits, dairy, bakery, snacks, beverages and household essentials online from Subash Groceries Shop. Fast grocery delivery in Melapalayam, Tirunelveli and nearby areas.';
+  'Order fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials online from Subash Groceries Shop in Melapalayam, Tirunelveli. Fast grocery home delivery.';
 
 export default function SEO({
-  title = 'Subash Groceries Shop | Fresh Groceries Delivered Fast in Tirunelveli',
+  title = DEFAULT_TITLE,
   description = DEFAULT_DESCRIPTION,
+  ogDescription = '',
   path = '/',
   image = DEFAULT_IMAGE,
   noindex = false,
@@ -16,9 +19,11 @@ export default function SEO({
 }) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const canonicalUrl = `${SITE_URL}${normalizedPath}`;
-  const ogImage = image.startsWith('http://') || image.startsWith('https://')
-    ? image
-    : `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`;
+  const socialDesc = ogDescription || description;
+  const ogImage =
+    image.startsWith('http://') || image.startsWith('https://')
+      ? image
+      : `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`;
 
   const ldItems = Array.isArray(jsonLd) ? jsonLd.filter(Boolean) : jsonLd ? [jsonLd] : [];
 
@@ -33,7 +38,7 @@ export default function SEO({
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
+      <meta property="og:description" content={socialDesc} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={ogImage} />
       <meta property="og:image:width" content="1200" />
@@ -42,7 +47,7 @@ export default function SEO({
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
+      <meta name="twitter:description" content={socialDesc} />
       <meta name="twitter:image" content={ogImage} />
 
       {/* Structured Data (JSON-LD) */}

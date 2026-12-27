@@ -205,14 +205,24 @@ export default function CategoriesPage() {
     : selectedCategory;
 
   const isCatFilter = selectedCategory && selectedCategory !== 'All';
+  const CATEGORY_SEO_TITLES = {
+    vegetables: 'Buy Fresh Vegetables Online in Melapalayam | Subash Groceries Shop',
+    fruits: 'Buy Fresh Fruits Online in Melapalayam | Subash Groceries Shop',
+    dairy: 'Buy Dairy Products Online in Melapalayam | Subash Groceries Shop',
+    bakery: 'Buy Bakery Items Online in Melapalayam | Subash Groceries Shop',
+    snacks: 'Buy Snacks Online in Melapalayam | Subash Groceries Shop',
+    beverages: 'Buy Beverages Online in Melapalayam | Subash Groceries Shop',
+    household: 'Buy Household Essentials Online in Melapalayam | Subash Groceries Shop',
+  };
   const seoTitle = isCatFilter
     ? selectedSubcategory
-      ? `Buy ${selectedSubcategory} (${selectedCategory}) Online in Tirunelveli | Subash Groceries Shop`
-      : `Buy Fresh ${selectedCategory} Online in Tirunelveli | Subash Groceries Shop`
-    : 'Buy Groceries Online in Tirunelveli | Subash Groceries Shop';
+      ? `Buy ${selectedSubcategory} (${selectedCategory}) Online in Melapalayam | Subash Groceries Shop`
+      : CATEGORY_SEO_TITLES[selectedCategory.toLowerCase()] ||
+        `Buy ${selectedCategory} Online in Melapalayam | Subash Groceries Shop`
+    : 'Buy Groceries Online in Melapalayam | Subash Groceries Shop';
   const seoDescription = isCatFilter
-    ? `Shop fresh ${selectedSubcategory ? `${selectedSubcategory} in ` : ''}${selectedCategory} online at Subash Groceries Shop. Fast doorstep grocery delivery in Melapalayam, Tirunelveli.`
-    : 'Browse fresh vegetables, fruits, dairy, bakery, snacks, beverages and household essentials online at Subash Groceries Shop in Melapalayam, Tirunelveli.';
+    ? `Shop ${selectedSubcategory ? `${selectedSubcategory} in ` : ''}${selectedCategory} online at Subash Groceries Shop, Melapalayam, Tirunelveli. Fresh groceries delivered fast.`
+    : 'Shop vegetables, fruits, dairy, bakery, snacks, beverages and household essentials online at Subash Groceries Shop, Melapalayam. Fresh groceries delivered fast.';
   const seoPath = isCatFilter
     ? `/products?category=${encodeURIComponent(selectedCategory)}`
     : '/products';

@@ -37,11 +37,11 @@ const HOME_FAQS = [
   },
   {
     q: 'Which areas do you deliver to?',
-    a: 'Subash Groceries Shop delivers across Melapalayam, Tirunelveli and nearby areas from our store opposite Sri Ulaga Mutharamman Kovil, Melapalayam, Tirunelveli, Tamil Nadu 627005.',
+    a: 'Subash Groceries Shop delivers across Melapalayam, Tirunelveli and nearby areas from our store at Sri ulaga mutharamman kovil, opposite, Melapalayam, Tirunelveli, Tamil Nadu 627005.',
   },
   {
     q: 'What are the delivery charges and store hours?',
-    a: 'We are open daily from 7:00 AM to 10:30 PM. Minimum order is Rs.100. Delivery is Rs.20 for orders from Rs.100 to Rs.499, and FREE on orders above Rs.499.',
+    a: 'Opening hours are 7:00 AM to 1:30 PM daily. Minimum order is Rs.100. Delivery is Rs.20 for orders from Rs.100 to Rs.499, and FREE on orders above Rs.499.',
   },
   {
     q: 'How can I track my order?',
@@ -61,17 +61,29 @@ const HOME_JSON_LD = [
     url: 'https://ssgroceryshop.com/',
     logo: 'https://ssgroceryshop.com/logo.png',
     image: 'https://ssgroceryshop.com/og-image.jpg',
-    telephone: '+919489204601',
-    email: 'ssgroupgrocerystore.27@gmail.com',
-    openingHours: 'Mo-Su 07:00-22:30',
-    areaServed: ['Melapalayam', 'Tirunelveli'],
+    telephone: '094892 04601',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Opposite Sri Ulaga Mutharamman Kovil, Melapalayam',
-      addressLocality: 'Tirunelveli',
+      streetAddress: 'Sri ulaga mutharamman kovil, opposite',
+      addressLocality: 'Melapalayam',
       addressRegion: 'Tamil Nadu',
       postalCode: '627005',
       addressCountry: 'IN',
+    },
+    areaServed: ['Melapalayam', 'Tirunelveli'],
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+      opens: '07:00',
+      closes: '13:30',
     },
   },
   {
@@ -178,8 +190,9 @@ export default function HomePage() {
   return (
     <>
       <SEO
-        title="Subash Groceries Shop | Fresh Groceries Delivered Fast in Tirunelveli"
-        description="Order fresh vegetables, fruits, dairy, bakery, snacks, beverages and household essentials online from Subash Groceries Shop. Fast grocery delivery in Melapalayam, Tirunelveli and nearby areas."
+        title="Subash Groceries Shop | Fresh Groceries Delivered Fast in Melapalayam"
+        description="Order fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials online from Subash Groceries Shop in Melapalayam, Tirunelveli. Fast grocery home delivery."
+        ogDescription="Order fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks and household essentials online in Melapalayam, Tirunelveli."
         path="/"
         jsonLd={HOME_JSON_LD}
       />
@@ -206,7 +219,7 @@ export default function HomePage() {
                     Fresh Groceries
                   </GradientText>
                   <br />
-                  <span>Delivered Fast in Tirunelveli</span>
+                  <span>Delivered Fast in Melapalayam</span>
                 </h1>
 
                 <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -418,8 +431,8 @@ export default function HomePage() {
                   <p className="mt-2 text-sm leading-relaxed text-[#355846]">
                     Your neighbourhood grocery store in <strong>Melapalayam, Tirunelveli</strong>{' '}
                     supplying hand-picked vegetables, seasonal fruits, pure dairy, bakery items,
-                    snacks, beverages, and daily household essentials — delivered straight to your
-                    doorstep from <strong>7:00 AM to 10:30 PM</strong> daily.
+                    masala, dry fruits, snacks, beverages, and daily household essentials — open{' '}
+                    <strong>7:00 AM to 1:30 PM</strong>.
                   </p>
 
                   <div className="mt-4 space-y-2 rounded-2xl border border-brand-100 bg-[#F7FDF3] p-4 text-xs text-[#355846] sm:text-sm">
@@ -427,7 +440,8 @@ export default function HomePage() {
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
                       <span>
                         <strong>Delivery Areas:</strong> Melapalayam, Tirunelveli &amp; nearby
-                        areas (Opposite Sri Ulaga Mutharamman Kovil, Tamil Nadu 627005)
+                        areas (Sri ulaga mutharamman kovil, opposite, Melapalayam, Tirunelveli,
+                        Tamil Nadu 627005)
                       </span>
                     </p>
                     <p className="flex items-start gap-2">
