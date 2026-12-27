@@ -15,9 +15,9 @@ import api from '../api/axios';
 
 const TOTAL_STAGES = 4;
 const STAGE_LABELS = ['Fresh Groceries', 'Categories', 'Track Delivery', 'Daily Menu'];
-const MIN_LOCK_MS = 460;
-const INERTIA_GAP_MS = 130;
-const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const MIN_LOCK_MS = 380;
+const INERTIA_GAP_MS = 120;
+const SMOOTH_EASE = [0.16, 1, 0.3, 1];
 
 const TIMELINE_STEPS = [
   'Pending',
@@ -522,11 +522,21 @@ export default function ScrollStoryHome() {
       return rect.top >= -120 && rect.top <= 120 && rect.bottom > window.innerHeight * 0.4;
     };
 
+    const isDesktopScrollDevice = () => {
+      if (typeof window === 'undefined') return false;
+      return (
+        window.matchMedia('(min-width: 768px)').matches &&
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      );
+    };
+
     const handleWheel = (e) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         return;
       }
+      // Laptop / desktop only: on mobile screens, only the Back/Next buttons change sections
+      if (!isDesktopScrollDevice()) return;
       if (!isStoryInView()) return;
       if (isInputTarget(e.target)) return;
       if (Math.abs(e.deltaY) < 2) return;
@@ -553,29 +563,6 @@ export default function ScrollStoryHome() {
       else stepBackward();
     };
 
-    const handleTouchStart = (e) => {
-      if (!isStoryInView() || isInputTarget(e.target)) {
-        touchStartYRef.current = null;
-        return;
-      }
-      touchStartYRef.current = e.touches[0]?.clientY ?? null;
-    };
-
-    const handleTouchEnd = (e) => {
-      if (touchStartYRef.current === null) return;
-      const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
-      const deltaY = touchStartYRef.current - endY;
-      touchStartYRef.current = null;
-
-      if (Math.abs(deltaY) < 36 || lockRef.current) return;
-      const cur = stageNumRef.current;
-      if (deltaY > 0 && cur < TOTAL_STAGES - 1) {
-        stepForward();
-      } else if (deltaY < 0 && cur > 0) {
-        stepBackward();
-      }
-    };
-
     const handleKeyDown = (e) => {
       if (!isStoryInView() || isInputTarget(e.target)) return;
       const cur = stageNumRef.current;
@@ -589,15 +576,11 @@ export default function ScrollStoryHome() {
     };
 
     document.addEventListener('wheel', handleWheel, { passive: false, capture: true });
-    document.addEventListener('touchstart', handleTouchStart, { passive: true });
-    document.addEventListener('touchend', handleTouchEnd, { passive: true });
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       clearTimeout(minLockTimerRef.current);
       clearTimeout(inertiaTimerRef.current);
       document.removeEventListener('wheel', handleWheel, { capture: true });
-      document.removeEventListener('touchstart', handleTouchStart);
-      document.removeEventListener('touchend', handleTouchEnd);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [stepForward, stepBackward, triggerLock, extendInertia]);
@@ -671,40 +654,43 @@ export default function ScrollStoryHome() {
   const spreadItems = stage === 1;
   const showFloatingItems = stage === 0 || stage === 1;
 
-  const motionDuration = reducedMotion ? 0.01 : 0.4;
-  const stageExitDuration = reducedMotion ? 0.01 : 0.24;
+  const motionDuration = reducedMotion ? 0.01 : 0.36;
+  const stageExitDuration = reducedMotion ? 0.01 : 0.2;
 
   return (
     <section
       ref={stageRef}
       aria-label="Subash Groceries interactive story"
-      className="relative h-[calc(100dvh-5.5rem)] w-full overflow-hidden bg-gradient-to-br from-[#F7FDF3] to-[#EAF7E3] text-[#123524] md:h-[calc(100dvh-6.25rem)]"
+      style={{ transform: 'translateZ(0)' }}
+      className="relative h-[calc(100dvh-5.5rem)] w-full touch-pan-y overflow-hidden bg-gradient-to-br from-[#F7FDF3] to-[#EAF7E3] text-[#123524] md:h-[calc(100dvh-6.25rem)]"
     >
-      {/* Fresh morning light corner glows (pale mint, warm cream #FFF8E7, soft peach/orange) */}
-      {[
-        'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(239,255,243,0.9), transparent 72%), radial-gradient(circle at 8% 12%, rgba(34,197,94,0.14), transparent 44%), radial-gradient(circle at 92% 14%, rgba(245,158,11,0.14), transparent 42%), radial-gradient(circle at 85% 90%, rgba(255,248,231,0.95), transparent 48%)',
-        'radial-gradient(ellipse 66% 56% at 50% 50%, rgba(255,248,231,0.92), transparent 74%), radial-gradient(circle at 12% 84%, rgba(22,163,74,0.14), transparent 44%), radial-gradient(circle at 88% 18%, rgba(245,158,11,0.16), transparent 44%)',
-        'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(255,248,231,0.95), transparent 72%), radial-gradient(circle at 16% 20%, rgba(22,163,74,0.12), transparent 44%), radial-gradient(circle at 86% 84%, rgba(245,158,11,0.14), transparent 44%)',
-        'radial-gradient(ellipse 64% 52% at 50% 52%, rgba(239,255,243,0.92), transparent 72%), radial-gradient(circle at 50% 10%, rgba(245,158,11,0.14), transparent 46%), radial-gradient(circle at 10% 88%, rgba(255,248,231,0.9), transparent 48%)',
-      ].map((bg, idx) => (
-        <div
-          key={idx}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out"
-          style={{
-            background: bg,
-            opacity: stage === idx ? 1 : 0,
-          }}
-        />
-      ))}
+      {/* Lightweight 2-layer morning glow (cuts mobile fill-rate vs 4 stacked full-screen gradients) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 10% 14%, rgba(34,197,94,0.14), transparent 46%), radial-gradient(circle at 90% 14%, rgba(245,158,11,0.14), transparent 44%), radial-gradient(circle at 82% 88%, rgba(255,248,231,0.92), transparent 52%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(255,248,231,0.88), transparent 74%)',
+          opacity: stage === 1 || stage === 2 ? 1 : 0,
+        }}
+      />
 
       {/* Subtle very light green dotted pattern */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage: 'radial-gradient(rgba(22,163,74,0.16) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(rgba(22,163,74,0.15) 1px, transparent 1px)',
           backgroundSize: '28px 28px',
+          transform: 'translateZ(0)',
         }}
       />
 
@@ -751,7 +737,8 @@ export default function ScrollStoryHome() {
               ? isMobile ? 4 : 18
               : 32,
         }}
-        transition={{ duration: reducedMotion ? 0.01 : 0.48, ease: SMOOTH_EASE }}
+        transition={{ duration: reducedMotion ? 0.01 : 0.42, ease: SMOOTH_EASE }}
+        style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}
         className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
       >
         <div
@@ -800,11 +787,21 @@ export default function ScrollStoryHome() {
                   whileHover={{ scale: spreadItems ? 1.3 : 1.18, y: (spreadItems ? spreadTarget.y : bagTarget.y) - 10 }}
                   whileTap={{ scale: 0.92 }}
                   transition={{
-                    duration: reducedMotion ? 0.01 : stage === 0 ? 0.78 : 0.68,
-                    delay: !loaded || (stage === 0 && !spreadItems) ? (reducedMotion ? 0 : item.dropDelay) : 0,
-                    ease: stage === 0 ? [0.22, 1.28, 0.36, 1] : SMOOTH_EASE,
+                    duration: reducedMotion ? 0.01 : stage === 0 ? 0.56 : 0.46,
+                    delay:
+                      !loaded || (stage === 0 && !spreadItems)
+                        ? reducedMotion
+                          ? 0
+                          : isMobile
+                          ? item.dropDelay * 0.5
+                          : item.dropDelay * 0.7
+                        : 0,
+                    ease: SMOOTH_EASE,
                   }}
-                  style={{ pointerEvents: showFloatingItems ? 'auto' : 'none' }}
+                  style={{
+                    pointerEvents: showFloatingItems ? 'auto' : 'none',
+                    backfaceVisibility: 'hidden',
+                  }}
                   className="group absolute left-1/2 top-1/2 -ml-6 -mt-6 flex h-12 w-12 cursor-pointer items-center justify-center bg-transparent p-0 will-change-transform focus:outline-none sm:-ml-8 sm:-mt-8 sm:h-16 sm:w-16"
                 >
                   <GrocerySvg
@@ -836,10 +833,11 @@ export default function ScrollStoryHome() {
         {stage === 0 && (
           <motion.div
             key="stage-0"
-            initial={{ opacity: reducedMotion ? 1 : 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
-            transition={{ duration: motionDuration, ease: 'easeOut' }}
+            initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reducedMotion ? 0 : -10, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9.5rem] pt-3 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="flex items-center justify-between gap-3">
@@ -913,10 +911,11 @@ export default function ScrollStoryHome() {
         {stage === 1 && (
           <motion.div
             key="stage-1"
-            initial={{ opacity: reducedMotion ? 1 : 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
-            transition={{ duration: motionDuration, ease: 'easeOut' }}
+            initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reducedMotion ? 0 : -10, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-3 pb-36 pt-4 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="text-center">
@@ -1014,10 +1013,11 @@ export default function ScrollStoryHome() {
         {stage === 2 && (
           <motion.div
             key="stage-2"
-            initial={{ opacity: reducedMotion ? 1 : 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
-            transition={{ duration: motionDuration, ease: 'easeOut' }}
+            initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reducedMotion ? 0 : -10, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}
             className="absolute inset-0 z-30 mx-auto flex max-w-4xl flex-col overflow-y-auto px-4 pb-40 pt-4 sm:px-8 sm:pt-8 md:pb-24"
           >
             <div className="my-auto w-full">
@@ -1062,7 +1062,7 @@ export default function ScrollStoryHome() {
                             completed
                               ? 'border-[#16A34A] bg-[#16A34A] text-white'
                               : current
-                              ? 'animate-pulse border-[#F59E0B] bg-[#F59E0B] text-white shadow-[0_6px_16px_rgba(245,158,11,0.3)]'
+                              ? 'border-[#F59E0B] bg-[#F59E0B] text-white shadow-[0_6px_16px_rgba(245,158,11,0.3)] ring-4 ring-[#F59E0B]/20'
                               : 'border-[#16A34A]/25 bg-[#EFFFF3] text-[#6B7F72]'
                           }`}
                         >
@@ -1198,10 +1198,11 @@ export default function ScrollStoryHome() {
         {stage === 3 && (
           <motion.div
             key="stage-3"
-            initial={{ opacity: reducedMotion ? 1 : 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
-            transition={{ duration: motionDuration, ease: 'easeOut' }}
+            initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reducedMotion ? 0 : -10, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
+            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}
             className="absolute inset-0 z-20 mx-auto flex max-w-6xl flex-col items-center justify-between px-3 pb-[9rem] pt-4 text-center sm:px-8 sm:pt-10 md:pb-20"
           >
             <div>
@@ -1269,13 +1270,13 @@ export default function ScrollStoryHome() {
       {/* =======================================================
           BOTTOM NAVIGATION BAR: Backward / Step Counter / Forward
       ======================================================== */}
-      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-full border border-[#16A34A]/25 bg-white/[0.88] px-2 py-1.5 shadow-[0_10px_28px_rgba(18,53,36,0.12)] sm:gap-2 sm:px-2.5 md:bottom-5 md:gap-3 md:backdrop-blur-md">
+      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-full border border-[#16A34A]/25 bg-white/[0.94] px-2 py-1.5 shadow-[0_10px_28px_rgba(18,53,36,0.12)] sm:gap-2 sm:px-2.5 md:bottom-5 md:gap-3">
         <button
           type="button"
           onClick={stepBackward}
           disabled={stage === 0}
           aria-label="Previous section"
-          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#16A34A]/25 bg-white px-3 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-[#123524] transition hover:border-[#16A34A]/50 hover:bg-[#EFFFF3] disabled:cursor-not-allowed disabled:border-[#16A34A]/15 disabled:bg-[#F7FDF3] disabled:text-[#6B7F72]/60 sm:h-10 sm:px-4 sm:tracking-[0.14em]"
+          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#16A34A]/25 bg-white px-3 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-[#123524] transition-[transform,background-color,border-color] duration-150 hover:border-[#16A34A]/50 hover:bg-[#EFFFF3] active:scale-95 disabled:cursor-not-allowed disabled:border-[#16A34A]/15 disabled:bg-[#F7FDF3] disabled:text-[#6B7F72]/60 sm:h-10 sm:px-4 sm:tracking-[0.14em]"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={2.6} />
           <span className="hidden sm:inline">Back</span>
@@ -1295,7 +1296,7 @@ export default function ScrollStoryHome() {
           type="button"
           onClick={stepForward}
           aria-label={stage < TOTAL_STAGES - 1 ? 'Next section' : 'Explore store below'}
-          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#16A34A] px-3.5 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-[0_6px_16px_rgba(22,163,74,0.24)] transition hover:bg-[#15803D] sm:h-10 sm:px-4 sm:tracking-[0.14em]"
+          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#16A34A] px-3.5 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-[0_6px_16px_rgba(22,163,74,0.24)] transition-[transform,background-color] duration-150 hover:bg-[#15803D] active:scale-95 sm:h-10 sm:px-4 sm:tracking-[0.14em]"
         >
           <span>{stage < TOTAL_STAGES - 1 ? 'Next' : 'Shop Below'}</span>
           <ChevronRight className="h-4 w-4" strokeWidth={2.6} />
