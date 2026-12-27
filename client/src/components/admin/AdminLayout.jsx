@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import SEO from '../SEO';
 import { useToast } from '../../context/ToastContext';
 
 const NAV_ITEMS = [
@@ -123,6 +124,7 @@ export default function AdminLayout() {
 
   return (
     <div className="flex min-h-[100dvh] overflow-x-clip bg-transparent">
+      <SEO title="Admin Panel | Subash Groceries Shop" path="/admin" noindex />
       {/* Desktop Sidebar */}
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 lg:block xl:w-60 2xl:w-64">
         {SidebarContent}

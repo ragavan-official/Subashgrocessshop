@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Home } from 'lucide-react';
+import SEO from '../components/SEO';
 import PageTransition from '../components/common/PageTransition';
 import BackButton from '../components/common/BackButton';
 
 export default function NotFoundPage() {
   return (
     <PageTransition>
+      <SEO title="Page Not Found | Subash Groceries Shop" path="/404" noindex />
       <div className="mx-auto max-w-lg px-4 py-24 text-center">
         <p className="text-7xl font-extrabold text-brand-600">404</p>
         <h1 className="mt-3 text-2xl font-extrabold text-slate-900">Page not found</h1>

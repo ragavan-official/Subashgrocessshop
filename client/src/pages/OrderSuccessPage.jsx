@@ -12,6 +12,7 @@ import {
   Truck,
 } from 'lucide-react';
 import api from '../api/axios';
+import SEO from '../components/SEO';
 import Confetti from '../components/common/Confetti';
 import PageTransition from '../components/common/PageTransition';
 import { BlurText, Magnet } from '../components/reactbits';
@@ -74,6 +75,7 @@ export default function OrderSuccessPage() {
 
   return (
     <PageTransition>
+      <SEO title="Order Confirmed | Subash Groceries Shop" path="/order-success" noindex />
       <Confetti count={52} />
       <div className="mx-auto max-w-2xl px-4 py-12 text-center sm:py-16">
         <div className="glass-panel rounded-3xl p-7 sm:p-11">

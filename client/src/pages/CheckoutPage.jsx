@@ -12,6 +12,7 @@ import {
   MessageSquareText,
 } from 'lucide-react';
 import api from '../api/axios';
+import SEO from '../components/SEO';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
@@ -216,6 +217,7 @@ export default function CheckoutPage() {
   if (cart.items.length === 0) {
     return (
       <PageTransition>
+        <SEO title="Checkout | Subash Groceries Shop" path="/checkout" noindex />
         <div className="mx-auto max-w-lg px-4 py-20 text-center">
           <h1 className="text-2xl font-extrabold text-slate-900">Your cart is empty</h1>
           <p className="mt-2 text-sm text-slate-500">Add groceries before placing an order.</p>
@@ -239,6 +241,7 @@ export default function CheckoutPage() {
 
   return (
     <PageTransition>
+      <SEO title="Checkout | Subash Groceries Shop" path="/checkout" noindex />
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <Link
           to="/cart"

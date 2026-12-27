@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { User, Mail, Phone, MapPin, ShieldCheck, Package, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import { useToast } from '../context/ToastContext';
 import PageTransition from '../components/common/PageTransition';
 import BackButton from '../components/common/BackButton';
@@ -53,6 +54,7 @@ export default function ProfilePage() {
 
   return (
     <PageTransition>
+      <SEO title="My Profile | Subash Groceries Shop" path="/profile" noindex />
       <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
         <BackButton fallback="/" label="Back" className="mb-4" />
         <div className="glass-panel overflow-hidden rounded-3xl">

@@ -11,6 +11,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import api from '../api/axios';
+import SEO from '../components/SEO';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/common/ProductCard';
 import PageTransition from '../components/common/PageTransition';
@@ -141,8 +142,65 @@ export default function ProductDetailPage() {
     setBusy(false);
   };
 
+  const productCat = product.category?.name || 'Groceries';
+  const productImgAbs = getImageUrl(product.image);
+  const fullImgUrl =
+    productImgAbs.startsWith('http://') || productImgAbs.startsWith('https://')
+      ? productImgAbs
+      : `https://ssgroceryshop.com${productImgAbs.startsWith('/') ? '' : '/'}${productImgAbs}`;
+  const productDescription =
+    product.description?.trim() ||
+    `Buy ${product.name} (${activeUnit}) from ${productCat} online at Subash Groceries Shop in Melapalayam, Tirunelveli.`;
+  const productJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      image: [fullImgUrl],
+      description: productDescription,
+      category: product.subcategory ? `${productCat} > ${product.subcategory}` : productCat,
+      offers: {
+        '@type': 'Offer',
+        url: `https://ssgroceryshop.com/product/${product._id}`,
+        priceCurrency: 'INR',
+        price: Number(price),
+        availability: outOfStock
+          ? 'https://schema.org/OutOfStock'
+          : 'https://schema.org/InStock',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ssgroceryshop.com/' },
+        { '@type': 'ListItem', position: 2, name: 'Products', item: 'https://ssgroceryshop.com/products' },
+        ...(product.category?.name
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: product.category.name,
+                item: `https://ssgroceryshop.com/products?category=${encodeURIComponent(product.category.name)}`,
+              },
+              { '@type': 'ListItem', position: 4, name: product.name, item: `https://ssgroceryshop.com/product/${product._id}` },
+            ]
+          : [
+              { '@type': 'ListItem', position: 3, name: product.name, item: `https://ssgroceryshop.com/product/${product._id}` },
+            ]),
+      ],
+    },
+  ];
+
   return (
     <PageTransition>
+      <SEO
+        title={`${product.name} (${formatRs(price)}) | ${productCat} | Subash Groceries Shop`}
+        description={productDescription}
+        path={`/product/${product._id}`}
+        image={fullImgUrl}
+        jsonLd={productJsonLd}
+      />
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <BackButton
           fallback={
@@ -158,7 +216,7 @@ export default function ProductDetailPage() {
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-slate-50">
             <img
               src={getImageUrl(product.image)}
-              alt={product.name}
+              alt={`${product.name} - ${productCat} at Subash Groceries Shop`}
               className={`h-full w-full object-cover ${outOfStock ? 'grayscale opacity-70' : ''}`}
             />
             {discount > 0 && !outOfStock && (

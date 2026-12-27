@@ -852,9 +852,9 @@ export default function ScrollStoryHome() {
 
             <div className="flex flex-1 flex-col justify-between py-1 md:my-auto md:grid md:flex-none md:grid-cols-12 md:items-center md:gap-4">
               <div className="relative z-30 md:col-span-4">
-                <h1 className="font-castoro text-[1.35rem] leading-[1.1] text-[#123524] sm:text-4xl lg:text-[2.75rem]">
+                <h2 className="font-castoro text-[1.35rem] leading-[1.1] text-[#123524] sm:text-4xl lg:text-[2.75rem]">
                   Groceries, packed one item at a time.
-                </h1>
+                </h2>
                 {/* Story Search Bar (placed in Section 1) */}
                 <form
                   onSubmit={handleSearchSubmit}

@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import api from '../api/axios';
+import SEO from '../components/SEO';
 import PageTransition from '../components/common/PageTransition';
 import BackButton from '../components/common/BackButton';
 import { formatDate, formatRs } from '../utils/format';
@@ -108,6 +109,11 @@ export default function TrackOrderPage() {
 
   return (
     <PageTransition>
+      <SEO
+        title="Track Your Grocery Order | Subash Groceries Shop"
+        description="Track your Subash Groceries Shop delivery in real time using your Tracking ID in Melapalayam, Tirunelveli."
+        path="/track"
+      />
       <div id="track-section" className="mx-auto max-w-3xl scroll-mt-28 px-4 py-6 sm:px-6 sm:py-10">
         <BackButton fallback="/" label="Back" className="mb-4" />
         <div className="glass-panel rounded-3xl p-6 sm:p-9">

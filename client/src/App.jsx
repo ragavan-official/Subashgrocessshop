@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 
@@ -15,7 +15,21 @@ import CartDrawer from './components/common/CartDrawer';
 import FloatingContactButtons from './components/common/FloatingContactButtons';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import ScrollToTop from './components/common/ScrollToTop';
-import AdminLayout from './components/admin/AdminLayout';
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminAddProduct = lazy(() => import('./pages/admin/AdminAddProduct'));
+const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
+const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+
+function AdminFallback() {
+  return (
+    <div className="flex min-h-[60dvh] items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
+    </div>
+  );
+}
 
 import HomePage from './pages/HomePage';
 import CategoriesPage from './pages/CategoriesPage';
@@ -30,13 +44,6 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import NotFoundPage from './pages/NotFoundPage';
-
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminAddProduct from './pages/admin/AdminAddProduct';
-import AdminProducts from './pages/admin/AdminProducts';
-import AdminCategories from './pages/admin/AdminCategories';
-import AdminOrders from './pages/admin/AdminOrders';
-import AdminUsers from './pages/admin/AdminUsers';
 
 function AppShell() {
   const location = useLocation();
@@ -95,12 +102,14 @@ function AppShell() {
               }
             />
 
-            {/* Protected Admin Panel */}
+            {/* Protected Admin Panel (lazy-loaded to keep storefront bundle fast) */}
             <Route
               path="/admin"
               element={
                 <ProtectedRoute adminOnly>
-                  <AdminLayout />
+                  <Suspense fallback={<AdminFallback />}>
+                    <AdminLayout />
+                  </Suspense>
                 </ProtectedRoute>
               }
             >

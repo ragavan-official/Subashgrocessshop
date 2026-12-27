@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Mail, Phone, Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import { useToast } from '../context/ToastContext';
 import {
   Auth3DStage,
@@ -114,13 +115,15 @@ export default function LoginPage() {
   const showPhoneIcon = isPhoneLike(identifier);
 
   return (
-    <Auth3DStage
-      mode="login"
-      heading="Welcome Back"
-      headingGradient="green"
-      subtitle="Sign in with email or phone number"
-      shakeKey={shakeKey}
-    >
+    <>
+      <SEO title="Login | Subash Groceries Shop" path="/login" noindex />
+      <Auth3DStage
+        mode="login"
+        heading="Welcome Back"
+        headingGradient="green"
+        subtitle="Sign in with email or phone number"
+        shakeKey={shakeKey}
+      >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <Auth3DField
           id="login-identifier"
@@ -217,5 +220,6 @@ export default function LoginPage() {
         </Link>
       </p>
     </Auth3DStage>
+    </>
   );
 }

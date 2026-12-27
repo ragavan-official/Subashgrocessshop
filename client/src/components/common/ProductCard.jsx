@@ -60,7 +60,7 @@ function ProductCard({ product }) {
         >
           <img
             src={getImageUrl(product.image)}
-            alt={product.name}
+            alt={`${product.name} - ${product.category?.name || 'Groceries'} at Subash Groceries Shop`}
             loading="lazy"
             decoding="async"
             className={`h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${

@@ -8,6 +8,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import SEO from '../components/SEO';
 import { useAuth } from '../context/AuthContext';
 import PageTransition from '../components/common/PageTransition';
 import BackButton from '../components/common/BackButton';
@@ -32,6 +33,7 @@ export default function CartPage() {
 
   return (
     <PageTransition>
+      <SEO title="Shopping Cart | Subash Groceries Shop" path="/cart" noindex />
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <BackButton fallback="/products" label="Back" className="mb-3" />
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { User, Mail, Phone, Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import SEO from '../components/SEO';
 import { useToast } from '../context/ToastContext';
 import {
   Auth3DStage,
@@ -115,13 +116,15 @@ export default function RegisterPage() {
   };
 
   return (
-    <Auth3DStage
-      mode="signup"
-      heading="Create Account"
-      headingGradient="orange-green"
-      subtitle="Fresh groceries delivered to your doorstep"
-      shakeKey={shakeKey}
-    >
+    <>
+      <SEO title="Create Account | Subash Groceries Shop" path="/register" noindex />
+      <Auth3DStage
+        mode="signup"
+        heading="Create Account"
+        headingGradient="orange-green"
+        subtitle="Fresh groceries delivered to your doorstep"
+        shakeKey={shakeKey}
+      >
       <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
         <Auth3DField
           id="signup-name"
@@ -229,5 +232,6 @@ export default function RegisterPage() {
         </Link>
       </p>
     </Auth3DStage>
+    </>
   );
 }

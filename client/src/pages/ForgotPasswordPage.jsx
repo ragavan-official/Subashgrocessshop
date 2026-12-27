@@ -9,6 +9,7 @@ import {
   RotateCw,
 } from 'lucide-react';
 import api from '../api/axios';
+import SEO from '../components/SEO';
 import { useToast } from '../context/ToastContext';
 import {
   Auth3DStage,
@@ -215,13 +216,15 @@ export default function ForgotPasswordPage() {
   }[step];
 
   return (
-    <Auth3DStage
-      mode={`forgot-${step}`}
-      heading={stepMeta.heading}
-      headingGradient={stepMeta.gradient}
-      subtitle={stepMeta.subtitle}
-      shakeKey={shakeKey}
-    >
+    <>
+      <SEO title="Forgot Password | Subash Groceries Shop" path="/forgot-password" noindex />
+      <Auth3DStage
+        mode={`forgot-${step}`}
+        heading={stepMeta.heading}
+        headingGradient={stepMeta.gradient}
+        subtitle={stepMeta.subtitle}
+        shakeKey={shakeKey}
+      >
       {/* Compact Step Progress Pills */}
       <div className="mb-4 grid grid-cols-3 gap-1.5 text-center text-[10px] font-bold">
         {[
@@ -464,5 +467,6 @@ export default function ForgotPasswordPage() {
         </Link>
       </p>
     </Auth3DStage>
+    </>
   );
 }

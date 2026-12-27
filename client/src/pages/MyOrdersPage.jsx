@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, MapPin, CreditCard, RefreshCw, ArrowRight, Copy, Check, MessageSquareText } from 'lucide-react';
 import api from '../api/axios';
+import SEO from '../components/SEO';
 import StatusBadge from '../components/common/StatusBadge';
 import PageTransition from '../components/common/PageTransition';
 import BackButton from '../components/common/BackButton';
@@ -46,6 +47,7 @@ export default function MyOrdersPage() {
 
   return (
     <PageTransition>
+      <SEO title="My Orders | Subash Groceries Shop" path="/orders" noindex />
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         <BackButton fallback="/" label="Back" className="mb-3" />
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -11,6 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import api from '../api/axios';
+import SEO from '../components/SEO';
 import { AnimatedList } from '../components/reactbits';
 import ProductCard from '../components/common/ProductCard';
 import { ProductSkeletonGrid } from '../components/common/SkeletonCard';
@@ -203,8 +204,46 @@ export default function CategoriesPage() {
     ? 'All Fresh Groceries'
     : selectedCategory;
 
+  const isCatFilter = selectedCategory && selectedCategory !== 'All';
+  const seoTitle = isCatFilter
+    ? selectedSubcategory
+      ? `Buy ${selectedSubcategory} (${selectedCategory}) Online in Tirunelveli | Subash Groceries Shop`
+      : `Buy Fresh ${selectedCategory} Online in Tirunelveli | Subash Groceries Shop`
+    : 'Buy Groceries Online in Tirunelveli | Subash Groceries Shop';
+  const seoDescription = isCatFilter
+    ? `Shop fresh ${selectedSubcategory ? `${selectedSubcategory} in ` : ''}${selectedCategory} online at Subash Groceries Shop. Fast doorstep grocery delivery in Melapalayam, Tirunelveli.`
+    : 'Browse fresh vegetables, fruits, dairy, bakery, snacks, beverages and household essentials online at Subash Groceries Shop in Melapalayam, Tirunelveli.';
+  const seoPath = isCatFilter
+    ? `/products?category=${encodeURIComponent(selectedCategory)}`
+    : '/products';
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ssgroceryshop.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: 'https://ssgroceryshop.com/products' },
+      ...(isCatFilter
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: selectedCategory,
+              item: `https://ssgroceryshop.com/products?category=${encodeURIComponent(selectedCategory)}`,
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
     <PageTransition>
+      <SEO
+        title={seoTitle}
+        description={seoDescription}
+        path={seoPath}
+        noindex={Boolean(searchText.trim())}
+        jsonLd={breadcrumbJsonLd}
+      />
       <div className="mx-auto max-w-7xl px-2.5 py-4 sm:px-6 sm:py-6">
         <BackButton to="/" label="Back to Home" className="mb-3" />
 
