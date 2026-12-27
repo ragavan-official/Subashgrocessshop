@@ -47,6 +47,7 @@ const getCategories = async (_req, res, next) => {
           $group: {
             _id: { category: '$category', subcategory: '$subcategory' },
             count: { $sum: 1 },
+            images: { $addToSet: '$image' },
           },
         },
       ]),
@@ -54,6 +55,7 @@ const getCategories = async (_req, res, next) => {
 
     const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
     const subCountMap = new Map();
+    const subImageMap = new Map();
     const inferredSubsMap = new Map();
 
     for (const sc of subCounts) {
@@ -62,6 +64,17 @@ const getCategories = async (_req, res, next) => {
       if (!subName) continue;
       if (!subCountMap.has(catId)) subCountMap.set(catId, {});
       subCountMap.get(catId)[subName] = sc.count;
+
+      const validImgs = (Array.isArray(sc.images) ? sc.images : [])
+        .map((img) => String(img || '').trim())
+        .filter(Boolean)
+        .sort();
+      const preferredImg =
+        validImgs.find((img) => !img.includes('prod-default')) || validImgs[0] || '';
+      if (preferredImg) {
+        if (!subImageMap.has(catId)) subImageMap.set(catId, {});
+        subImageMap.get(catId)[subName] = preferredImg;
+      }
 
       if (!inferredSubsMap.has(catId)) inferredSubsMap.set(catId, []);
       inferredSubsMap.get(catId).push(subName);
@@ -77,6 +90,7 @@ const getCategories = async (_req, res, next) => {
         ...cat,
         subcategories: mergedSubs || [],
         subcategoryCounts: subCountMap.get(idStr) || {},
+        subcategoryImages: subImageMap.get(idStr) || {},
         productCount: countMap.get(idStr) || 0,
       };
     });

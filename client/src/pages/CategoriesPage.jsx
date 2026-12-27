@@ -131,8 +131,37 @@ export default function CategoriesPage() {
     [categories]
   );
 
+  // Local fallback map so subcategory tiles always show real product images even
+  // if the API response does not include subcategoryImages yet.
+  const loadedSubImages = useMemo(() => {
+    const map = {};
+    for (const p of products) {
+      const subKey = String(p.subcategory || '').trim().toLowerCase();
+      const img = String(p.image || '').trim();
+      if (!subKey || !img) continue;
+      if (!map[subKey] || (map[subKey].includes('prod-default') && !img.includes('prod-default'))) {
+        map[subKey] = img;
+      }
+    }
+    return map;
+  }, [products]);
+
+  const resolveSubImage = (cat, subName) => {
+    const fromApi = cat?.subcategoryImages?.[subName];
+    const fromLoaded = loadedSubImages[String(subName || '').trim().toLowerCase()];
+    if (fromApi && !fromApi.includes('prod-default')) return fromApi;
+    if (fromLoaded && !fromLoaded.includes('prod-default')) return fromLoaded;
+    return fromApi || fromLoaded || cat?.image;
+  };
+
   const hasActiveFilters =
     selectedCategory !== 'All' || Boolean(selectedSubcategory) || Boolean(searchText.trim()) || Boolean(sortBy);
+
+  const isCategorySelected = selectedCategory !== 'All' && Boolean(activeCategoryObj);
+  const activeSubs = isCategorySelected && Array.isArray(activeCategoryObj?.subcategories)
+    ? activeCategoryObj.subcategories
+    : [];
+  const showSubImageRail = isCategorySelected && activeSubs.length > 0;
 
   const selectCategory = (catName) => {
     const next = new URLSearchParams(searchParams);
@@ -179,8 +208,10 @@ export default function CategoriesPage() {
       <div className="mx-auto max-w-7xl px-2.5 py-4 sm:px-6 sm:py-6">
         <BackButton to="/" label="Back to Home" className="mb-3" />
 
-        {/* Mobile Category + Subcategory Chips (< lg) */}
-        <div className="mb-4 space-y-2 lg:hidden">
+        {/* Top Category Switcher Strip: always shown when a category is tapped (so users
+            can switch categories in 1 tap while the left rail shows subcategory images),
+            and shown on mobile when browsing All Products. */}
+        <div className={`mb-3 sm:mb-4 ${isCategorySelected ? 'block' : 'lg:hidden'}`}>
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             <button
               type="button"
@@ -188,11 +219,11 @@ export default function CategoriesPage() {
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 selectedCategory === 'All'
                   ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)]'
-                  : 'border border-brand-200/80 bg-white text-[#123524] shadow-sm'
+                  : 'border border-brand-200/80 bg-white text-[#123524] shadow-sm hover:border-brand-400 hover:bg-[#F7FDF3]'
               }`}
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              All
+              <span>All Categories</span>
               {totalProducts > 0 && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
@@ -215,7 +246,7 @@ export default function CategoriesPage() {
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-xs font-bold transition ${
                     isAct
                       ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)]'
-                      : 'border border-brand-200/80 bg-white text-[#123524] shadow-sm'
+                      : 'border border-brand-200/80 bg-white text-[#123524] shadow-sm hover:border-brand-400 hover:bg-[#F7FDF3]'
                   }`}
                 >
                   <img
@@ -230,48 +261,141 @@ export default function CategoriesPage() {
               );
             })}
           </div>
-
-          {activeCategoryObj && (activeCategoryObj.subcategories || []).length > 0 && (
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => selectSubcategory(activeCategoryObj.name, '')}
-                className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                  !selectedSubcategory
-                    ? 'bg-[#FFF8E7] text-[#123524] shadow-sm ring-1 ring-accent-500/60'
-                    : 'border border-brand-100 bg-white/95 text-[#355846]'
-                }`}
-              >
-                All {activeCategoryObj.name}
-              </button>
-              {activeCategoryObj.subcategories.map((sub) => {
-                const subAct =
-                  selectedSubcategory.toLowerCase() === sub.toLowerCase();
-                return (
-                  <button
-                    key={sub}
-                    type="button"
-                    onClick={() => selectSubcategory(activeCategoryObj.name, sub)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                      subAct
-                        ? 'bg-brand-600 text-white shadow-sm'
-                        : 'border border-brand-100 bg-white/95 text-[#355846]'
-                    }`}
-                  >
-                    {sub}
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
 
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-          {/* Desktop Left Fixed-on-Scroll Categories & Subcategories Sidebar (lg+) */}
-          <aside
-            aria-label="Categories and subcategories"
-            className="hidden shrink-0 lg:sticky lg:top-[7rem] lg:block lg:w-64 lg:self-start xl:w-[17.5rem]"
-          >
+        <div
+          className={`flex items-start ${
+            showSubImageRail
+              ? 'flex-row gap-2 sm:gap-4 lg:gap-5'
+              : 'flex-col gap-5 lg:flex-row'
+          }`}
+        >
+          {/* MODE A: Combined Image-2 Blinkit-style Subcategory Image Rail when a category is tapped */}
+          {showSubImageRail ? (
+            <aside
+              aria-label={`${activeCategoryObj.name} subcategories`}
+              className="sticky top-[5.85rem] w-[4.75rem] shrink-0 self-start sm:w-24 lg:top-[7rem] lg:w-[6.75rem] xl:w-[7.25rem]"
+            >
+              <div className="max-h-[calc(100dvh-11.4rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/90 bg-white/[0.94] py-1.5 shadow-[0_12px_32px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:max-h-[calc(100dvh-8rem)] lg:rounded-[22px] lg:py-2 lg:backdrop-blur-md">
+                {/* "All in Category" Tile */}
+                <button
+                  type="button"
+                  onClick={() => selectSubcategory(activeCategoryObj.name, '')}
+                  className={`group relative flex w-full flex-col items-center px-1.5 py-2 text-center transition sm:px-2 sm:py-2.5 ${
+                    !selectedSubcategory
+                      ? 'bg-gradient-to-b from-[#EFFFF3] to-[#DCFCE7]'
+                      : 'hover:bg-[#F7FDF3]'
+                  }`}
+                >
+                  {!selectedSubcategory && (
+                    <span className="absolute bottom-1.5 right-0 top-1.5 w-1 rounded-l-full bg-brand-600" />
+                  )}
+                  <span
+                    className={`relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#F0FAF3] transition sm:h-14 sm:w-14 lg:h-[3.75rem] lg:w-[3.75rem] lg:rounded-2xl ${
+                      !selectedSubcategory
+                        ? 'shadow-[0_6px_14px_rgba(22,163,74,0.22)] ring-2 ring-brand-500'
+                        : 'ring-1 ring-brand-100 group-hover:ring-brand-300'
+                    }`}
+                  >
+                    <img
+                      src={getImageUrl(activeCategoryObj.image)}
+                      alt={activeCategoryObj.name}
+                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </span>
+                  <span
+                    className={`mt-1.5 line-clamp-2 text-[9.5px] leading-tight sm:text-[11px] ${
+                      !selectedSubcategory
+                        ? 'font-extrabold text-[#123524]'
+                        : 'font-bold text-[#355846] group-hover:text-[#123524]'
+                    }`}
+                  >
+                    All {activeCategoryObj.name}
+                  </span>
+                  <span
+                    className={`mt-0.5 hidden rounded-full px-1.5 py-0.5 text-[9px] font-extrabold leading-none sm:inline-block ${
+                      !selectedSubcategory
+                        ? 'bg-brand-600 text-white'
+                        : 'bg-brand-50 text-brand-700'
+                    }`}
+                  >
+                    {Number(activeCategoryObj.productCount) || 0}
+                  </span>
+                </button>
+
+                <div className="mx-2 my-1 h-px bg-brand-100/90" />
+
+                {/* Subcategory Image Tiles */}
+                <ul className="space-y-0.5">
+                  {activeSubs.map((sub) => {
+                    const isSubAct =
+                      selectedSubcategory.toLowerCase() === sub.toLowerCase();
+                    const subImg = resolveSubImage(activeCategoryObj, sub);
+                    const subCount = activeCategoryObj.subcategoryCounts?.[sub] || 0;
+
+                    return (
+                      <li key={sub}>
+                        <button
+                          type="button"
+                          onClick={() => selectSubcategory(activeCategoryObj.name, sub)}
+                          aria-pressed={isSubAct}
+                          className={`group relative flex w-full flex-col items-center px-1.5 py-2 text-center transition sm:px-2 sm:py-2.5 ${
+                            isSubAct
+                              ? 'bg-gradient-to-b from-[#EFFFF3] to-[#DCFCE7]'
+                              : 'hover:bg-[#F7FDF3]'
+                          }`}
+                        >
+                          {isSubAct && (
+                            <span className="absolute bottom-1.5 right-0 top-1.5 w-1 rounded-l-full bg-brand-600" />
+                          )}
+                          <span
+                            className={`relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#F7FDF3] transition sm:h-14 sm:w-14 lg:h-[3.75rem] lg:w-[3.75rem] lg:rounded-2xl ${
+                              isSubAct
+                                ? 'shadow-[0_6px_14px_rgba(22,163,74,0.22)] ring-2 ring-brand-500'
+                                : 'ring-1 ring-brand-100/90 group-hover:ring-brand-300'
+                            }`}
+                          >
+                            <img
+                              src={getImageUrl(subImg)}
+                              alt={sub}
+                              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                              loading="lazy"
+                            />
+                          </span>
+                          <span
+                            className={`mt-1.5 line-clamp-2 text-[9.5px] leading-tight sm:text-[11px] ${
+                              isSubAct
+                                ? 'font-extrabold text-[#123524]'
+                                : 'font-semibold text-[#355846] group-hover:text-[#123524]'
+                            }`}
+                          >
+                            {sub}
+                          </span>
+                          {subCount > 0 && (
+                            <span
+                              className={`mt-0.5 hidden rounded-full px-1.5 py-0.5 text-[9px] font-extrabold leading-none sm:inline-block ${
+                                isSubAct
+                                  ? 'bg-brand-600 text-white'
+                                  : 'bg-brand-50 text-[#6B7F72]'
+                              }`}
+                            >
+                              {subCount}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </aside>
+          ) : (
+            /* MODE B: Desktop Left Fixed-on-Scroll Categories Card when browsing All Products */
+            <aside
+              aria-label="Categories and subcategories"
+              className="hidden shrink-0 lg:sticky lg:top-[7rem] lg:block lg:w-64 lg:self-start xl:w-[17.5rem]"
+            >
             <div className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-[22px] border border-white/90 bg-white/[0.92] shadow-[0_14px_38px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:backdrop-blur-md">
               {/* Rich Fresh Gradient Sidebar Header */}
               <div className="relative shrink-0 overflow-hidden bg-gradient-to-r from-[#123524] via-[#15803D] to-[#16A34A] px-4 py-3.5 text-white">
@@ -510,15 +634,26 @@ export default function CategoriesPage() {
               </div>
             </div>
           </aside>
+          )}
 
           {/* Right Product Area */}
           <div className="min-w-0 flex-1">
             {/* Section Title Bar + Search & Sort */}
-            <div className="glass-panel mb-4 flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="glass-panel mb-3 flex flex-col gap-2.5 rounded-2xl p-3 sm:mb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-brand-700">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-brand-700 sm:text-xs">
+                  {selectedCategory !== 'All' && (
+                    <button
+                      type="button"
+                      onClick={() => selectCategory('All')}
+                      className="hover:underline"
+                    >
+                      All Categories
+                    </button>
+                  )}
                   {selectedCategory !== 'All' && selectedSubcategory && (
                     <>
+                      <span className="text-slate-400">/</span>
                       <button
                         type="button"
                         onClick={() => selectCategory(selectedCategory)}
@@ -526,14 +661,13 @@ export default function CategoriesPage() {
                       >
                         {selectedCategory}
                       </button>
-                      <span className="text-slate-400">/</span>
                     </>
                   )}
                 </div>
-                <h1 className="truncate border-l-4 border-brand-600 pl-3 text-xl font-extrabold tracking-tight text-[#123524] sm:text-2xl">
+                <h1 className="truncate border-l-4 border-brand-600 pl-2.5 text-base font-extrabold tracking-tight text-[#123524] sm:pl-3 sm:text-2xl">
                   {headingTitle}
                 </h1>
-                <p className="mt-0.5 pl-4 text-xs text-slate-500">
+                <p className="mt-0.5 pl-3.5 text-[11px] text-slate-500 sm:pl-4 sm:text-xs">
                   {loadingProds
                     ? 'Updating catalog...'
                     : `Showing ${products.length} item${products.length === 1 ? '' : 's'}`}
@@ -612,7 +746,9 @@ export default function CategoriesPage() {
               </div>
             ) : (
               <AnimatedList
-                className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4"
+                className={`grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-3 ${
+                  showSubImageRail ? 'lg:grid-cols-4 xl:grid-cols-5' : 'xl:grid-cols-4'
+                }`}
                 staggerDelay={0.025}
               >
                 {products.map((product) => (
