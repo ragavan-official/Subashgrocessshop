@@ -39,10 +39,10 @@ const DB_CATEGORIES = [
 
 const PRODUCTS = [
   {
-    id: 'milk',
-    name: 'Milk',
-    category: 'Dairy',
-    label: 'Milk — Dairy',
+    id: 'rice',
+    name: 'Rice Bag',
+    category: '/dal-rice-atta',
+    label: 'Rice Bag — Dal, Rice & Atta',
     dropDelay: 0.12,
     startX: -12,
     bagDesktop: { x: -38, y: -62, r: -8 },
@@ -51,10 +51,10 @@ const PRODUCTS = [
     spreadMobile: { x: -104, y: 4, r: -5 },
   },
   {
-    id: 'bread',
-    name: 'Bread',
-    category: 'Bakery',
-    label: 'Bread — Bakery',
+    id: 'masala',
+    name: 'Masala Pack',
+    category: '/masala-spices',
+    label: 'Masala — Spices',
     dropDelay: 0.32,
     startX: 16,
     bagDesktop: { x: 40, y: -56, r: 9 },
@@ -63,10 +63,10 @@ const PRODUCTS = [
     spreadMobile: { x: 104, y: 4, r: 6 },
   },
   {
-    id: 'carrot',
-    name: 'Carrot',
-    category: 'Vegetables',
-    label: 'Carrot — Vegetables',
+    id: 'dal',
+    name: 'Dal Bowl',
+    category: '/dal-rice-atta',
+    label: 'Dal & Pulses',
     dropDelay: 0.52,
     startX: -8,
     bagDesktop: { x: -18, y: -82, r: -14 },
@@ -75,10 +75,10 @@ const PRODUCTS = [
     spreadMobile: { x: -46, y: -116, r: 10 },
   },
   {
-    id: 'banana',
-    name: 'Banana',
-    category: 'Fruits',
-    label: 'Banana — Fruits',
+    id: 'turmeric',
+    name: 'Spice Jar',
+    category: '/masala-spices',
+    label: 'Turmeric & Spices',
     dropDelay: 0.72,
     startX: 10,
     bagDesktop: { x: 22, y: -80, r: 15 },
@@ -87,10 +87,10 @@ const PRODUCTS = [
     spreadMobile: { x: 96, y: -96, r: 8 },
   },
   {
-    id: 'tomato',
-    name: 'Tomato',
-    category: 'Vegetables',
-    label: 'Tomato — Vegetables',
+    id: 'atta',
+    name: 'Atta Bag',
+    category: '/dal-rice-atta',
+    label: 'Atta — Grains & Flour',
     dropDelay: 0.92,
     startX: 0,
     bagDesktop: { x: 1, y: -50, r: -4 },
@@ -102,18 +102,18 @@ const PRODUCTS = [
 
 const LEADER_LABELS = [
   {
-    id: 'veg',
-    text: 'VEGETABLES',
-    category: 'Vegetables',
+    id: 'grains',
+    text: 'DAL, RICE & ATTA',
+    category: '/dal-rice-atta',
     desktopPos: 'left-[4%] top-[24%]',
     mobilePos: 'left-2 top-[24%]',
     line: { x1: 22, y1: 27, x2: 38, y2: 37 },
     delay: 0.14,
   },
   {
-    id: 'fruits',
-    text: 'FRUITS',
-    category: 'Fruits',
+    id: 'masala',
+    text: 'MASALA & SPICES',
+    category: '/masala-spices',
     desktopPos: 'right-[4%] top-[24%]',
     mobilePos: 'right-2 top-[24%]',
     line: { x1: 78, y1: 27, x2: 62, y2: 37 },
@@ -140,8 +140,8 @@ const LEADER_LABELS = [
 ];
 
 const FINAL_TILES = [
-  { label: 'VEGETABLES', category: 'Vegetables', icon: 'veg' },
-  { label: 'FRUITS', category: 'Fruits', icon: 'fruits' },
+  { label: 'DAL & RICE', category: '/dal-rice-atta', icon: 'rice' },
+  { label: 'MASALA', category: '/masala-spices', icon: 'masala' },
   { label: 'DAIRY', category: 'Dairy', icon: 'dairy' },
   { label: 'BAKERY', category: 'Bakery', icon: 'bakery' },
   { label: 'SNACKS', category: 'Snacks', icon: 'snacks' },
@@ -150,44 +150,113 @@ const FINAL_TILES = [
 
 const clamp = (val, min = 0, max = 1) => Math.max(min, Math.min(max, val));
 
-/* ---------- Inline SVG Grocery Illustrations ---------- */
+/* ---------- Inline SVG Grocery Illustrations (Masala, Spices, Rice Bag, Dal & Atta) ---------- */
 
 function GrocerySvg({ id, className = 'w-10 h-10' }) {
   switch (id) {
-    case 'tomato':
+    case 'rice':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="58" rx="18" ry="3.5" fill="rgba(18,53,36,0.14)" />
+          {/* Tied sack top */}
+          <path d="M24 14 L21 7 C26 9 30 9 32 7 C34 9 38 9 43 7 L40 14 Z" fill="#D9C39E" />
+          <rect x="23" y="13" width="18" height="4" rx="2" fill="#B45309" />
+          {/* Cream burlap rice sack body */}
+          <path
+            d="M22 17 C14 23 11 38 14 52 C15 55 18 57 22 57 L42 57 C46 57 49 55 50 52 C53 38 50 23 42 17 Z"
+            fill="#F5E6C8"
+            stroke="#C9AE7E"
+            strokeWidth="1.5"
+          />
+          <rect x="13" y="31" width="38" height="13" rx="3" fill="#16A34A" />
+          <text
+            x="32"
+            y="40.5"
+            textAnchor="middle"
+            fontSize="9"
+            fontWeight="800"
+            fontFamily="Jost, sans-serif"
+            fill="#FFFFFF"
+            letterSpacing="0.8"
+          >
+            RICE
+          </text>
+          <path d="M25 25 Q32 22 39 25" fill="none" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="29" cy="49" r="1.4" fill="#B45309" opacity="0.65" />
+          <circle cx="35" cy="50" r="1.4" fill="#B45309" opacity="0.65" />
+        </svg>
+      );
+    case 'masala':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
           <ellipse cx="32" cy="58" rx="16" ry="3.5" fill="rgba(18,53,36,0.14)" />
-          <circle cx="32" cy="36" r="21" fill="#EF4444" />
-          <circle cx="25" cy="29" r="5" fill="#FCA5A5" opacity="0.7" />
-          <path d="M32 16 C28 10 21 12 24 19 L32 16 Z" fill="#22C55E" />
-          <path d="M32 16 C36 10 43 12 40 19 L32 16 Z" fill="#16A34A" />
-          <path d="M32 16 L32 8" stroke="#15803D" strokeWidth="3.5" strokeLinecap="round" />
+          {/* Vibrant red & gold masala spice pouch */}
+          <path d="M16 10 L48 10 L45 55 L19 55 Z" fill="#DC2626" />
+          <rect x="15" y="9" width="34" height="6" rx="2" fill="#F59E0B" />
+          <rect x="18" y="51" width="28" height="5" rx="2" fill="#991B1B" />
+          {/* Golden inner badge */}
+          <rect x="21" y="21" width="22" height="22" rx="5" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
+          {/* Chilli silhouette inside badge */}
+          <path d="M36 27 C37 33 32 38 25 38 C29 36 32 32 33 27 Z" fill="#DC2626" />
+          <path d="M34 27 C35 24 37 23 39 23" fill="none" stroke="#16A34A" strokeWidth="2" strokeLinecap="round" />
+          <rect x="21" y="45" width="22" height="3.5" rx="1.5" fill="#FACC15" />
         </svg>
       );
-    case 'carrot':
+    case 'dal':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <ellipse cx="28" cy="58" rx="14" ry="3" fill="rgba(18,53,36,0.13)" />
-          <path d="M36 16 C38 8 46 6 44 15 C50 10 54 17 44 20" fill="#22C55E" />
-          <path d="M36 16 C30 9 25 12 31 19" fill="#16A34A" />
-          <path
-            d="M42 20 C46 24 23 54 16 56 C12 57 12 50 15 44 C20 34 36 14 42 20 Z"
-            fill="#F59E0B"
-          />
-          <path d="M30 28 L35 32 M24 37 L29 40 M19 46 L23 48" stroke="#B45309" strokeWidth="2.5" strokeLinecap="round" />
+          <ellipse cx="32" cy="57" rx="17" ry="3.5" fill="rgba(18,53,36,0.14)" />
+          {/* Mound of golden yellow dal */}
+          <path d="M12 31 C16 16 48 16 52 31 Z" fill="#F59E0B" />
+          <path d="M18 28 C21 20 43 20 46 28 Z" fill="#FACC15" />
+          <circle cx="24" cy="25" r="2" fill="#FEF08A" />
+          <circle cx="32" cy="23" r="2.2" fill="#FEF08A" />
+          <circle cx="40" cy="26" r="1.9" fill="#D97706" />
+          <circle cx="29" cy="28" r="1.8" fill="#B45309" opacity="0.6" />
+          <circle cx="36" cy="28" r="1.7" fill="#B45309" opacity="0.6" />
+          {/* Warm terracotta bowl */}
+          <path d="M10 31 L54 31 C52 47 43 55 32 55 C21 55 12 47 10 31 Z" fill="#B45309" />
+          <rect x="10" y="30" width="44" height="4.5" rx="2.2" fill="#D97706" />
+          <path d="M19 41 Q32 45 45 41" fill="none" stroke="#FDE68A" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
         </svg>
       );
-    case 'banana':
+    case 'turmeric':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <ellipse cx="34" cy="55" rx="16" ry="3.5" fill="rgba(18,53,36,0.13)" />
-          <path d="M18 14 C14 35 31 53 51 48 C40 46 26 36 25 14 Z" fill="#EAB308" />
-          <path d="M22 12 C21 31 35 46 53 41 C43 40 31 31 28 12 Z" fill="#FACC15" />
-          <rect x="17" y="9" width="11" height="5" rx="2.5" fill="#78350F" transform="rotate(-14 22 11)" />
+          <ellipse cx="32" cy="58" rx="15" ry="3.5" fill="rgba(18,53,36,0.14)" />
+          {/* Lid */}
+          <rect x="21" y="9" width="22" height="8" rx="3" fill="#92400E" />
+          <rect x="23" y="10" width="18" height="2.5" rx="1.2" fill="#D97706" opacity="0.65" />
+          {/* Clear glass spice jar */}
+          <rect x="17" y="17" width="30" height="39" rx="8" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
+          {/* Golden turmeric powder fill */}
+          <path d="M18.5 26 C24 23 40 23 45.5 26 L45.5 48 C45.5 52 42 54.5 38 54.5 L26 54.5 C22 54.5 18.5 52 18.5 48 Z" fill="#EAB308" />
+          <rect x="18.5" y="34" width="27" height="12" rx="2" fill="#FFFFFF" />
+          <rect x="22" y="38" width="20" height="2.2" rx="1" fill="#B45309" />
+          <rect x="25" y="42" width="14" height="1.8" rx="0.9" fill="#16A34A" />
+          {/* Glass shine */}
+          <rect x="21" y="21" width="3" height="11" rx="1.5" fill="#FFFFFF" opacity="0.7" />
         </svg>
       );
-    case 'milk':
+    case 'atta':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="58" rx="17" ry="3.5" fill="rgba(18,53,36,0.14)" />
+          {/* Kraft atta flour bag */}
+          <path d="M18 11 L46 11 L49 54 C49 56 47 57 44 57 L20 57 C17 57 15 56 15 54 Z" fill="#D97706" />
+          <path d="M18 11 L46 11 L45 17 L19 17 Z" fill="#92400E" />
+          {/* Cream front panel */}
+          <rect x="19" y="22" width="26" height="25" rx="4" fill="#FFF8E7" />
+          {/* Wheat stalk icon */}
+          <path d="M32 43 L32 27" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
+          <ellipse cx="28.5" cy="31" rx="3" ry="1.8" fill="#F59E0B" transform="rotate(-35 28.5 31)" />
+          <ellipse cx="35.5" cy="31" rx="3" ry="1.8" fill="#F59E0B" transform="rotate(35 35.5 31)" />
+          <ellipse cx="28.5" cy="37" rx="3" ry="1.8" fill="#F59E0B" transform="rotate(-35 28.5 37)" />
+          <ellipse cx="35.5" cy="37" rx="3" ry="1.8" fill="#F59E0B" transform="rotate(35 35.5 37)" />
+          <rect x="17" y="49" width="30" height="4.5" rx="2" fill="#16A34A" />
+        </svg>
+      );
+    case 'dairy':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
           <ellipse cx="32" cy="58" rx="15" ry="3.5" fill="rgba(18,53,36,0.14)" />
@@ -198,7 +267,7 @@ function GrocerySvg({ id, className = 'w-10 h-10' }) {
           <rect x="26" y="7" width="12" height="4" rx="2" fill="#0284C7" />
         </svg>
       );
-    case 'bread':
+    case 'bakery':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
           <ellipse cx="32" cy="55" rx="19" ry="3.5" fill="rgba(18,53,36,0.14)" />
@@ -216,14 +285,14 @@ function GrocerySvg({ id, className = 'w-10 h-10' }) {
 
 function TileIcon({ icon }) {
   switch (icon) {
-    case 'veg':
-      return <GrocerySvg id="tomato" className="h-9 w-9 sm:h-10 sm:w-10" />;
-    case 'fruits':
-      return <GrocerySvg id="banana" className="h-9 w-9 sm:h-10 sm:w-10" />;
+    case 'rice':
+      return <GrocerySvg id="rice" className="h-9 w-9 sm:h-10 sm:w-10" />;
+    case 'masala':
+      return <GrocerySvg id="masala" className="h-9 w-9 sm:h-10 sm:w-10" />;
     case 'dairy':
-      return <GrocerySvg id="milk" className="h-9 w-9 sm:h-10 sm:w-10" />;
+      return <GrocerySvg id="dairy" className="h-9 w-9 sm:h-10 sm:w-10" />;
     case 'bakery':
-      return <GrocerySvg id="bread" className="h-9 w-9 sm:h-10 sm:w-10" />;
+      return <GrocerySvg id="bakery" className="h-9 w-9 sm:h-10 sm:w-10" />;
     case 'snacks':
       return (
         <svg viewBox="0 0 64 64" className="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true">
@@ -290,6 +359,9 @@ function GroceryBagFrontSvg({ open = false }) {
           <stop offset="0%" stopColor="#22C55E" />
           <stop offset="100%" stopColor="#15803D" />
         </linearGradient>
+        <clipPath id="bagLogoClip">
+          <circle cx="110" cy="142" r="32" />
+        </clipPath>
       </defs>
       <g
         style={{
@@ -308,9 +380,18 @@ function GroceryBagFrontSvg({ open = false }) {
           fill="#15803D"
         />
         <path d="M158 84 L172 84 L180 194 C180 199 175 204 168 204 L162 204 Z" fill="#14532D" opacity="0.32" />
-        <circle cx="110" cy="142" r="28" fill="#123524" fillOpacity="0.18" />
-        <path d="M110 158 C94 150 90 132 108 122 C110 134 110 144 110 158 Z" fill="#FFFFFF" />
-        <path d="M110 158 C126 148 130 130 112 126 C111 138 110 148 110 158 Z" fill="#DCFCE7" />
+        {/* Real Subash / Spices King Logo Badge on Bag Front */}
+        <circle cx="110" cy="142" r="35" fill="#F59E0B" />
+        <circle cx="110" cy="142" r="32" fill="#FFFFFF" />
+        <image
+          href="/logo-mark.png"
+          x="78"
+          y="110"
+          width="64"
+          height="64"
+          preserveAspectRatio="xMidYMid meet"
+          clipPath="url(#bagLogoClip)"
+        />
         {/* Front curved orange handle */}
         <path
           d="M76 80 C76 32 144 32 144 80"
@@ -597,8 +678,12 @@ export default function ScrollStoryHome() {
       ? 12
       : 56;
 
-  const handleProductNav = (category) => {
-    navigate(`/products?category=${encodeURIComponent(category)}`);
+  const handleProductNav = (target) => {
+    if (String(target || '').startsWith('/')) {
+      navigate(target);
+      return;
+    }
+    navigate(`/products?category=${encodeURIComponent(target)}`);
   };
 
   const handleSearchSubmit = (e) => {
@@ -865,7 +950,7 @@ export default function ScrollStoryHome() {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search vegetables, fruits, dairy..."
+                    placeholder="Search dal, rice, masala, dairy..."
                     aria-label="Search groceries"
                     className="min-h-[32px] min-w-0 flex-1 bg-transparent text-xs text-[#123524] outline-none placeholder:text-[#8A9A90] sm:min-h-[38px] sm:text-sm"
                   />
@@ -888,7 +973,7 @@ export default function ScrollStoryHome() {
                   Fresh to your door.
                 </h2>
                 <p className="mt-1 text-[11px] leading-snug text-[#355846] sm:mt-1.5 sm:text-sm sm:leading-relaxed md:ml-auto md:max-w-xs">
-                  Vegetables, fruits, dairy, bakery and daily essentials — picked fresh, packed
+                  Dal, rice, atta, masala, spices, dairy, bakery and daily essentials — packed
                   carefully and delivered fast.
                 </p>
                 <button
