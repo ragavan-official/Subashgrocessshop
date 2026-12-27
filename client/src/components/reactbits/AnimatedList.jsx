@@ -14,13 +14,13 @@ export default function AnimatedList({
       {items.map((child, idx) => (
         <motion.div
           key={child.key ?? idx}
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{
-            duration: 0.24,
-            delay: Math.min(idx * staggerDelay, 0.14),
-            ease: [0.22, 1, 0.36, 1],
+            duration: 0.22,
+            delay: Math.min(idx * staggerDelay, 0.12),
+            ease: 'easeOut',
           }}
           className={itemClassName}
         >

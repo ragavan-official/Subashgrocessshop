@@ -9,23 +9,23 @@ export default function Aurora({
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
       aria-hidden="true"
     >
-      {/* Static soft orbs on mobile (zero continuous scale/raster cost); animated drift on md+ desktop */}
+      {/* Calm stationary soft radial-gradient orbs keep hero steady and smooth */}
       <div
-        className="absolute -left-28 -top-28 h-80 w-80 rounded-full motion-reduce:animate-none md:h-[30rem] md:w-[30rem] md:animate-aurora md:will-change-transform"
+        className="absolute -left-28 -top-28 h-80 w-80 rounded-full md:h-[30rem] md:w-[30rem]"
         style={{
           background: `radial-gradient(circle, ${c1} 0%, transparent 68%)`,
           opacity: Math.min(1, opacity * 1.45),
         }}
       />
       <div
-        className="absolute -right-24 -top-24 h-72 w-72 rounded-full motion-reduce:animate-none md:h-[28rem] md:w-[28rem] md:animate-aurora-slow md:will-change-transform"
+        className="absolute -right-24 -top-24 h-72 w-72 rounded-full md:h-[28rem] md:w-[28rem]"
         style={{
           background: `radial-gradient(circle, ${c3} 0%, transparent 68%)`,
           opacity: Math.min(1, opacity * 1.25),
         }}
       />
       <div
-        className="absolute -bottom-32 left-[20%] hidden h-72 w-96 rounded-full motion-reduce:animate-none md:block md:h-96 md:w-[32rem] md:animate-aurora md:will-change-transform"
+        className="absolute -bottom-32 left-[20%] hidden h-72 w-96 rounded-full md:block md:h-96 md:w-[32rem]"
         style={{
           background: `radial-gradient(circle, ${c2} 0%, transparent 68%)`,
           opacity: Math.min(1, opacity * 1.3),

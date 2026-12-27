@@ -754,13 +754,7 @@ export default function ScrollStoryHome() {
         transition={{ duration: reducedMotion ? 0.01 : 0.48, ease: SMOOTH_EASE }}
         className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
       >
-        <motion.div
-          animate={
-            loaded && stage === 0 && !reducedMotion
-              ? { scaleY: [1, 0.94, 1.03, 1], scaleX: [1, 1.04, 0.98, 1] }
-              : { scaleY: 1, scaleX: 1 }
-          }
-          transition={{ duration: 0.55, delay: 1.05, ease: 'easeOut' }}
+        <div
           className="relative flex items-center justify-center"
           style={{
             width: isMobile ? 168 : 220,
@@ -831,7 +825,7 @@ export default function ScrollStoryHome() {
 
           {/* Layer 3: Bag front green body overlaps lower half so groceries sit genuinely INSIDE */}
           <GroceryBagFrontSvg open={stage === 1} />
-        </motion.div>
+        </div>
       </motion.div>
 
       {/* =======================================================
@@ -842,10 +836,10 @@ export default function ScrollStoryHome() {
         {stage === 0 && (
           <motion.div
             key="stage-0"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
-            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            initial={{ opacity: reducedMotion ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
+            transition={{ duration: motionDuration, ease: 'easeOut' }}
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9.5rem] pt-3 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="flex items-center justify-between gap-3">
@@ -919,10 +913,10 @@ export default function ScrollStoryHome() {
         {stage === 1 && (
           <motion.div
             key="stage-1"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
-            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            initial={{ opacity: reducedMotion ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
+            transition={{ duration: motionDuration, ease: 'easeOut' }}
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-3 pb-36 pt-4 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="text-center">
@@ -1020,10 +1014,10 @@ export default function ScrollStoryHome() {
         {stage === 2 && (
           <motion.div
             key="stage-2"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
-            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            initial={{ opacity: reducedMotion ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
+            transition={{ duration: motionDuration, ease: 'easeOut' }}
             className="absolute inset-0 z-30 mx-auto flex max-w-4xl flex-col overflow-y-auto px-4 pb-40 pt-4 sm:px-8 sm:pt-8 md:pb-24"
           >
             <div className="my-auto w-full">
@@ -1204,10 +1198,10 @@ export default function ScrollStoryHome() {
         {stage === 3 && (
           <motion.div
             key="stage-3"
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
-            transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
+            initial={{ opacity: reducedMotion ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: stageExitDuration, ease: 'easeOut' } }}
+            transition={{ duration: motionDuration, ease: 'easeOut' }}
             className="absolute inset-0 z-20 mx-auto flex max-w-6xl flex-col items-center justify-between px-3 pb-[9rem] pt-4 text-center sm:px-8 sm:pt-10 md:pb-20"
           >
             <div>

@@ -4,8 +4,8 @@ export default function FadeContent({
   children,
   className = '',
   delay = 0,
-  duration = 0.45,
-  yOffset = 16,
+  duration = 0.35,
+  yOffset = 0,
   blur = false,
 }) {
   return (

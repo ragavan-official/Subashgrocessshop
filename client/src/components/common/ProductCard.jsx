@@ -50,7 +50,7 @@ function ProductCard({ product }) {
   return (
     <SpotlightCard
       spotlightColor="rgba(22, 163, 74, 0.2)"
-      className="group flex h-full flex-col rounded-xl hover:-translate-y-0.5 sm:rounded-2xl"
+      className="group flex h-full flex-col rounded-xl sm:rounded-2xl"
     >
       <div className="flex h-full flex-col p-1.5 sm:p-2.5">
         {/* Compact Image area */}
@@ -93,22 +93,8 @@ function ProductCard({ product }) {
             <span className="truncate text-[8.5px] font-semibold uppercase tracking-wide text-brand-600 sm:text-[10px]">
               {product.category?.name || 'Grocery'}
             </span>
-            {variants.length > 1 ? (
-              <select
-                value={selectedIdx}
-                onChange={(e) => setSelectedIdx(Number(e.target.value))}
-                onClick={(e) => e.stopPropagation()}
-                aria-label={`Select unit for ${product.name}`}
-                className="shrink-0 cursor-pointer rounded border border-brand-300 bg-white/90 px-0.5 py-0 text-[8.5px] font-bold text-brand-800 outline-none focus:border-brand-500 sm:px-1 sm:py-0.5 sm:text-[10px]"
-              >
-                {variants.map((v, i) => (
-                  <option key={v.unit} value={i}>
-                    {v.unit}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="shrink-0 rounded border border-white/80 bg-white/80 px-1 py-0 text-[8.5px] font-semibold text-slate-600 sm:py-0.5 sm:text-[10px]">
+            {variants.length <= 1 && (
+              <span className="shrink-0 rounded-md border border-brand-200/80 bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-800 sm:px-2 sm:text-[11px]">
                 {activeUnit}
               </span>
             )}
@@ -120,6 +106,24 @@ function ProductCard({ product }) {
           >
             {product.name}
           </Link>
+
+          {variants.length > 1 && (
+            <div className="mt-1.5">
+              <select
+                value={selectedIdx}
+                onChange={(e) => setSelectedIdx(Number(e.target.value))}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Select unit for ${product.name}`}
+                className="h-8 w-full cursor-pointer rounded-lg border-[1.5px] border-brand-500 bg-white px-2.5 text-xs font-extrabold text-brand-900 shadow-sm outline-none transition-colors hover:border-brand-600 focus:border-brand-600 focus:ring-2 focus:ring-brand-200 sm:h-9 sm:text-[13px]"
+              >
+                {variants.map((v, i) => (
+                  <option key={v.unit} value={i}>
+                    {v.unit} — {formatRs(getEffectivePrice(v))}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <p className="mt-0.5 text-[9px] font-medium sm:text-[10px]">
             {outOfStock ? (

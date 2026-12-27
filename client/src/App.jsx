@@ -11,6 +11,7 @@ import Navbar from './components/common/Navbar';
 import MobileDock from './components/common/MobileDock';
 import Footer from './components/common/Footer';
 import CartDrawer from './components/common/CartDrawer';
+import FloatingContactButtons from './components/common/FloatingContactButtons';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import ScrollToTop from './components/common/ScrollToTop';
 import AdminLayout from './components/admin/AdminLayout';
@@ -41,7 +42,7 @@ function AppShell() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="flex min-h-[100dvh] flex-col">
+    <div className="flex min-h-[100dvh] w-full flex-col overflow-x-clip">
       <ScrollToTop />
       {!isAdminRoute && <Navbar />}
       <main className={`flex-1 ${!isAdminRoute ? 'pb-dock-safe md:pb-0' : ''}`}>
@@ -111,6 +112,7 @@ function AppShell() {
       </main>
       {!isAdminRoute && <Footer />}
       {!isAdminRoute && <MobileDock />}
+      {!isAdminRoute && <FloatingContactButtons />}
       {!isAdminRoute && <CartDrawer />}
     </div>
   );

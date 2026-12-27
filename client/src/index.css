@@ -6,8 +6,10 @@
   html {
     -webkit-tap-highlight-color: transparent;
     background-color: #0b1f14;
+    overflow-x: clip;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
+    scrollbar-gutter: stable;
     touch-action: pan-x pan-y;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -17,6 +19,7 @@
     font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
     position: relative;
     isolation: isolate;
+    width: 100%;
     overflow-x: clip;
     overscroll-behavior: none;
     overscroll-behavior-y: none;
