@@ -120,27 +120,20 @@ export default function DiscountPosterSection({ posters = [], loading = false })
         </span>
       </div>
 
-      {/* Discount Poster Display */}
+      {/* Discount Poster Display (edge-to-edge poster, zero white bars) */}
       {loading ? null : total === 1 ? (
         <PosterCardWrapper
           link={posters[0].link}
-          className="group block overflow-hidden rounded-2xl border border-white/90 bg-white shadow-[0_10px_28px_rgba(18,53,36,0.10)] transition-shadow hover:shadow-[0_16px_36px_rgba(22,163,74,0.16)] sm:rounded-3xl"
+          className="group block w-full overflow-hidden rounded-2xl shadow-[0_12px_32px_rgba(18,53,36,0.14)] transition-shadow hover:shadow-[0_16px_40px_rgba(22,163,74,0.20)] sm:rounded-3xl"
         >
-          <div className="flex w-full items-center justify-center bg-white">
-            <img
-              src={getImageUrl(posters[0].imageUrl)}
-              alt={posters[0].title || 'Discount offer at Subash Groceries Shop'}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              className="mx-auto block max-h-[460px] w-full select-none object-contain transition-transform duration-500 group-hover:scale-[1.01]"
-            />
-          </div>
-          {posters[0].subtitle && (
-            <div className="border-t border-brand-100 bg-[#F7FDF3] px-4 py-2 text-center text-xs font-bold text-[#123524] sm:text-sm">
-              {posters[0].subtitle}
-            </div>
-          )}
+          <img
+            src={getImageUrl(posters[0].imageUrl)}
+            alt={posters[0].title || 'Discount offer at Subash Groceries Shop'}
+            loading="eager"
+            decoding="async"
+            draggable={false}
+            className="block h-auto w-full select-none transition-transform duration-500 group-hover:scale-[1.01]"
+          />
         </PosterCardWrapper>
       ) : total > 1 ? (
         <div
@@ -150,7 +143,7 @@ export default function DiscountPosterSection({ posters = [], loading = false })
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          <div className="overflow-hidden rounded-2xl border border-white/90 bg-white shadow-[0_10px_28px_rgba(18,53,36,0.10)] sm:rounded-3xl">
+          <div className="overflow-hidden rounded-2xl shadow-[0_12px_32px_rgba(18,53,36,0.14)] sm:rounded-3xl">
             <div
               className="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
               style={{ transform: `translate3d(-${active * 100}%, 0, 0)` }}
@@ -166,21 +159,16 @@ export default function DiscountPosterSection({ posters = [], loading = false })
                     ariaHidden={idx !== active}
                     className="group block w-full focus:outline-none"
                   >
-                    <div className="flex aspect-[16/8] max-h-[420px] w-full items-center justify-center bg-white sm:aspect-[21/9]">
+                    <div className="aspect-[16/9] w-full overflow-hidden">
                       <img
                         src={getImageUrl(poster.imageUrl)}
                         alt={poster.title || 'Discount offer at Subash Groceries Shop'}
                         loading={idx === 0 ? 'eager' : 'lazy'}
                         decoding="async"
                         draggable={false}
-                        className="h-full w-full select-none object-contain transition-transform duration-500 group-hover:scale-[1.01]"
+                        className="block h-full w-full select-none object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
                       />
                     </div>
-                    {poster.subtitle && (
-                      <div className="border-t border-brand-100 bg-[#F7FDF3] px-4 py-2 text-center text-xs font-bold text-[#123524] sm:text-sm">
-                        {poster.subtitle}
-                      </div>
-                    )}
                   </PosterCardWrapper>
                 </div>
               ))}

@@ -273,11 +273,11 @@ export default function AdminPosters() {
                     poster.isActive ? 'border-brand-200/80' : 'border-slate-200 opacity-85'
                   }`}
                 >
-                  <div className="relative aspect-[21/9] w-full bg-white">
+                  <div className="relative w-full overflow-hidden">
                     <img
                       src={getImageUrl(poster.imageUrl)}
                       alt={poster.title || 'Discount poster'}
-                      className="h-full w-full object-contain"
+                      className="block h-auto w-full"
                     />
                     <span
                       className={`absolute left-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold shadow-sm ${
