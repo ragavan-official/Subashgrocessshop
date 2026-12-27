@@ -206,63 +206,55 @@ export default function CategoriesPage() {
 
   const isCatFilter = selectedCategory && selectedCategory !== 'All';
   const CATEGORY_SEO = {
-    vegetables: {
-      title: 'Fresh Vegetables in Melapalayam | Subash Groceries Shop',
-      desc: 'Buy fresh vegetables online in Melapalayam from Subash Groceries Shop. Tomatoes, carrots, leafy vegetables and daily vegetables delivered fast.',
-      heading: 'Fresh Vegetables in Melapalayam',
-      linkLabel: 'Fresh vegetables in Melapalayam',
-    },
-    fruits: {
-      title: 'Fresh Fruits in Melapalayam | Subash Groceries Shop',
-      desc: 'Buy fresh fruits online in Melapalayam from Subash Groceries Shop. Apples, bananas, mangoes, citrus and daily seasonal fruits delivered fast.',
-      heading: 'Fresh Fruits in Melapalayam',
-      linkLabel: 'Fresh fruits in Melapalayam',
-    },
     dairy: {
-      title: 'Dairy Products in Melapalayam | Subash Groceries Shop',
-      desc: 'Buy dairy products online in Melapalayam from Subash Groceries Shop. Fresh milk, curd, paneer, butter, ghee and cheese delivered fast.',
-      heading: 'Dairy Products in Melapalayam',
-      linkLabel: 'Dairy products in Melapalayam',
+      title: 'Dairy & Bakery in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy fresh milk, curd, paneer, butter, ghee, cheese and bakery essentials online in Melapalayam, Tirunelveli from Subash Groceries Shop.',
+      heading: 'Dairy & Bakery in Melapalayam',
     },
     bakery: {
-      title: 'Bakery Items in Melapalayam | Subash Groceries Shop',
-      desc: 'Buy bakery items online in Melapalayam from Subash Groceries Shop. Breads, buns, cakes, muffins, rusks and pastries delivered fast.',
+      title: 'Dairy & Bakery in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy breads, buns, cakes, muffins, rusks, pastries and dairy items online in Melapalayam, Tirunelveli from Subash Groceries Shop.',
       heading: 'Bakery Items in Melapalayam',
-      linkLabel: 'Bakery items in Melapalayam',
     },
     snacks: {
-      title: 'Snacks in Melapalayam | Subash Groceries Shop',
-      desc: 'Buy snacks online in Melapalayam from Subash Groceries Shop. Chips, namkeen, biscuits, chocolates and dry fruits delivered fast.',
-      heading: 'Snacks in Melapalayam',
-      linkLabel: 'Snacks in Melapalayam',
+      title: 'Snacks & Beverages in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy chips, namkeen, biscuits, chocolates, dry fruits and beverages online in Melapalayam, Tirunelveli from Subash Groceries Shop.',
+      heading: 'Snacks & Beverages in Melapalayam',
     },
     beverages: {
-      title: 'Beverages in Melapalayam | Subash Groceries Shop',
-      desc: 'Buy beverages online in Melapalayam from Subash Groceries Shop. Juices, tea, coffee, milkshakes and health drinks delivered fast.',
+      title: 'Snacks & Beverages in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy juices, tea, coffee, milkshakes, soda and health drinks online in Melapalayam, Tirunelveli from Subash Groceries Shop.',
       heading: 'Beverages in Melapalayam',
-      linkLabel: 'Beverages in Melapalayam',
     },
     household: {
       title: 'Household Essentials in Melapalayam | Subash Groceries Shop',
-      desc: 'Buy household essentials online in Melapalayam from Subash Groceries Shop. Cleaners, dishwash, kitchen wraps and personal care items delivered fast.',
+      desc: 'Buy cleaners, dishwash, kitchen wraps and personal care household essentials online in Melapalayam from Subash Groceries Shop.',
       heading: 'Household Essentials in Melapalayam',
-      linkLabel: 'Household essentials in Melapalayam',
     },
   };
+  const isDryFruitsSub =
+    selectedCategory.toLowerCase() === 'snacks' &&
+    selectedSubcategory.toLowerCase() === 'dry fruits & nuts';
   const catSeo = isCatFilter ? CATEGORY_SEO[selectedCategory.toLowerCase()] : null;
-  const seoTitle = isCatFilter
+  const seoTitle = isDryFruitsSub
+    ? 'Dry Fruits & Nuts in Melapalayam | Subash Groceries Shop'
+    : isCatFilter
     ? selectedSubcategory
-      ? `${selectedSubcategory} - ${catSeo?.heading || selectedCategory} | Subash Groceries Shop`
+      ? `${selectedSubcategory} in Melapalayam | Subash Groceries Shop`
       : catSeo?.title || `${selectedCategory} in Melapalayam | Subash Groceries Shop`
     : 'Buy Groceries Online in Melapalayam | Subash Groceries Shop';
-  const seoDescription = isCatFilter
+  const seoDescription = isDryFruitsSub
+    ? 'Buy almonds, cashews, pistachios, walnuts, raisins and dry fruits online in Melapalayam, Tirunelveli from Subash Groceries Shop.'
+    : isCatFilter
     ? selectedSubcategory
-      ? `Buy ${selectedSubcategory} online in Melapalayam from Subash Groceries Shop. Part of our ${selectedCategory} range with fast home delivery.`
+      ? `Buy ${selectedSubcategory} online in Melapalayam from Subash Groceries Shop. Fast home delivery in Melapalayam and Tirunelveli.`
       : catSeo?.desc ||
         `Buy ${selectedCategory} online in Melapalayam from Subash Groceries Shop with fast home delivery.`
-    : 'Shop vegetables, fruits, dairy, bakery, snacks, beverages and household essentials online at Subash Groceries Shop, Melapalayam. Fresh groceries delivered fast.';
+    : 'Shop dal, rice, atta, masala, spices, dairy, bakery, dry fruits, snacks, beverages and household essentials online at Subash Groceries Shop, Melapalayam.';
   const displayHeading =
-    !searchText.trim() && !selectedSubcategory && isCatFilter && catSeo
+    !searchText.trim() && isDryFruitsSub
+      ? 'Dry Fruits & Nuts in Melapalayam'
+      : !searchText.trim() && !selectedSubcategory && isCatFilter && catSeo
       ? catSeo.heading
       : headingTitle;
   const seoPath = isCatFilter
@@ -872,32 +864,35 @@ export default function CategoriesPage() {
               </AnimatedList>
             )}
 
-            {/* Natural internal category links for local SEO discovery */}
+            {/* Natural internal sitelink navigation */}
             <nav
-              aria-label="Browse other grocery categories in Melapalayam"
+              aria-label="Browse priority grocery categories in Melapalayam"
               className="glass-panel mt-6 rounded-2xl p-4"
             >
               <h2 className="mb-2.5 text-sm font-extrabold text-[#123524]">
-                {catSeo ? `More Groceries in Melapalayam` : `Shop Categories in Melapalayam`}
+                Shop More at Subash Groceries Shop
               </h2>
               <div className="flex flex-wrap gap-1.5">
-                {Object.entries(CATEGORY_SEO).map(([key, info]) => {
-                  const catTitle = key.charAt(0).toUpperCase() + key.slice(1);
-                  const isCurrent = selectedCategory.toLowerCase() === key;
-                  return (
-                    <Link
-                      key={key}
-                      to={`/products?category=${encodeURIComponent(catTitle)}`}
-                      className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                        isCurrent
-                          ? 'bg-brand-600 text-white'
-                          : 'border border-brand-200 bg-white text-[#123524] hover:border-brand-500 hover:bg-brand-50'
-                      }`}
-                    >
-                      {info.linkLabel}
-                    </Link>
-                  );
-                })}
+                {[
+                  { label: 'Groceries', to: '/products' },
+                  { label: 'Dal, Rice & Atta', to: '/dal-rice-atta' },
+                  { label: 'Masala & Spices', to: '/masala-spices' },
+                  { label: 'Dairy & Bakery', to: '/products?category=Dairy' },
+                  { label: 'Dry Fruits & Nuts', to: '/products?category=Snacks&subcategory=Dry%20Fruits%20%26%20Nuts' },
+                  { label: 'Snacks & Beverages', to: '/products?category=Snacks' },
+                  { label: 'Household Essentials', to: '/products?category=Household' },
+                  { label: 'About Us', to: '/about' },
+                  { label: 'Contact Us', to: '/contact' },
+                  { label: 'Track Order', to: '/track-order' },
+                ].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold text-[#123524] transition hover:border-brand-500 hover:bg-brand-50"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
               </div>
             </nav>
           </div>

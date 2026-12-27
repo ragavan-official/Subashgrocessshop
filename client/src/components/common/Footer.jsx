@@ -188,8 +188,35 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Sitelink Navigation Row */}
+        <nav
+          aria-label="Footer quick links"
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-xs font-semibold text-[#F6EEDC]/75 sm:justify-start"
+        >
+          {[
+            { label: 'Groceries', to: '/products' },
+            { label: 'Dal, Rice & Atta', to: '/dal-rice-atta' },
+            { label: 'Masala & Spices', to: '/masala-spices' },
+            { label: 'Dairy & Bakery', to: '/products?category=Dairy' },
+            { label: 'Dry Fruits & Nuts', to: '/products?category=Snacks&subcategory=Dry%20Fruits%20%26%20Nuts' },
+            { label: 'Snacks & Beverages', to: '/products?category=Snacks' },
+            { label: 'Household Essentials', to: '/products?category=Household' },
+            { label: 'Contact Us', to: '/contact' },
+            { label: 'Track Order', to: '/track-order' },
+            { label: 'About Us', to: '/about' },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="transition hover:text-[#22C55E]"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
         {/* Bottom Copyright & Developer Credit Bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-center text-xs text-[#F6EEDC]/60 sm:flex-row sm:text-left">
+        <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-4 text-center text-xs text-[#F6EEDC]/60 sm:flex-row sm:text-left">
           <div>
             <p className="font-semibold text-[#F6EEDC]/80">
               Subash Groceries Shop | ssgroceryshop.com | Melapalayam, Tirunelveli | 094892 04601

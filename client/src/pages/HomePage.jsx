@@ -31,13 +31,16 @@ import PageTransition from '../components/common/PageTransition';
 import ScrollStoryHome from '../components/ScrollStoryHome';
 
 const HOME_CATEGORY_LINKS = [
-  { label: 'Fresh vegetables in Melapalayam', to: '/products?category=Vegetables' },
-  { label: 'Fresh fruits in Melapalayam', to: '/products?category=Fruits' },
-  { label: 'Dairy products in Melapalayam', to: '/products?category=Dairy' },
-  { label: 'Bakery items in Melapalayam', to: '/products?category=Bakery' },
-  { label: 'Snacks in Melapalayam', to: '/products?category=Snacks' },
-  { label: 'Beverages in Melapalayam', to: '/products?category=Beverages' },
-  { label: 'Household essentials in Melapalayam', to: '/products?category=Household' },
+  { label: 'Groceries', to: '/products' },
+  { label: 'Dal, Rice & Atta', to: '/dal-rice-atta' },
+  { label: 'Masala & Spices', to: '/masala-spices' },
+  { label: 'Dairy & Bakery', to: '/products?category=Dairy' },
+  { label: 'Dry Fruits & Nuts', to: '/products?category=Snacks&subcategory=Dry%20Fruits%20%26%20Nuts' },
+  { label: 'Snacks & Beverages', to: '/products?category=Snacks' },
+  { label: 'Household Essentials', to: '/products?category=Household' },
+  { label: 'Contact Us', to: '/contact' },
+  { label: 'Track Order', to: '/track-order' },
+  { label: 'About Us', to: '/about' },
 ];
 
 const HOME_FAQS = [
@@ -51,7 +54,7 @@ const HOME_FAQS = [
   },
   {
     q: 'What products are available?',
-    a: 'Fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials are available.',
+    a: 'Dal, rice, atta, masala, spices, dairy, bakery, dry fruits, snacks, beverages and household essentials are available.',
   },
   {
     q: 'How can I track my order?',
@@ -199,8 +202,8 @@ export default function HomePage() {
   return (
     <>
       <SEO
-        title="Subash Groceries Shop | Fresh Groceries Delivered Fast in Melapalayam"
-        description="Subash Groceries Shop (ssgroceryshop.com) delivers fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials in Melapalayam, Tirunelveli. Order groceries online."
+        title="Subash Groceries Shop | Fresh Groceries Delivered Fast in Melapalayam, Tirunelveli"
+        description="Subash Groceries Shop (ssgroceryshop.com) is a grocery shop in Melapalayam, Tirunelveli for dal, rice, atta, masala, spices, dairy, bakery, dry fruits, snacks, beverages and household essentials with home delivery."
         path="/"
         jsonLd={HOME_JSON_LD}
       />
@@ -434,11 +437,11 @@ export default function HomePage() {
                     id="grocery-shop-melapalayam-heading"
                     className="text-xl font-extrabold tracking-tight text-[#123524] sm:text-2xl"
                   >
-                    Grocery Shop in Melapalayam
+                    Grocery Shop in Melapalayam, Tirunelveli
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#355846]">
-                    Subash Groceries Shop is your local grocery shop in Melapalayam for fresh
-                    vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and
+                    Subash Groceries Shop is your local grocery shop in Melapalayam for dal, rice,
+                    atta, masala, spices, dairy, bakery, dry fruits, snacks, beverages and
                     household essentials. Order online from ssgroceryshop.com for fast home
                     delivery in Melapalayam and nearby areas.
                   </p>
@@ -470,12 +473,6 @@ export default function HomePage() {
                         {item.label}
                       </Link>
                     ))}
-                    <Link
-                      to="/track"
-                      className="rounded-full border border-accent-300 bg-[#FFF8E7] px-3 py-1 text-xs font-bold text-[#123524] transition hover:bg-amber-100"
-                    >
-                      Track Delivery
-                    </Link>
                   </div>
                 </div>
 

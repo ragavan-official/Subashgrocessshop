@@ -39,6 +39,9 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrderSuccessPage from './pages/OrderSuccessPage';
 import MyOrdersPage from './pages/MyOrdersPage';
 import TrackOrderPage from './pages/TrackOrderPage';
+import AboutPage from './pages/AboutPage';
+import ContactPage from './pages/ContactPage';
+import CategoryLandingPage from './pages/CategoryLandingPage';
 import ProfilePage from './pages/ProfilePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -73,6 +76,41 @@ function AppShell() {
             <Route path="/products" element={<CategoriesPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/track" element={<TrackOrderPage />} />
+            <Route path="/track-order" element={<TrackOrderPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route
+              path="/dal-rice-atta"
+              element={
+                <CategoryLandingPage
+                  path="/dal-rice-atta"
+                  seoTitle="Dal, Rice & Atta in Melapalayam | Subash Groceries Shop"
+                  seoDescription="Buy dal, rice, atta, pulses and grains online in Melapalayam, Tirunelveli from Subash Groceries Shop. Fresh grocery home delivery."
+                  heading="Dal, Rice & Atta in Melapalayam"
+                  lead="Quality dal, ponni & basmati rice, whole wheat atta, pulses, rava, and daily grains at Subash Groceries Shop in Melapalayam, Tirunelveli with fast home delivery."
+                  bannerImage="/banners/02-grocery-grains.webp"
+                  bannerAlt="Dal, Rice & Atta in Melapalayam - Subash Groceries Shop"
+                  searchTerms={['dal', 'rice', 'atta', 'grain', 'pulse', 'wheat']}
+                  highlights={['Toor Dal & Moong Dal', 'Rice & Basmati', 'Whole Wheat Atta', 'Pulses & Grains', 'Rava & Sooji']}
+                />
+              }
+            />
+            <Route
+              path="/masala-spices"
+              element={
+                <CategoryLandingPage
+                  path="/masala-spices"
+                  seoTitle="Masala & Spices in Melapalayam | Subash Groceries Shop"
+                  seoDescription="Buy turmeric, chilli powder, garam masala, coriander powder and Indian spices online in Melapalayam from Subash Groceries Shop."
+                  heading="Masala & Spices in Melapalayam"
+                  lead="Freshly packed turmeric, chilli powder, garam masala, coriander powder, pepper, cumin, and authentic Indian spices at Subash Groceries Shop in Melapalayam, Tirunelveli."
+                  bannerImage="/banners/06-masala-spices.webp"
+                  bannerAlt="Masala & Spices in Melapalayam - Subash Groceries Shop"
+                  searchTerms={['masala', 'spice', 'turmeric', 'chilli', 'pepper', 'cumin']}
+                  highlights={['Turmeric Powder', 'Red Chilli Powder', 'Garam Masala', 'Coriander Powder', 'Whole Spices']}
+                />
+              }
+            />
             <Route path="/product/:id" element={<ProductDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />

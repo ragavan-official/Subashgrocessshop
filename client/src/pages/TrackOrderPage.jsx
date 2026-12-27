@@ -110,9 +110,9 @@ export default function TrackOrderPage() {
   return (
     <PageTransition>
       <SEO
-        title="Track Your Grocery Order | Subash Groceries Shop"
+        title="Track Order | Subash Groceries Shop"
         description="Track your Subash Groceries Shop delivery in real time using your Tracking ID in Melapalayam, Tirunelveli."
-        path="/track"
+        path="/track-order"
       />
       <div id="track-section" className="mx-auto max-w-3xl scroll-mt-28 px-4 py-6 sm:px-6 sm:py-10">
         <BackButton fallback="/" label="Back" className="mb-4" />
