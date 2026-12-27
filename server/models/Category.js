@@ -24,6 +24,16 @@ const categorySchema = new mongoose.Schema(
       ],
       default: [],
     },
+    subcategoryImages: {
+      type: [
+        {
+          name: { type: String, required: true, trim: true, maxlength: 50 },
+          image: { type: String, required: true, trim: true },
+        },
+      ],
+      _id: false,
+      default: [],
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: true },

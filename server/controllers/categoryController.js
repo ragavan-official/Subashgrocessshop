@@ -86,11 +86,23 @@ const getCategories = async (_req, res, next) => {
         ...(Array.isArray(cat.subcategories) ? cat.subcategories : []),
         ...(inferredSubsMap.get(idStr) || []),
       ]);
+      // Start with auto-picked product images, then override with admin's custom subcategory images
+      const resolvedSubImages = { ...(subImageMap.get(idStr) || {}) };
+      const customEntries = Array.isArray(cat.subcategoryImages) ? cat.subcategoryImages : [];
+      for (const entry of customEntries) {
+        const entryName = String(entry?.name || '').trim();
+        const entryImg = String(entry?.image || '').trim();
+        if (!entryName || !entryImg) continue;
+        // Match exact canonical casing from mergedSubs when available
+        const canonical =
+          (mergedSubs || []).find((s) => s.toLowerCase() === entryName.toLowerCase()) || entryName;
+        resolvedSubImages[canonical] = entryImg;
+      }
       return {
         ...cat,
         subcategories: mergedSubs || [],
         subcategoryCounts: subCountMap.get(idStr) || {},
-        subcategoryImages: subImageMap.get(idStr) || {},
+        subcategoryImages: resolvedSubImages,
         productCount: countMap.get(idStr) || 0,
       };
     });
@@ -119,13 +131,65 @@ const createCategory = async (req, res, next) => {
     }
 
     let image = req.body.image ? String(req.body.image).trim() : '/uploads/cat-vegetables.svg';
-    if (req.file) {
-      image = `/uploads/${req.file.filename}`;
+    const catFile = req.file || req.files?.image?.[0];
+    if (catFile) {
+      image = `/uploads/${catFile.filename}`;
     }
 
-    const subcategories = normalizeSubcategories(req.body.subcategories) || [];
+    const uploadedSubFiles = Array.isArray(req.files?.subcategoryImages)
+      ? req.files.subcategoryImages
+      : [];
+    const customSubEntries = [];
+    const metaNames = [];
 
-    const category = await Category.create({ name, image, subcategories });
+    if (req.body.subcategoryMeta) {
+      try {
+        const parsedMeta = JSON.parse(req.body.subcategoryMeta);
+        if (Array.isArray(parsedMeta)) {
+          const seenMeta = new Set();
+          for (const row of parsedMeta) {
+            const subName = String(row?.name || '').trim().slice(0, 50);
+            if (!subName) continue;
+            const key = subName.toLowerCase();
+            if (seenMeta.has(key)) continue;
+            seenMeta.add(key);
+            metaNames.push(subName);
+
+            const idx = row?.fileIndex;
+            if (
+              idx !== null &&
+              idx !== undefined &&
+              Number.isInteger(Number(idx)) &&
+              uploadedSubFiles[Number(idx)]
+            ) {
+              customSubEntries.push({
+                name: subName,
+                image: `/uploads/${uploadedSubFiles[Number(idx)].filename}`,
+              });
+            } else if (row?.image && String(row.image).trim()) {
+              customSubEntries.push({
+                name: subName,
+                image: String(row.image).trim(),
+              });
+            }
+          }
+        }
+      } catch {
+        // Ignore invalid JSON metadata and fall back to subcategories list
+      }
+    }
+
+    const subcategories = normalizeSubcategories([
+      ...(metaNames.length ? metaNames : []),
+      ...(normalizeSubcategories(req.body.subcategories) || []),
+    ]) || [];
+
+    const category = await Category.create({
+      name,
+      image,
+      subcategories,
+      subcategoryImages: customSubEntries,
+    });
     res.status(201).json({ message: 'Category created successfully', category });
   } catch (error) {
     next(error);
@@ -204,6 +268,19 @@ const addSubcategory = async (req, res, next) => {
     }
 
     category.subcategories = [...list, subName];
+
+    if (req.file || (req.body.image && String(req.body.image).trim())) {
+      const subImg = req.file
+        ? `/uploads/${req.file.filename}`
+        : String(req.body.image).trim();
+      const existingMeta = Array.isArray(category.subcategoryImages)
+        ? category.subcategoryImages.filter(
+            (e) => String(e?.name || '').toLowerCase() !== subName.toLowerCase()
+          )
+        : [];
+      category.subcategoryImages = [...existingMeta, { name: subName, image: subImg }];
+    }
+
     await category.save();
 
     res.status(201).json({
@@ -251,14 +328,41 @@ const renameSubcategory = async (req, res, next) => {
     const exactOld = list[targetIdx];
     list[targetIdx] = newName;
     category.subcategories = list;
+
+    const existingMeta = Array.isArray(category.subcategoryImages)
+      ? [...category.subcategoryImages]
+      : [];
+    const metaIdx = existingMeta.findIndex(
+      (e) => String(e?.name || '').toLowerCase() === exactOld.toLowerCase()
+    );
+    const newImg = req.file
+      ? `/uploads/${req.file.filename}`
+      : req.body.image && String(req.body.image).trim()
+      ? String(req.body.image).trim()
+      : null;
+
+    if (newImg) {
+      if (metaIdx >= 0) {
+        existingMeta[metaIdx] = { name: newName, image: newImg };
+      } else {
+        existingMeta.push({ name: newName, image: newImg });
+      }
+      category.subcategoryImages = existingMeta;
+    } else if (metaIdx >= 0 && exactOld !== newName) {
+      existingMeta[metaIdx] = { name: newName, image: existingMeta[metaIdx].image };
+      category.subcategoryImages = existingMeta;
+    }
+
     await category.save();
 
-    await Product.updateMany(
-      { category: category._id, subcategory: { $regex: new RegExp(`^${escapeRegex(exactOld)}$`, 'i') } },
-      { $set: { subcategory: newName } }
-    );
+    if (exactOld.toLowerCase() !== newName.toLowerCase() || exactOld !== newName) {
+      await Product.updateMany(
+        { category: category._id, subcategory: { $regex: new RegExp(`^${escapeRegex(exactOld)}$`, 'i') } },
+        { $set: { subcategory: newName } }
+      );
+    }
 
-    res.json({ message: `Renamed "${exactOld}" to "${newName}"`, category });
+    res.json({ message: `Updated "${exactOld}"${exactOld !== newName ? ` to "${newName}"` : ''}`, category });
   } catch (error) {
     next(error);
   }
@@ -286,6 +390,11 @@ const deleteSubcategory = async (req, res, next) => {
     const list = Array.isArray(category.subcategories) ? category.subcategories : [];
     const nextList = list.filter((s) => s.toLowerCase() !== subName.toLowerCase());
     category.subcategories = nextList;
+    if (Array.isArray(category.subcategoryImages)) {
+      category.subcategoryImages = category.subcategoryImages.filter(
+        (e) => String(e?.name || '').toLowerCase() !== subName.toLowerCase()
+      );
+    }
     await category.save();
 
     await Product.updateMany(
