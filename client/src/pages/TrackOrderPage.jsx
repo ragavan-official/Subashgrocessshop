@@ -108,7 +108,7 @@ export default function TrackOrderPage() {
 
   return (
     <PageTransition>
-      <div id="track-section" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-6 sm:px-6 sm:py-10">
+      <div id="track-section" className="mx-auto max-w-3xl scroll-mt-28 px-4 py-6 sm:px-6 sm:py-10">
         <BackButton fallback="/" label="Back" className="mb-4" />
         <div className="glass-panel rounded-3xl p-6 sm:p-9">
           {/* Heading */}

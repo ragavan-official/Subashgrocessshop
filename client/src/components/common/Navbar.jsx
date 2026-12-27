@@ -388,7 +388,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-[background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:h-[4.25rem] md:backdrop-blur-md ${headerClasses}`}
+      className={`relative z-40 transition-[background-color,border-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:h-[4.25rem] md:backdrop-blur-md ${headerClasses}`}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2.5 px-3 sm:px-6 md:h-full md:gap-3 lg:gap-4">
         {/* Brand */}
@@ -765,7 +765,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t shadow-2xl md:hidden ${
+            className={`absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-5.5rem)] overflow-y-auto border-t shadow-2xl md:hidden ${
               isDark
                 ? 'border-[#22C55E]/20 bg-[#0B1F14] text-[#F6EEDC]'
                 : 'border-slate-200 bg-white text-slate-900'

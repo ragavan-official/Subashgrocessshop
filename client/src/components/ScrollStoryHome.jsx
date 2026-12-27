@@ -678,7 +678,7 @@ export default function ScrollStoryHome() {
     <section
       ref={stageRef}
       aria-label="Subash Groceries interactive story"
-      className="relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-gradient-to-br from-[#F7FDF3] to-[#EAF7E3] text-[#123524] md:h-[calc(100dvh-4.25rem)]"
+      className="relative h-[calc(100dvh-5.5rem)] w-full overflow-hidden bg-gradient-to-br from-[#F7FDF3] to-[#EAF7E3] text-[#123524] md:h-[calc(100dvh-6.25rem)]"
     >
       {/* Fresh morning light corner glows (pale mint, warm cream #FFF8E7, soft peach/orange) */}
       {[

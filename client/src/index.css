@@ -373,12 +373,31 @@
   transform: translate3d(0, -2px, 0) scale(1.012);
 }
 
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-scroll 26s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-float,
   .auth-logo-bounce,
   .auth-shake,
   .auth-btn-3d:hover:not(:disabled) .auth-btn-shine,
-  .skeleton::after {
+  .skeleton::after,
+  .marquee-track {
     animation: none !important;
   }
 

@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 
 import SplashScreen from './components/common/SplashScreen';
+import AnnouncementBar from './components/common/AnnouncementBar';
 import Navbar from './components/common/Navbar';
 import MobileDock from './components/common/MobileDock';
 import Footer from './components/common/Footer';
@@ -44,7 +45,12 @@ function AppShell() {
   return (
     <div className="flex min-h-[100dvh] w-full flex-col overflow-x-clip">
       <ScrollToTop />
-      {!isAdminRoute && <Navbar />}
+      {!isAdminRoute && (
+        <div className="sticky top-0 z-50 w-full">
+          <AnnouncementBar />
+          <Navbar />
+        </div>
+      )}
       <main className={`flex-1 ${!isAdminRoute ? 'pb-dock-safe md:pb-0' : ''}`}>
         <AnimatePresence
           mode="wait"
