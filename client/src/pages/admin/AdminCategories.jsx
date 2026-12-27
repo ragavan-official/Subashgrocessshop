@@ -30,60 +30,6 @@ function useObjectUrl(file) {
   return url;
 }
 
-function SubRowDraft({ row, onChange, onRemove, canRemove }) {
-  const preview = useObjectUrl(row.file);
-  return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand-100 bg-brand-50/40 p-2 sm:flex-nowrap">
-      <label
-        title="Upload subcategory image"
-        className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-brand-300 bg-white text-brand-700 transition hover:border-brand-500 hover:bg-brand-50"
-      >
-        {preview ? (
-          <img src={preview} alt="Preview" className="h-full w-full object-cover" />
-        ) : (
-          <ImagePlus className="h-4 w-4" />
-        )}
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
-          onChange={(e) => onChange({ ...row, file: e.target.files?.[0] || null })}
-          className="hidden"
-        />
-      </label>
-
-      <input
-        type="text"
-        value={row.name}
-        onChange={(e) => onChange({ ...row, name: e.target.value })}
-        placeholder="Subcategory name (e.g., Atta)"
-        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-brand-500 sm:text-sm"
-      />
-
-      <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-brand-200 bg-white px-2.5 py-2 text-[11px] font-bold text-brand-700 transition hover:bg-brand-50">
-        <Upload className="h-3.5 w-3.5" />
-        <span className="max-w-[90px] truncate">{row.file ? row.file.name : 'Sub Image'}</span>
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
-          onChange={(e) => onChange({ ...row, file: e.target.files?.[0] || null })}
-          className="hidden"
-        />
-      </label>
-
-      {canRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label="Remove subcategory row"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      )}
-    </div>
-  );
-}
-
 function InlineFilePreview({ file, fallbackSrc, alt }) {
   const preview = useObjectUrl(file);
   return (
@@ -100,10 +46,9 @@ export default function AdminCategories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Create category form
+  // Create category form (ONLY Category Name + Category Image)
   const [name, setName] = useState('');
   const [imageFile, setImageFile] = useState(null);
-  const [subRows, setSubRows] = useState([{ id: 1, name: '', file: null }]);
   const [creating, setCreating] = useState(false);
 
   const catPreviewUrl = useObjectUrl(imageFile);
@@ -113,10 +58,10 @@ export default function AdminCategories() {
   const [editName, setEditName] = useState('');
   const [editFile, setEditFile] = useState(null);
 
-  // Per-category subcategory add (name + optional image) & rename/image-edit states
+  // Per-category subcategory add (Subcategory Name + Image) & inline edit
   const [newSubDraft, setNewSubDraft] = useState({}); // { [catId]: { name, file } }
   const [subBusyId, setSubBusyId] = useState(null);
-  const [renamingSub, setRenamingSub] = useState(null); // { catId, oldName, newName, file, currentImg }
+  const [renamingSub, setRenamingSub] = useState(null); // { catId, oldName, newName, file }
 
   const loadCategories = async () => {
     try {
@@ -134,18 +79,6 @@ export default function AdminCategories() {
     loadCategories();
   }, []);
 
-  const addSubRow = () => {
-    setSubRows((prev) => [...prev, { id: Date.now() + Math.random(), name: '', file: null }]);
-  };
-
-  const updateSubRow = (id, updated) => {
-    setSubRows((prev) => prev.map((r) => (r.id === id ? updated : r)));
-  };
-
-  const removeSubRow = (id) => {
-    setSubRows((prev) => prev.filter((r) => r.id !== id));
-  };
-
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -155,30 +88,12 @@ export default function AdminCategories() {
       fd.append('name', name.trim());
       if (imageFile) fd.append('image', imageFile);
 
-      const meta = [];
-      let fileIdx = 0;
-      for (const row of subRows) {
-        const subName = String(row.name || '').trim();
-        if (!subName) continue;
-        if (row.file) {
-          fd.append('subcategoryImages', row.file);
-          meta.push({ name: subName, fileIndex: fileIdx });
-          fileIdx += 1;
-        } else {
-          meta.push({ name: subName, fileIndex: null });
-        }
-      }
-      if (meta.length > 0) {
-        fd.append('subcategoryMeta', JSON.stringify(meta));
-      }
-
       await api.post('/categories', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       toast.success('Category added');
       setName('');
       setImageFile(null);
-      setSubRows([{ id: Date.now(), name: '', file: null }]);
       loadCategories();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not add category');
@@ -298,96 +213,59 @@ export default function AdminCategories() {
             Manage Categories & Subcategories
           </h1>
           <p className="text-xs text-slate-500 sm:text-sm">
-            Upload category & subcategory images and organize aisles
+            Add categories with an image, then add subcategories with images inside each category
           </p>
         </div>
 
-        {/* Add New Category Form (Category Name + Image + Subcategory Name & Image rows) */}
+        {/* Add Category Form: Category Name + Category Image ONLY */}
         <form
           onSubmit={handleCreate}
-          className="glass-panel space-y-4 rounded-2xl p-4 sm:p-5"
+          className="glass-panel grid grid-cols-1 gap-3 rounded-2xl p-4 sm:grid-cols-12 sm:items-end sm:p-5"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
-            <div className="sm:col-span-6">
-              <label className="mb-1 block text-xs font-bold text-slate-600">
-                Category Name *
-              </label>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Atta, Rice & Dal"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white"
-              />
-            </div>
-
-            <div className="sm:col-span-3">
-              <label className="mb-1 block text-xs font-bold text-slate-600">
-                Category Image
-              </label>
-              <label className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-dashed border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-brand-200">
-                  {catPreviewUrl ? (
-                    <img src={catPreviewUrl} alt="Preview" className="h-full w-full object-cover" />
-                  ) : (
-                    <Upload className="h-3.5 w-3.5" />
-                  )}
-                </span>
-                <span className="truncate">
-                  {imageFile ? imageFile.name : 'Upload Image'}
-                </span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
-                  onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                  className="hidden"
-                />
-              </label>
-            </div>
-
-            <div className="sm:col-span-3">
-              <button
-                type="submit"
-                disabled={creating}
-                className="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white shadow-glow hover:bg-brand-700 disabled:opacity-60"
-              >
-                {creating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Plus className="h-4 w-4" />
-                )}
-                Add Category
-              </button>
-            </div>
+          <div className="sm:col-span-6">
+            <label className="mb-1 block text-xs font-bold text-slate-600">
+              Category Name *
+            </label>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g., Atta, Rice & Dal"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500 focus:bg-white"
+            />
           </div>
 
-          {/* Initial Subcategories (Name + Image) */}
-          <div className="rounded-xl border border-brand-100 bg-white/70 p-3">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-brand-800">
-                <Layers className="h-3.5 w-3.5 text-brand-600" />
-                Subcategories <span className="font-normal normal-case text-slate-400">(optional — add name &amp; image)</span>
-              </p>
-              <button
-                type="button"
-                onClick={addSubRow}
-                className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 hover:bg-brand-100"
-              >
-                <Plus className="h-3 w-3" /> Add Another Subcategory
-              </button>
-            </div>
+          <div className="sm:col-span-4">
+            <label className="mb-1 block text-xs font-bold text-slate-600">
+              Category Image
+            </label>
+            <label className="flex h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-brand-300 bg-brand-50 px-3 text-xs font-bold text-brand-700 hover:bg-brand-100">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ring-1 ring-brand-200">
+                {catPreviewUrl ? (
+                  <img src={catPreviewUrl} alt="Preview" className="h-full w-full object-cover" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5" />
+                )}
+              </span>
+              <span className="truncate">{imageFile ? imageFile.name : 'Upload Image'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                className="hidden"
+              />
+            </label>
+          </div>
 
-            <div className="space-y-2">
-              {subRows.map((row) => (
-                <SubRowDraft
-                  key={row.id}
-                  row={row}
-                  onChange={(updated) => updateSubRow(row.id, updated)}
-                  onRemove={() => removeSubRow(row.id)}
-                  canRemove={subRows.length > 1}
-                />
-              ))}
-            </div>
+          <div className="sm:col-span-2">
+            <button
+              type="submit"
+              disabled={creating}
+              className="inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white shadow-glow hover:bg-brand-700 disabled:opacity-60"
+            >
+              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              Add
+            </button>
           </div>
         </form>
 
@@ -452,7 +330,7 @@ export default function AdminCategories() {
                     </label>
                   )}
 
-                  {/* Subcategories Section */}
+                  {/* Subcategories Section: Subcategory Name + Image */}
                   <div className="mt-3 flex-1 rounded-xl border border-brand-100 bg-brand-50/40 p-2.5">
                     <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-brand-800">
                       <Layers className="h-3.5 w-3.5 text-brand-600" />
@@ -577,7 +455,6 @@ export default function AdminCategories() {
                                     oldName: subName,
                                     newName: subName,
                                     file: null,
-                                    currentImg: subImg,
                                   })
                                 }
                                 title={`Edit ${subName} name & image`}
@@ -602,35 +479,11 @@ export default function AdminCategories() {
                       </div>
                     )}
 
-                    {/* Inline Add Subcategory Form (Name + Image) */}
+                    {/* Add Subcategory Form: Subcategory Name + Image */}
                     <form
                       onSubmit={(e) => handleAddSubcategory(e, cat)}
-                      className="flex items-center gap-1.5"
+                      className="space-y-2 border-t border-brand-100 pt-2"
                     >
-                      <label
-                        title="Subcategory image (optional)"
-                        className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-brand-300 bg-white text-brand-700 hover:bg-brand-50"
-                      >
-                        {draft.file ? (
-                          <InlineFilePreview file={draft.file} fallbackSrc="" alt="Preview" />
-                        ) : (
-                          <ImagePlus className="h-3.5 w-3.5" />
-                        )}
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
-                          onChange={(e) =>
-                            setNewSubDraft((prev) => ({
-                              ...prev,
-                              [cat._id]: {
-                                ...draft,
-                                file: e.target.files?.[0] || null,
-                              },
-                            }))
-                          }
-                          className="hidden"
-                        />
-                      </label>
                       <input
                         type="text"
                         value={draft.name || ''}
@@ -642,20 +495,48 @@ export default function AdminCategories() {
                         }
                         placeholder="Add subcategory..."
                         aria-label={`Add subcategory to ${cat.name}`}
-                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-brand-500"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs outline-none focus:border-brand-500"
                       />
-                      <button
-                        type="submit"
-                        disabled={busy || !(draft.name || '').trim()}
-                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-brand-600 px-2.5 text-xs font-bold text-white hover:bg-brand-700 disabled:opacity-50"
-                      >
-                        {busy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Plus className="h-3.5 w-3.5" />
-                        )}
-                        Add
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <label className="flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-brand-300 bg-white px-2 text-[11px] font-bold text-brand-700 hover:bg-brand-50">
+                          {draft.file ? (
+                            <span className="h-5 w-5 shrink-0 overflow-hidden rounded">
+                              <InlineFilePreview file={draft.file} fallbackSrc="" alt="Preview" />
+                            </span>
+                          ) : (
+                            <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+                          )}
+                          <span className="truncate">
+                            {draft.file ? draft.file.name : 'Subcategory Image'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+                            onChange={(e) =>
+                              setNewSubDraft((prev) => ({
+                                ...prev,
+                                [cat._id]: {
+                                  ...draft,
+                                  file: e.target.files?.[0] || null,
+                                },
+                              }))
+                            }
+                            className="hidden"
+                          />
+                        </label>
+                        <button
+                          type="submit"
+                          disabled={busy || !(draft.name || '').trim()}
+                          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-brand-600 px-3 text-xs font-bold text-white hover:bg-brand-700 disabled:opacity-50"
+                        >
+                          {busy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Plus className="h-3.5 w-3.5" />
+                          )}
+                          Add
+                        </button>
+                      </div>
                     </form>
                   </div>
 
