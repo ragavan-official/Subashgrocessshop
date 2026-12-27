@@ -349,49 +349,29 @@ function GroceryBagBackSvg({ open = false }) {
 
 function GroceryBagFrontSvg({ open = false }) {
   return (
-    <svg
-      viewBox="0 0 220 220"
+    <div
       className="pointer-events-none absolute inset-0 z-20 h-full w-full"
       aria-hidden="true"
+      style={{
+        transformOrigin: '50% 92.7%',
+        transform: open ? 'scale3d(1.06, 1.02, 1)' : 'scale3d(1, 1, 1)',
+        transition: 'transform 420ms cubic-bezier(0.22,1,0.36,1)',
+      }}
     >
-      <defs>
-        <linearGradient id="bagGradSmooth" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#22C55E" />
-          <stop offset="100%" stopColor="#15803D" />
-        </linearGradient>
-        <clipPath id="bagLogoClip">
-          <circle cx="110" cy="142" r="32" />
-        </clipPath>
-      </defs>
-      <g
-        style={{
-          transformOrigin: '110px 204px',
-          transform: open ? 'scale3d(1.06, 1.02, 1)' : 'scale3d(1, 1, 1)',
-          transition: 'transform 420ms cubic-bezier(0.22,1,0.36,1)',
-        }}
-      >
+      <svg viewBox="0 0 220 220" className="h-full w-full">
+        <defs>
+          <linearGradient id="bagGradSmooth" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#22C55E" />
+            <stop offset="100%" stopColor="#15803D" />
+          </linearGradient>
+        </defs>
         {/* Front green bag body overlaps bottom halves of dropped groceries */}
         <path
           d="M48 70 L172 70 L182 190 C183 198 176 204 168 204 L52 204 C44 204 37 198 38 190 Z"
           fill="url(#bagGradSmooth)"
         />
-        <path
-          d="M44 66 L176 66 L172 84 L48 84 Z"
-          fill="#15803D"
-        />
+        <path d="M44 66 L176 66 L172 84 L48 84 Z" fill="#15803D" />
         <path d="M158 84 L172 84 L180 194 C180 199 175 204 168 204 L162 204 Z" fill="#14532D" opacity="0.32" />
-        {/* Real Subash / Spices King Logo Badge on Bag Front */}
-        <circle cx="110" cy="142" r="35" fill="#F59E0B" />
-        <circle cx="110" cy="142" r="32" fill="#FFFFFF" />
-        <image
-          href="/logo-mark.png"
-          x="78"
-          y="110"
-          width="64"
-          height="64"
-          preserveAspectRatio="xMidYMid meet"
-          clipPath="url(#bagLogoClip)"
-        />
         {/* Front curved orange handle */}
         <path
           d="M76 80 C76 32 144 32 144 80"
@@ -400,8 +380,21 @@ function GroceryBagFrontSvg({ open = false }) {
           strokeWidth="9"
           strokeLinecap="round"
         />
-      </g>
-    </svg>
+      </svg>
+
+      {/* Real HTML logo badge rendered reliably over the bag in every browser */}
+      <div
+        className="absolute left-1/2 flex h-[38%] w-[38%] -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-[0_6px_16px_rgba(18,53,36,0.28)] ring-[3px] ring-[#F59E0B]"
+        style={{ top: '65%' }}
+      >
+        <img
+          src="/logo-mark.png?v=2"
+          alt="Subash Groceries Shop logo"
+          className="h-full w-full object-contain"
+          decoding="async"
+        />
+      </div>
+    </div>
   );
 }
 
