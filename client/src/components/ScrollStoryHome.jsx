@@ -523,6 +523,10 @@ export default function ScrollStoryHome() {
     };
 
     const handleWheel = (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        return;
+      }
       if (!isStoryInView()) return;
       if (isInputTarget(e.target)) return;
       if (Math.abs(e.deltaY) < 2) return;
