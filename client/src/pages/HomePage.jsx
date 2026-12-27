@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -19,6 +19,7 @@ import {
 } from '../components/reactbits';
 import CategoryCard from '../components/common/CategoryCard';
 import CategoryCarousel from '../components/common/CategoryCarousel';
+import PromoBannerCarousel from '../components/common/PromoBannerCarousel';
 import {
   CategorySkeletonRow,
   ProductSkeletonGrid,
@@ -262,15 +263,29 @@ export default function HomePage() {
               </p>
             </div>
           ) : (
-            categorySections.map((section) => (
-              <CategoryCarousel
-                key={section.key}
-                title={section.name}
-                subtitle={section.subtitle}
-                categoryName={section.name}
-                products={section.products}
-              />
-            ))
+            (() => {
+              const hasFruits = categorySections.some(
+                (s) => s.name.trim().toLowerCase() === 'fruits'
+              );
+              return (
+                <>
+                  {categorySections.map((section) => (
+                    <Fragment key={section.key}>
+                      <CategoryCarousel
+                        title={section.name}
+                        subtitle={section.subtitle}
+                        categoryName={section.name}
+                        products={section.products}
+                      />
+                      {section.name.trim().toLowerCase() === 'fruits' && (
+                        <PromoBannerCarousel />
+                      )}
+                    </Fragment>
+                  ))}
+                  {!hasFruits && <PromoBannerCarousel />}
+                </>
+              );
+            })()
           )}
 
           {/* Promo Banner */}
