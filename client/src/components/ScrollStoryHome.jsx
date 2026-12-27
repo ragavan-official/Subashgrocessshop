@@ -157,8 +157,9 @@ function GrocerySvg({ id, className = 'w-10 h-10' }) {
     case 'tomato':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="58" rx="16" ry="3.5" fill="rgba(18,53,36,0.14)" />
           <circle cx="32" cy="36" r="21" fill="#EF4444" />
-          <circle cx="25" cy="29" r="5" fill="#FCA5A5" opacity="0.65" />
+          <circle cx="25" cy="29" r="5" fill="#FCA5A5" opacity="0.7" />
           <path d="M32 16 C28 10 21 12 24 19 L32 16 Z" fill="#22C55E" />
           <path d="M32 16 C36 10 43 12 40 19 L32 16 Z" fill="#16A34A" />
           <path d="M32 16 L32 8" stroke="#15803D" strokeWidth="3.5" strokeLinecap="round" />
@@ -167,6 +168,7 @@ function GrocerySvg({ id, className = 'w-10 h-10' }) {
     case 'carrot':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="28" cy="58" rx="14" ry="3" fill="rgba(18,53,36,0.13)" />
           <path d="M36 16 C38 8 46 6 44 15 C50 10 54 17 44 20" fill="#22C55E" />
           <path d="M36 16 C30 9 25 12 31 19" fill="#16A34A" />
           <path
@@ -179,17 +181,19 @@ function GrocerySvg({ id, className = 'w-10 h-10' }) {
     case 'banana':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-          <path d="M18 14 C14 35 31 53 51 48 C40 46 26 36 25 14 Z" fill="#FACC15" />
-          <path d="M22 12 C21 31 35 46 53 41 C43 40 31 31 28 12 Z" fill="#FDE047" />
+          <ellipse cx="34" cy="55" rx="16" ry="3.5" fill="rgba(18,53,36,0.13)" />
+          <path d="M18 14 C14 35 31 53 51 48 C40 46 26 36 25 14 Z" fill="#EAB308" />
+          <path d="M22 12 C21 31 35 46 53 41 C43 40 31 31 28 12 Z" fill="#FACC15" />
           <rect x="17" y="9" width="11" height="5" rx="2.5" fill="#78350F" transform="rotate(-14 22 11)" />
         </svg>
       );
     case 'milk':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="58" rx="15" ry="3.5" fill="rgba(18,53,36,0.14)" />
           <path d="M18 22 L25 10 L39 10 L46 22 Z" fill="#38BDF8" />
-          <rect x="18" y="22" width="28" height="33" rx="4" fill="#F8FAFC" />
-          <rect x="18" y="34" width="28" height="14" fill="#BAE6FD" />
+          <rect x="18" y="22" width="28" height="33" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+          <rect x="18.75" y="34" width="26.5" height="14" fill="#BAE6FD" />
           <path d="M32 36 C32 36 37 41 37 44 C37 47 27 47 27 44 C27 41 32 36 32 36 Z" fill="#0284C7" />
           <rect x="26" y="7" width="12" height="4" rx="2" fill="#0284C7" />
         </svg>
@@ -197,11 +201,12 @@ function GrocerySvg({ id, className = 'w-10 h-10' }) {
     case 'bread':
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="55" rx="19" ry="3.5" fill="rgba(18,53,36,0.14)" />
           <rect x="12" y="24" width="40" height="27" rx="8" fill="#D97706" />
           <ellipse cx="22" cy="24" rx="10" ry="8" fill="#F59E0B" />
           <ellipse cx="42" cy="24" rx="10" ry="8" fill="#F59E0B" />
           <ellipse cx="32" cy="22" rx="12" ry="9" fill="#FBBF24" />
-          <rect x="19" y="31" width="26" height="15" rx="5" fill="#FDE68A" />
+          <rect x="19" y="31" width="26" height="15" rx="5" fill="#FEF3C7" />
         </svg>
       );
     default:
@@ -249,8 +254,9 @@ function GroceryBagBackSvg({ open = false }) {
       className="pointer-events-none absolute inset-0 z-0 h-full w-full"
       aria-hidden="true"
     >
-      {/* Lightweight static shadow ellipse instead of animated CSS drop-shadow */}
-      <ellipse cx="110" cy="206" rx="68" ry="10" fill="rgba(0,0,0,0.34)" />
+      {/* Soft natural ground shadow under the bag */}
+      <ellipse cx="110" cy="206" rx="70" ry="10" fill="rgba(18,53,36,0.16)" />
+      <ellipse cx="110" cy="206" rx="52" ry="5.5" fill="rgba(18,53,36,0.12)" />
       {/* GPU-composited group transform instead of CPU SVG path/rx/ry transitions */}
       <g
         style={{
@@ -266,7 +272,7 @@ function GroceryBagBackSvg({ open = false }) {
           strokeWidth="9"
           strokeLinecap="round"
         />
-        <ellipse cx="110" cy="68" rx="60" ry="14" fill="#0D3B22" />
+        <ellipse cx="110" cy="68" rx="60" ry="14" fill="#14532D" />
       </g>
     </svg>
   );
@@ -301,10 +307,10 @@ function GroceryBagFrontSvg({ open = false }) {
           d="M44 66 L176 66 L172 84 L48 84 Z"
           fill="#15803D"
         />
-        <path d="M158 84 L172 84 L180 194 C180 199 175 204 168 204 L162 204 Z" fill="#14532D" opacity="0.45" />
-        <circle cx="110" cy="142" r="28" fill="#0B1F14" fillOpacity="0.22" />
-        <path d="M110 158 C94 150 90 132 108 122 C110 134 110 144 110 158 Z" fill="#F6EEDC" />
-        <path d="M110 158 C126 148 130 130 112 126 C111 138 110 148 110 158 Z" fill="#BBF7D0" />
+        <path d="M158 84 L172 84 L180 194 C180 199 175 204 168 204 L162 204 Z" fill="#14532D" opacity="0.32" />
+        <circle cx="110" cy="142" r="28" fill="#123524" fillOpacity="0.18" />
+        <path d="M110 158 C94 150 90 132 108 122 C110 134 110 144 110 158 Z" fill="#FFFFFF" />
+        <path d="M110 158 C126 148 130 130 112 126 C111 138 110 148 110 158 Z" fill="#DCFCE7" />
         {/* Front curved orange handle */}
         <path
           d="M76 80 C76 32 144 32 144 80"
@@ -321,7 +327,7 @@ function GroceryBagFrontSvg({ open = false }) {
 function DeliveryBoxSvg({ sealed = false }) {
   return (
     <svg viewBox="0 0 220 200" className="h-full w-full" aria-hidden="true">
-      <ellipse cx="110" cy="186" rx="70" ry="9" fill="rgba(0,0,0,0.34)" />
+      <ellipse cx="110" cy="186" rx="70" ry="9" fill="rgba(18,53,36,0.16)" />
       <motion.g
         initial={{ rotate: -48 }}
         animate={{ rotate: sealed ? 0 : -48 }}
@@ -339,20 +345,20 @@ function DeliveryBoxSvg({ sealed = false }) {
         <polygon points="110,74 176,74 184,52 122,42" fill="#B45309" />
       </motion.g>
       <rect x="44" y="74" width="132" height="106" rx="10" fill="#F59E0B" />
-      <rect x="134" y="74" width="42" height="106" rx="8" fill="#D97706" opacity="0.55" />
+      <rect x="134" y="74" width="42" height="106" rx="8" fill="#D97706" opacity="0.5" />
       <motion.rect
         x="100"
         y="74"
         width="20"
         rx="2"
-        fill="#22C55E"
-        initial={{ height: 18, opacity: 0.35 }}
-        animate={{ height: sealed ? 106 : 18, opacity: sealed ? 1 : 0.35 }}
+        fill="#16A34A"
+        initial={{ height: 18, opacity: 0.4 }}
+        animate={{ height: sealed ? 106 : 18, opacity: sealed ? 1 : 0.4 }}
         transition={{ delay: sealed ? 0.25 : 0, duration: 0.55, ease: SMOOTH_EASE }}
       />
-      <circle cx="80" cy="134" r="14" fill="#0B1F14" opacity="0.2" />
-      <path d="M74 135 L79 140 L87 129" fill="none" stroke="#F6EEDC" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="58" y="158" width="46" height="6" rx="3" fill="#0B1F14" opacity="0.22" />
+      <circle cx="80" cy="134" r="14" fill="#123524" opacity="0.18" />
+      <path d="M74 135 L79 140 L87 129" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="58" y="158" width="46" height="6" rx="3" fill="#123524" opacity="0.16" />
     </svg>
   );
 }
@@ -360,17 +366,17 @@ function DeliveryBoxSvg({ sealed = false }) {
 function DeliveryRiderSvg({ className = 'w-16 h-12' }) {
   return (
     <svg viewBox="0 0 96 68" className={className} aria-hidden="true">
-      <rect x="8" y="18" width="24" height="22" rx="4" fill="#22C55E" />
-      <rect x="12" y="25" width="16" height="3" rx="1.5" fill="#F6EEDC" />
-      <circle cx="48" cy="15" r="7" fill="#F6EEDC" />
+      <rect x="8" y="18" width="24" height="22" rx="4" fill="#16A34A" />
+      <rect x="12" y="25" width="16" height="3" rx="1.5" fill="#FFFFFF" />
+      <circle cx="48" cy="15" r="7" fill="#355846" />
       <path d="M40 14 C41 6 56 6 56 15 Z" fill="#F59E0B" />
-      <path d="M44 23 L54 25 L62 35 L42 36 Z" fill="#22C55E" />
-      <path d="M22 46 L68 46 L74 34 L62 34 L54 42 L26 42 Z" fill="#F6EEDC" />
-      <circle cx="28" cy="52" r="9" fill="#0B1F14" stroke="#F6EEDC" strokeWidth="3.5" />
-      <circle cx="68" cy="52" r="9" fill="#0B1F14" stroke="#F6EEDC" strokeWidth="3.5" />
+      <path d="M44 23 L54 25 L62 35 L42 36 Z" fill="#16A34A" />
+      <path d="M22 46 L68 46 L74 34 L62 34 L54 42 L26 42 Z" fill="#355846" />
+      <circle cx="28" cy="52" r="9" fill="#123524" stroke="#EFFFF3" strokeWidth="3.5" />
+      <circle cx="68" cy="52" r="9" fill="#123524" stroke="#EFFFF3" strokeWidth="3.5" />
       <circle cx="28" cy="52" r="2.5" fill="#22C55E" />
       <circle cx="68" cy="52" r="2.5" fill="#F59E0B" />
-      <circle cx="77" cy="36" r="3.5" fill="#FDE047" />
+      <circle cx="77" cy="36" r="3.5" fill="#F59E0B" />
     </svg>
   );
 }
@@ -668,14 +674,14 @@ export default function ScrollStoryHome() {
     <section
       ref={stageRef}
       aria-label="Subash Groceries interactive story"
-      className="relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-[#0B1F14] text-[#F6EEDC] md:h-[calc(100dvh-4.25rem)]"
+      className="relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-gradient-to-br from-[#F7FDF3] to-[#EAF7E3] text-[#123524] md:h-[calc(100dvh-4.25rem)]"
     >
-      {/* Static radial-gradient layers crossfaded via opacity only (avoid holding 4 full-screen GPU layers in mobile RAM) */}
+      {/* Fresh morning light corner glows (pale mint, warm cream #FFF8E7, soft peach/orange) */}
       {[
-        'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(34,197,94,0.2), transparent 72%), radial-gradient(circle at 12% 16%, rgba(245,158,11,0.1), transparent 40%)',
-        'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(34,197,94,0.24), transparent 72%), radial-gradient(circle at 86% 20%, rgba(245,158,11,0.14), transparent 42%)',
-        'radial-gradient(ellipse 60% 48% at 50% 48%, rgba(245,158,11,0.16), transparent 70%), radial-gradient(circle at 18% 82%, rgba(34,197,94,0.16), transparent 44%)',
-        'radial-gradient(ellipse 65% 52% at 50% 54%, rgba(34,197,94,0.22), transparent 70%), radial-gradient(circle at 50% 15%, rgba(245,158,11,0.12), transparent 44%)',
+        'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(239,255,243,0.9), transparent 72%), radial-gradient(circle at 8% 12%, rgba(34,197,94,0.14), transparent 44%), radial-gradient(circle at 92% 14%, rgba(245,158,11,0.14), transparent 42%), radial-gradient(circle at 85% 90%, rgba(255,248,231,0.95), transparent 48%)',
+        'radial-gradient(ellipse 66% 56% at 50% 50%, rgba(255,248,231,0.92), transparent 74%), radial-gradient(circle at 12% 84%, rgba(22,163,74,0.14), transparent 44%), radial-gradient(circle at 88% 18%, rgba(245,158,11,0.16), transparent 44%)',
+        'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(255,248,231,0.95), transparent 72%), radial-gradient(circle at 16% 20%, rgba(22,163,74,0.12), transparent 44%), radial-gradient(circle at 86% 84%, rgba(245,158,11,0.14), transparent 44%)',
+        'radial-gradient(ellipse 64% 52% at 50% 52%, rgba(239,255,243,0.92), transparent 72%), radial-gradient(circle at 50% 10%, rgba(245,158,11,0.14), transparent 46%), radial-gradient(circle at 10% 88%, rgba(255,248,231,0.9), transparent 48%)',
       ].map((bg, idx) => (
         <div
           key={idx}
@@ -688,12 +694,12 @@ export default function ScrollStoryHome() {
         />
       ))}
 
-      {/* Subtle dot grain */}
+      {/* Subtle very light green dotted pattern */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20"
+        className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage: 'radial-gradient(rgba(246,238,220,0.35) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(rgba(22,163,74,0.16) 1px, transparent 1px)',
           backgroundSize: '28px 28px',
         }}
       />
@@ -707,10 +713,10 @@ export default function ScrollStoryHome() {
             onClick={() => jumpToStage(idx)}
             aria-label={`Go to ${label}`}
             title={label}
-            className={`h-2.5 w-2.5 rounded-full border transition-all duration-300 ${
+            className={`h-2.5 w-2.5 rounded-full border transition-transform duration-200 ${
               stage === idx
-                ? 'scale-125 border-[#22C55E] bg-[#22C55E] shadow-[0_0_12px_rgba(34,197,94,0.85)]'
-                : 'border-[#F6EEDC]/40 bg-transparent hover:border-[#F59E0B]'
+                ? 'scale-125 border-[#16A34A] bg-[#16A34A] shadow-[0_2px_8px_rgba(22,163,74,0.28)]'
+                : 'border-[#16A34A]/35 bg-[#EFFFF3] hover:border-[#F59E0B]'
             }`}
           />
         ))}
@@ -808,7 +814,7 @@ export default function ScrollStoryHome() {
                     className="h-12 w-12 transition-transform duration-150 group-focus-visible:ring-2 group-focus-visible:ring-[#F59E0B] sm:h-16 sm:w-16"
                   />
                   <span
-                    className={`pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#22C55E]/60 bg-[#0B1F14]/95 px-2.5 py-1 font-jost text-[10px] font-semibold uppercase tracking-wider text-[#F6EEDC] shadow-lg transition-opacity duration-150 ${
+                    className={`pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#16A34A]/25 bg-white/95 px-2.5 py-1 font-jost text-[10px] font-semibold uppercase tracking-wider text-[#123524] shadow-[0_6px_16px_rgba(18,53,36,0.14)] transition-opacity duration-150 ${
                       hoveredProduct?.id === item.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                     }`}
                   >
@@ -839,42 +845,42 @@ export default function ScrollStoryHome() {
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9.5rem] pt-3 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 font-jost text-[10px] font-semibold uppercase tracking-[0.2em] text-[#22C55E] sm:text-xs">
+              <span className="inline-flex items-center gap-2 font-jost text-[10px] font-semibold uppercase tracking-[0.2em] text-[#16A34A] sm:text-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
                 Section 1 — Fresh Groceries
               </span>
-              <span className="hidden font-jost text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F6EEDC]/55 md:inline">
+              <span className="hidden font-jost text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7F72] md:inline">
                 Tap any floating item to browse
               </span>
             </div>
 
             <div className="flex flex-1 flex-col justify-between py-1 md:my-auto md:grid md:flex-none md:grid-cols-12 md:items-center md:gap-4">
               <div className="relative z-30 md:col-span-4">
-                <h1 className="font-castoro text-[1.35rem] leading-[1.1] text-[#F6EEDC] sm:text-4xl lg:text-[2.75rem]">
+                <h1 className="font-castoro text-[1.35rem] leading-[1.1] text-[#123524] sm:text-4xl lg:text-[2.75rem]">
                   Groceries, packed one item at a time.
                 </h1>
                 {/* Story Search Bar (placed in Section 1) */}
                 <form
                   onSubmit={handleSearchSubmit}
-                  className="mt-2.5 flex max-w-sm items-center gap-1.5 rounded-full border border-[#F6EEDC]/30 bg-[#102b1c] p-1 shadow-[0_8px_22px_rgba(0,0,0,0.4)] focus-within:border-[#22C55E] sm:mt-4 sm:gap-2 sm:p-1.5"
+                  className="mt-2.5 flex max-w-sm items-center gap-1.5 rounded-full border border-[#16A34A]/[0.18] bg-white p-1 shadow-[0_8px_24px_rgba(18,53,36,0.08)] focus-within:border-[#16A34A] focus-within:ring-2 focus-within:ring-[#16A34A]/20 sm:mt-4 sm:gap-2 sm:p-1.5"
                 >
-                  <Search className="ml-2.5 h-3.5 w-3.5 shrink-0 text-[#22C55E] sm:ml-3 sm:h-4 sm:w-4" />
+                  <Search className="ml-2.5 h-3.5 w-3.5 shrink-0 text-[#16A34A] sm:ml-3 sm:h-4 sm:w-4" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search vegetables, fruits, dairy..."
                     aria-label="Search groceries"
-                    className="min-h-[32px] min-w-0 flex-1 bg-transparent text-xs text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/55 sm:min-h-[38px] sm:text-sm"
+                    className="min-h-[32px] min-w-0 flex-1 bg-transparent text-xs text-[#123524] outline-none placeholder:text-[#8A9A90] sm:min-h-[38px] sm:text-sm"
                   />
                   <button
                     type="submit"
-                    className="min-h-[32px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-3.5 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B1F14] transition hover:bg-[#fbbf24] sm:min-h-[38px] sm:px-5 sm:text-[11px]"
+                    className="min-h-[32px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-3.5 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_4px_12px_rgba(245,158,11,0.28)] transition hover:bg-[#D97706] sm:min-h-[38px] sm:px-5 sm:text-[11px]"
                   >
                     Search
                   </button>
                 </form>
-                <p className="mt-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F59E0B] md:hidden">
+                <p className="mt-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D97706] md:hidden">
                   {hoveredProduct ? hoveredProduct.label : 'Tap any item above the bag'}
                 </p>
               </div>
@@ -882,24 +888,24 @@ export default function ScrollStoryHome() {
               <div className="min-h-[120px] max-h-[240px] flex-1 md:col-span-4 md:h-auto md:max-h-none md:min-h-0" />
 
               <div className="relative z-30 md:col-span-4 md:text-right">
-                <h2 className="font-castoro text-lg leading-tight text-[#22C55E] sm:text-3xl">
+                <h2 className="font-castoro text-lg leading-tight text-[#16A34A] sm:text-3xl">
                   Fresh to your door.
                 </h2>
-                <p className="mt-1 text-[11px] leading-snug text-[#F6EEDC]/80 sm:mt-1.5 sm:text-sm sm:leading-relaxed md:ml-auto md:max-w-xs">
+                <p className="mt-1 text-[11px] leading-snug text-[#355846] sm:mt-1.5 sm:text-sm sm:leading-relaxed md:ml-auto md:max-w-xs">
                   Vegetables, fruits, dairy, bakery and daily essentials — picked fresh, packed
                   carefully and delivered fast.
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate('/products')}
-                  className="mt-2.5 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-[#22C55E] px-5 py-2 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B1F14] shadow-[0_10px_28px_rgba(34,197,94,0.35)] transition hover:bg-[#16a34a] hover:text-white sm:mt-3.5 sm:min-h-[44px] sm:px-6 sm:text-xs"
+                  className="mt-2.5 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#22C55E] to-[#16A34A] px-5 py-2 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_10px_24px_rgba(22,163,74,0.28)] transition hover:from-[#16A34A] hover:to-[#15803D] sm:mt-3.5 sm:min-h-[44px] sm:px-6 sm:text-xs"
                 >
                   Order Now <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
               </div>
             </div>
 
-            <span className="hidden font-jost text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F6EEDC]/60 md:inline">
+            <span className="hidden font-jost text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6B7F72] md:inline">
               {hoveredProduct ? hoveredProduct.label : 'Tomato · Carrot · Banana · Milk · Bread'}
             </span>
           </motion.div>
@@ -916,10 +922,10 @@ export default function ScrollStoryHome() {
             className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-3 pb-36 pt-4 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
           >
             <div className="text-center">
-              <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#22C55E] sm:text-xs">
+              <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#16A34A] sm:text-xs">
                 Section 2 — Shop by Category
               </span>
-              <h2 className="mt-1 font-castoro text-2xl leading-tight text-[#F6EEDC] sm:text-4xl lg:text-5xl">
+              <h2 className="mt-1 font-castoro text-2xl leading-tight text-[#123524] sm:text-4xl lg:text-5xl">
                 Everything your home needs.
               </h2>
             </div>
@@ -938,10 +944,10 @@ export default function ScrollStoryHome() {
                     y1={lbl.line.y1}
                     x2={lbl.line.x2}
                     y2={lbl.line.y2}
-                    stroke="#22C55E"
+                    stroke="#16A34A"
                     strokeWidth="0.3"
                     initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 0.78 }}
+                    animate={{ pathLength: 1, opacity: 0.45 }}
                     transition={{
                       duration: reducedMotion ? 0.01 : 0.62,
                       delay: reducedMotion ? 0 : lbl.delay,
@@ -979,7 +985,7 @@ export default function ScrollStoryHome() {
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.96 }}
-                className={`absolute z-30 hidden min-h-[42px] cursor-pointer rounded-full border border-[#22C55E]/50 bg-[#0B1F14] px-4 py-2 font-jost text-xs font-semibold uppercase tracking-[0.14em] text-[#F6EEDC] transition-colors hover:border-[#F59E0B] hover:bg-[#133322] hover:text-[#F59E0B] md:block ${lbl.desktopPos}`}
+                className={`absolute z-30 hidden min-h-[42px] cursor-pointer rounded-full border border-[#16A34A]/[0.22] bg-white/[0.86] px-4 py-2 font-jost text-xs font-semibold uppercase tracking-[0.14em] text-[#123524] shadow-[0_6px_18px_rgba(18,53,36,0.08)] transition-colors hover:border-[#F59E0B] hover:bg-[#FFF8E7] hover:text-[#123524] md:block ${lbl.desktopPos}`}
               >
                 {lbl.text}
               </motion.button>
@@ -993,13 +999,13 @@ export default function ScrollStoryHome() {
                     key={lbl.id}
                     type="button"
                     onClick={() => handleProductNav(lbl.category)}
-                    className="min-h-[40px] cursor-pointer rounded-full border border-[#22C55E]/55 bg-[#0B1F14] px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F6EEDC] transition-colors active:scale-95 active:border-[#F59E0B] active:bg-[#133322]"
+                    className="min-h-[40px] cursor-pointer rounded-full border border-[#16A34A]/[0.22] bg-white/[0.88] px-3 py-2 font-jost text-[10px] font-semibold uppercase tracking-[0.12em] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] transition-colors active:scale-95 active:border-[#F59E0B] active:bg-[#FFF8E7]"
                   >
                     {lbl.text}
                   </button>
                 ))}
               </div>
-              <p className="hidden font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F6EEDC]/60 md:block">
+              <p className="hidden font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7F72] md:block">
                 {DB_CATEGORIES.join(' · ')}
               </p>
             </div>
@@ -1018,10 +1024,10 @@ export default function ScrollStoryHome() {
           >
             <div className="my-auto w-full">
             <div className="text-center">
-              <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F59E0B] sm:text-xs">
+              <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D97706] sm:text-xs">
                 Section 3 — Order to Doorstep
               </span>
-              <h2 className="mt-1 font-castoro text-2xl leading-tight text-[#F6EEDC] sm:text-4xl lg:text-5xl">
+              <h2 className="mt-1 font-castoro text-2xl leading-tight text-[#123524] sm:text-4xl lg:text-5xl">
                 Packed fresh. Delivered fast.
               </h2>
             </div>
@@ -1032,7 +1038,7 @@ export default function ScrollStoryHome() {
               </div>
 
               <div className="w-full flex-1">
-                <div className="relative h-14 w-full border-b-2 border-dashed border-[#22C55E]/45">
+                <div className="relative h-14 w-full border-b-2 border-dashed border-[#16A34A]/40">
                   {/* GPU translateX track: width = container - rider width (64px) so x% lands accurately at 0..100% */}
                   <motion.div
                     initial={false}
@@ -1056,10 +1062,10 @@ export default function ScrollStoryHome() {
                         <span
                           className={`flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold transition-colors sm:h-7 sm:w-7 ${
                             completed
-                              ? 'border-[#22C55E] bg-[#22C55E] text-[#0B1F14]'
+                              ? 'border-[#16A34A] bg-[#16A34A] text-white'
                               : current
-                              ? 'animate-pulse border-[#F59E0B] bg-[#F59E0B] text-[#0B1F14] shadow-[0_0_16px_rgba(245,158,11,0.85)]'
-                              : 'border-[#F6EEDC]/30 bg-[#0B1F14] text-[#F6EEDC]/45'
+                              ? 'animate-pulse border-[#F59E0B] bg-[#F59E0B] text-white shadow-[0_6px_16px_rgba(245,158,11,0.3)]'
+                              : 'border-[#16A34A]/25 bg-[#EFFFF3] text-[#6B7F72]'
                           }`}
                         >
                           {completed ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : idx + 1}
@@ -1067,10 +1073,10 @@ export default function ScrollStoryHome() {
                         <span
                           className={`mt-1.5 font-jost text-[8px] font-semibold uppercase leading-tight tracking-normal sm:text-[10px] sm:tracking-wide ${
                             completed
-                              ? 'text-[#22C55E]'
+                              ? 'text-[#15803D]'
                               : current
-                              ? 'text-[#F59E0B]'
-                              : 'text-[#F6EEDC]/45'
+                              ? 'text-[#D97706]'
+                              : 'text-[#6B7F72]'
                           }`}
                         >
                           {step}
@@ -1084,7 +1090,7 @@ export default function ScrollStoryHome() {
 
             <form
               onSubmit={handleTrackSubmit}
-              className="mx-auto mt-5 flex w-full max-w-xl flex-col gap-2 sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-[#F6EEDC]/30 sm:bg-[#102b1c] sm:p-1.5 sm:shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
+              className="mx-auto mt-5 flex w-full max-w-xl flex-col gap-2 sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-[#16A34A]/[0.22] sm:bg-white sm:p-1.5 sm:shadow-[0_8px_24px_rgba(18,53,36,0.08)] sm:focus-within:border-[#16A34A] sm:focus-within:ring-2 sm:focus-within:ring-[#16A34A]/20"
             >
               <input
                 type="text"
@@ -1095,12 +1101,12 @@ export default function ScrollStoryHome() {
                 }}
                 placeholder="Enter your Tracking ID, e.g. SG1001"
                 aria-label="Tracking ID"
-                className="min-h-[44px] flex-1 rounded-full border border-[#F6EEDC]/30 bg-[#102b1c] px-4 text-sm text-[#F6EEDC] outline-none placeholder:text-[#F6EEDC]/50 focus:border-[#22C55E] sm:min-h-[46px] sm:border-0 sm:bg-transparent"
+                className="min-h-[44px] flex-1 rounded-full border border-[#16A34A]/[0.22] bg-white px-4 text-sm text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.06)] outline-none placeholder:text-[#8A9A90] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/20 sm:min-h-[46px] sm:border-0 sm:bg-transparent sm:shadow-none sm:focus:ring-0"
               />
               <button
                 type="submit"
                 disabled={trackLoading}
-                className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#22C55E] px-7 font-jost text-xs font-semibold uppercase tracking-[0.18em] text-[#0B1F14] transition hover:bg-[#16a34a] hover:text-white disabled:opacity-60"
+                className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#16A34A] px-7 font-jost text-xs font-semibold uppercase tracking-[0.18em] text-white shadow-[0_8px_20px_rgba(22,163,74,0.24)] transition hover:bg-[#15803D] disabled:opacity-60"
               >
                 {trackLoading ? (
                   <>
@@ -1115,9 +1121,9 @@ export default function ScrollStoryHome() {
             {trackError && (
               <div
                 role="alert"
-                className="mx-auto mt-3 flex max-w-xl items-center justify-center gap-2 rounded-2xl border border-red-400/50 bg-red-950/70 px-4 py-2.5 text-center text-xs font-semibold text-red-200 sm:text-sm"
+                className="mx-auto mt-3 flex max-w-xl items-center justify-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-center text-xs font-semibold text-red-700 shadow-sm sm:text-sm"
               >
-                <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+                <XCircle className="h-4 w-4 shrink-0 text-red-500" />
                 {trackError}
               </div>
             )}
@@ -1127,26 +1133,26 @@ export default function ScrollStoryHome() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: SMOOTH_EASE }}
-                className={`mx-auto mt-4 w-full max-w-xl rounded-2xl border p-4 ${
+                className={`mx-auto mt-4 w-full max-w-xl rounded-2xl border p-4 shadow-[0_10px_28px_rgba(18,53,36,0.08)] ${
                   trackResult.status === 'Cancelled'
-                    ? 'border-red-400/60 bg-red-950/85'
-                    : 'border-[#22C55E]/40 bg-[#102b1c]/95'
+                    ? 'border-red-200 bg-red-50/95'
+                    : 'border-[#16A34A]/[0.22] bg-white/[0.88]'
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F6EEDC]/15 pb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#16A34A]/15 pb-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F6EEDC]/65">
+                    <span className="font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6B7F72]">
                       ID:
                     </span>
-                    <span className="font-mono text-sm font-bold text-[#F6EEDC]">
+                    <span className="font-mono text-sm font-bold text-[#123524]">
                       {trackResult.trackingId}
                     </span>
                   </div>
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-jost text-[11px] font-semibold uppercase tracking-wider ${
                       trackResult.status === 'Cancelled'
-                        ? 'bg-red-500/25 text-red-200 ring-1 ring-red-400/50'
-                        : 'bg-[#22C55E]/20 text-[#22C55E] ring-1 ring-[#22C55E]/40'
+                        ? 'bg-red-100 text-red-700 ring-1 ring-red-200'
+                        : 'bg-[#EFFFF3] text-[#15803D] ring-1 ring-[#16A34A]/25'
                     }`}
                   >
                     {trackResult.status === 'Cancelled' ? (
@@ -1160,26 +1166,26 @@ export default function ScrollStoryHome() {
 
                 <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
                   <div>
-                    <p className="font-jost text-[10px] font-semibold uppercase tracking-wider text-[#F6EEDC]/50">
+                    <p className="font-jost text-[10px] font-semibold uppercase tracking-wider text-[#6B7F72]">
                       Order Date
                     </p>
-                    <p className="mt-0.5 font-semibold text-[#F6EEDC]">
+                    <p className="mt-0.5 font-semibold text-[#355846]">
                       {formatOrderDate(trackResult.createdAt)}
                     </p>
                   </div>
                   <div>
-                    <p className="font-jost text-[10px] font-semibold uppercase tracking-wider text-[#F6EEDC]/50">
+                    <p className="font-jost text-[10px] font-semibold uppercase tracking-wider text-[#6B7F72]">
                       Items
                     </p>
-                    <p className="mt-0.5 font-semibold text-[#F6EEDC]">
+                    <p className="mt-0.5 font-semibold text-[#355846]">
                       {trackResult.itemsCount} item{trackResult.itemsCount === 1 ? '' : 's'}
                     </p>
                   </div>
                   <div>
-                    <p className="font-jost text-[10px] font-semibold uppercase tracking-wider text-[#F6EEDC]/50">
+                    <p className="font-jost text-[10px] font-semibold uppercase tracking-wider text-[#6B7F72]">
                       Total Amount
                     </p>
-                    <p className="mt-0.5 font-semibold text-[#22C55E]">
+                    <p className="mt-0.5 font-semibold text-[#16A34A]">
                       Rs.{Number(trackResult.totalAmount || 0).toLocaleString('en-IN')}
                     </p>
                   </div>
@@ -1201,10 +1207,10 @@ export default function ScrollStoryHome() {
             className="absolute inset-0 z-20 mx-auto flex max-w-6xl flex-col items-center justify-between px-3 pb-[9rem] pt-4 text-center sm:px-8 sm:pt-10 md:pb-20"
           >
             <div>
-              <h2 className="font-castoro text-2xl leading-tight text-[#F6EEDC] sm:text-4xl lg:text-5xl">
+              <h2 className="font-castoro text-2xl leading-tight text-[#123524] sm:text-4xl lg:text-5xl">
                 A basket for every home.
               </h2>
-              <p className="mt-1 font-castoro text-base italic text-[#F59E0B] sm:text-xl">
+              <p className="mt-1 font-castoro text-base italic text-[#D97706] sm:text-xl">
                 The daily essentials menu.
               </p>
             </div>
@@ -1220,10 +1226,10 @@ export default function ScrollStoryHome() {
                   transition={{ duration: 0.34, delay: reducedMotion ? 0 : 0.04 + i * 0.035, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c] p-2 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:gap-1.5 sm:p-4"
+                  className="flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-[#16A34A]/[0.18] bg-gradient-to-br from-white/95 to-[#FFF8E7]/85 p-2 shadow-[0_8px_22px_rgba(18,53,36,0.08)] transition-colors hover:border-[#F59E0B]/60 hover:from-[#EFFFF3] hover:to-white sm:min-h-[112px] sm:gap-1.5 sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
-                  <span className="font-jost text-[9px] font-semibold uppercase tracking-[0.1em] text-[#F6EEDC] sm:text-[11px] sm:tracking-[0.14em]">
+                  <span className="font-jost text-[9px] font-semibold uppercase tracking-[0.1em] text-[#123524] sm:text-[11px] sm:tracking-[0.14em]">
                     {tile.label}
                   </span>
                 </motion.button>
@@ -1241,10 +1247,10 @@ export default function ScrollStoryHome() {
                   transition={{ duration: 0.34, delay: reducedMotion ? 0 : 0.1 + i * 0.035, ease: SMOOTH_EASE }}
                   whileHover={{ y: -4, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  className="flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-[#F6EEDC]/20 bg-[#102b1c] p-2 transition-colors hover:border-[#22C55E] hover:bg-[#143925] sm:min-h-[112px] sm:gap-1.5 sm:p-4"
+                  className="flex min-h-[74px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-[#16A34A]/[0.18] bg-gradient-to-br from-white/95 to-[#FFF8E7]/85 p-2 shadow-[0_8px_22px_rgba(18,53,36,0.08)] transition-colors hover:border-[#F59E0B]/60 hover:from-[#EFFFF3] hover:to-white sm:min-h-[112px] sm:gap-1.5 sm:p-4"
                 >
                   <TileIcon icon={tile.icon} />
-                  <span className="font-jost text-[9px] font-semibold uppercase tracking-[0.1em] text-[#F6EEDC] sm:text-[11px] sm:tracking-[0.14em]">
+                  <span className="font-jost text-[9px] font-semibold uppercase tracking-[0.1em] text-[#123524] sm:text-[11px] sm:tracking-[0.14em]">
                     {tile.label}
                   </span>
                 </motion.button>
@@ -1254,7 +1260,7 @@ export default function ScrollStoryHome() {
             <button
               type="button"
               onClick={() => navigate('/products')}
-              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full bg-[#F59E0B] px-7 py-3 font-jost text-xs font-semibold uppercase tracking-[0.18em] text-[#0B1F14] shadow-[0_12px_32px_rgba(245,158,11,0.32)] transition hover:bg-[#fbbf24]"
+              className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full bg-[#F59E0B] px-7 py-3 font-jost text-xs font-semibold uppercase tracking-[0.18em] text-white shadow-[0_10px_24px_rgba(245,158,11,0.28)] transition hover:bg-[#D97706]"
             >
               See All Products <ArrowRight className="h-4 w-4" />
             </button>
@@ -1265,24 +1271,24 @@ export default function ScrollStoryHome() {
       {/* =======================================================
           BOTTOM NAVIGATION BAR: Backward / Step Counter / Forward
       ======================================================== */}
-      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-full border-2 border-[#22C55E]/40 bg-[#07160e] px-2 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.6)] sm:gap-2 sm:px-2.5 md:bottom-5 md:gap-3 md:bg-[#07160e]/95 md:backdrop-blur-sm">
+      <div className="absolute inset-x-0 bottom-[5.25rem] z-40 mx-auto flex w-fit max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-full border border-[#16A34A]/25 bg-white/[0.88] px-2 py-1.5 shadow-[0_10px_28px_rgba(18,53,36,0.12)] sm:gap-2 sm:px-2.5 md:bottom-5 md:gap-3 md:backdrop-blur-md">
         <button
           type="button"
           onClick={stepBackward}
           disabled={stage === 0}
           aria-label="Previous section"
-          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#F6EEDC]/45 bg-[#163d27] px-3 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-[#F6EEDC] transition hover:border-[#22C55E] hover:bg-[#1f5235] disabled:cursor-not-allowed disabled:border-[#F6EEDC]/15 disabled:bg-[#0d2417] disabled:text-[#F6EEDC]/40 sm:h-10 sm:px-4 sm:tracking-[0.14em]"
+          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[#16A34A]/25 bg-white px-3 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-[#123524] transition hover:border-[#16A34A]/50 hover:bg-[#EFFFF3] disabled:cursor-not-allowed disabled:border-[#16A34A]/15 disabled:bg-[#F7FDF3] disabled:text-[#6B7F72]/60 sm:h-10 sm:px-4 sm:tracking-[0.14em]"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={2.6} />
           <span className="hidden sm:inline">Back</span>
         </button>
 
         <div className="flex items-center gap-2 px-1.5 sm:px-2">
-          <span className="font-jost text-xs font-semibold tracking-[0.14em] text-[#F6EEDC]">
+          <span className="font-jost text-xs font-semibold tracking-[0.14em] text-[#123524]">
             0{stage + 1}
-            <span className="text-[#F6EEDC]/55"> / 0{TOTAL_STAGES}</span>
+            <span className="text-[#6B7F72]"> / 0{TOTAL_STAGES}</span>
           </span>
-          <span className="hidden font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#22C55E] sm:inline">
+          <span className="hidden font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#16A34A] sm:inline">
             {STAGE_LABELS[stage]}
           </span>
         </div>
@@ -1291,7 +1297,7 @@ export default function ScrollStoryHome() {
           type="button"
           onClick={stepForward}
           aria-label={stage < TOTAL_STAGES - 1 ? 'Next section' : 'Explore store below'}
-          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#22C55E] px-3.5 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1F14] shadow-[0_6px_20px_rgba(34,197,94,0.4)] transition hover:bg-[#16a34a] hover:text-white sm:h-10 sm:px-4 sm:tracking-[0.14em]"
+          className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#16A34A] px-3.5 font-jost text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-[0_6px_16px_rgba(22,163,74,0.24)] transition hover:bg-[#15803D] sm:h-10 sm:px-4 sm:tracking-[0.14em]"
         >
           <span>{stage < TOTAL_STAGES - 1 ? 'Next' : 'Shop Below'}</span>
           <ChevronRight className="h-4 w-4" strokeWidth={2.6} />

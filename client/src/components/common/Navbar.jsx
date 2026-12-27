@@ -61,34 +61,9 @@ export default function Navbar() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [overDarkStage, setOverDarkStage] = useState(location.pathname === '/');
 
   const searchWrapRef = useRef(null);
   const profileWrapRef = useRef(null);
-
-  // Switch smoothly between dark emerald header over ScrollStoryHome and light frosted header below / other routes
-  useEffect(() => {
-    let rafId = null;
-    const computeTheme = () => {
-      rafId = null;
-      const next =
-        location.pathname === '/'
-          ? window.scrollY < Math.max(200, window.innerHeight - 130)
-          : false;
-      setOverDarkStage((prev) => (prev === next ? prev : next));
-    };
-    const onScrollOrResize = () => {
-      if (rafId === null) rafId = requestAnimationFrame(computeTheme);
-    };
-    computeTheme();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [location.pathname]);
 
   // Close popovers on route change
   useEffect(() => {
@@ -241,16 +216,14 @@ export default function Navbar() {
     },
   ];
 
-  const isDark = overDarkStage;
+  // Always light frosted navbar matching the fresh light home story theme (rgba(255,255,255,0.78) on md+ desktop, #123524 text)
+  const isDark = false;
 
-  // Adaptive color classes (solid emerald/white on mobile eliminates live header blur lag; frosted blur on md+ desktop)
-  const headerClasses = isDark
-    ? 'border-b border-[#22C55E]/20 bg-[#0B1F14] text-[#F6EEDC] shadow-[0_10px_26px_rgba(0,0,0,0.32)] md:bg-[#0B1F14]/95'
-    : 'border-b border-white/80 bg-white/95 text-slate-900 shadow-[0_8px_24px_rgba(20,83,45,0.08)] md:bg-white/85';
+  const headerClasses =
+    'border-b border-[#16A34A]/15 bg-white/95 text-[#123524] shadow-[0_6px_20px_rgba(18,53,36,0.06)] md:bg-white/[0.78]';
 
-  const dropdownClasses = isDark
-    ? 'border border-[#22C55E]/30 bg-[#0F291A] text-[#F6EEDC] shadow-[0_20px_50px_rgba(0,0,0,0.5)] md:bg-[#0F291A]/95 md:backdrop-blur-md'
-    : 'border border-white/85 bg-white text-slate-900 shadow-[0_20px_50px_rgba(15,23,42,0.14)] md:bg-white/95 md:backdrop-blur-md';
+  const dropdownClasses =
+    'border border-[#16A34A]/[0.18] bg-white text-[#123524] shadow-[0_20px_50px_rgba(18,53,36,0.12)] md:bg-white/95 md:backdrop-blur-md';
 
   const visibleSuggestions = suggestions.slice(0, 6);
 
