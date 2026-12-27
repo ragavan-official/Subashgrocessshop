@@ -69,13 +69,13 @@ const parseAndValidateVariants = (rawVariants) => {
   return { variants: clean, error: null };
 };
 
-// @desc    Get all products (optionally filter by category name or ID)
-// @route   GET /api/products?category=Vegetables
+// @desc    Get all products (optionally filter by category name/ID and subcategory)
+// @route   GET /api/products?category=Vegetables&subcategory=Leafy%20%26%20Herbs
 // @access  Public
 const getProducts = async (req, res, next) => {
   try {
     const filter = {};
-    const { category, sort } = req.query;
+    const { category, subcategory, sort } = req.query;
 
     if (category && category !== 'all' && category !== 'All') {
       if (mongoose.Types.ObjectId.isValid(category)) {
@@ -91,13 +91,19 @@ const getProducts = async (req, res, next) => {
       }
     }
 
+    if (subcategory && subcategory !== 'all' && subcategory !== 'All') {
+      filter.subcategory = {
+        $regex: new RegExp(`^${escapeRegex(String(subcategory).trim())}$`, 'i'),
+      };
+    }
+
     let sortObj = { createdAt: -1 };
     if (sort === 'price_asc') sortObj = { price: 1 };
     else if (sort === 'price_desc') sortObj = { price: -1 };
     else if (sort === 'name') sortObj = { name: 1 };
 
     const products = await Product.find(filter)
-      .populate('category', 'name image')
+      .populate('category', 'name image subcategories')
       .sort(sortObj);
 
     res.json({ products });
@@ -106,14 +112,16 @@ const getProducts = async (req, res, next) => {
   }
 };
 
-// @desc    Search products by name/description
+// @desc    Search products by name/description/category/subcategory
 // @route   GET /api/products/search?q=apple
 // @access  Public
 const searchProducts = async (req, res, next) => {
   try {
     const q = String(req.query.q || '').trim();
     if (!q) {
-      const products = await Product.find().populate('category', 'name image').sort({ createdAt: -1 });
+      const products = await Product.find()
+        .populate('category', 'name image subcategories')
+        .sort({ createdAt: -1 });
       return res.json({ products });
     }
 
@@ -125,10 +133,11 @@ const searchProducts = async (req, res, next) => {
       $or: [
         { name: regex },
         { description: regex },
+        { subcategory: regex },
         ...(catIds.length ? [{ category: { $in: catIds } }] : []),
       ],
     })
-      .populate('category', 'name image')
+      .populate('category', 'name image subcategories')
       .sort({ createdAt: -1 });
 
     res.json({ products });
@@ -146,7 +155,7 @@ const getProductById = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid product ID' });
     }
 
-    const product = await Product.findById(req.params.id).populate('category', 'name image');
+    const product = await Product.findById(req.params.id).populate('category', 'name image subcategories');
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }
@@ -162,7 +171,8 @@ const getProductById = async (req, res, next) => {
 // @access  Private/Admin
 const createProduct = async (req, res, next) => {
   try {
-    const { name, category, price, discountPrice, unit, stock, description, isAvailable, variants } = req.body;
+    const { name, category, subcategory, price, discountPrice, unit, stock, description, isAvailable, variants } = req.body;
+    const cleanSubcategory = String(subcategory || '').trim().slice(0, 50);
 
     const { variants: parsedVariants, error: variantError } = parseAndValidateVariants(variants);
     if (variantError) {
@@ -223,6 +233,7 @@ const createProduct = async (req, res, next) => {
     const product = await Product.create({
       name: String(name).trim(),
       category: categoryId,
+      subcategory: cleanSubcategory,
       price: finalPrice,
       discountPrice: finalDiscount && finalDiscount > 0 ? finalDiscount : null,
       unit: finalUnit,
@@ -233,7 +244,18 @@ const createProduct = async (req, res, next) => {
       isAvailable: finalStock > 0 && (isAvailable === undefined ? true : String(isAvailable) !== 'false'),
     });
 
-    await product.populate('category', 'name image');
+    if (cleanSubcategory) {
+      const catDoc = await Category.findById(categoryId);
+      if (catDoc) {
+        const list = Array.isArray(catDoc.subcategories) ? catDoc.subcategories : [];
+        if (!list.some((s) => s.toLowerCase() === cleanSubcategory.toLowerCase())) {
+          catDoc.subcategories = [...list, cleanSubcategory];
+          await catDoc.save();
+        }
+      }
+    }
+
+    await product.populate('category', 'name image subcategories');
     res.status(201).json({ message: 'Product created successfully', product });
   } catch (error) {
     next(error);
@@ -254,7 +276,7 @@ const updateProduct = async (req, res, next) => {
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    const { name, category, price, discountPrice, unit, stock, description, isAvailable, variants } = req.body;
+    const { name, category, subcategory, price, discountPrice, unit, stock, description, isAvailable, variants } = req.body;
 
     if (variants !== undefined) {
       const { variants: parsedVariants, error: variantError } = parseAndValidateVariants(variants);
@@ -268,6 +290,9 @@ const updateProduct = async (req, res, next) => {
 
     if (name !== undefined) product.name = String(name).trim();
     if (description !== undefined) product.description = String(description).trim();
+    if (subcategory !== undefined) {
+      product.subcategory = String(subcategory || '').trim().slice(0, 50);
+    }
 
     if (category !== undefined) {
       if (mongoose.Types.ObjectId.isValid(category)) {
@@ -334,7 +359,17 @@ const updateProduct = async (req, res, next) => {
     }
 
     await product.save();
-    await product.populate('category', 'name image');
+    if (product.subcategory) {
+      const catDoc = await Category.findById(product.category);
+      if (catDoc) {
+        const list = Array.isArray(catDoc.subcategories) ? catDoc.subcategories : [];
+        if (!list.some((s) => s.toLowerCase() === product.subcategory.toLowerCase())) {
+          catDoc.subcategories = [...list, product.subcategory];
+          await catDoc.save();
+        }
+      }
+    }
+    await product.populate('category', 'name image subcategories');
     res.json({ message: 'Product updated successfully', product });
   } catch (error) {
     next(error);

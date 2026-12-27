@@ -2,23 +2,84 @@ const mongoose = require('mongoose');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 
-// @desc    Get all categories (with product count)
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const normalizeSubcategories = (raw) => {
+  if (raw === undefined || raw === null) return null;
+  let arr = [];
+  if (Array.isArray(raw)) {
+    arr = raw;
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      arr = Array.isArray(parsed) ? parsed : trimmed.split(',');
+    } catch {
+      arr = trimmed.split(',');
+    }
+  }
+
+  const seen = new Set();
+  const clean = [];
+  for (const item of arr) {
+    const val = String(item || '').trim().slice(0, 50);
+    if (!val) continue;
+    const key = val.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    clean.push(val);
+  }
+  return clean;
+};
+
+// @desc    Get all categories (with product count, subcategories & subcategory counts)
 // @route   GET /api/categories
 // @access  Public
 const getCategories = async (_req, res, next) => {
   try {
-    const [categories, counts] = await Promise.all([
+    const [categories, counts, subCounts] = await Promise.all([
       Category.find().sort({ name: 1 }).lean(),
+      Product.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
       Product.aggregate([
-        { $group: { _id: '$category', count: { $sum: 1 } } },
+        { $match: { subcategory: { $exists: true, $ne: '' } } },
+        {
+          $group: {
+            _id: { category: '$category', subcategory: '$subcategory' },
+            count: { $sum: 1 },
+          },
+        },
       ]),
     ]);
 
     const countMap = new Map(counts.map((c) => [String(c._id), c.count]));
-    const data = categories.map((cat) => ({
-      ...cat,
-      productCount: countMap.get(String(cat._id)) || 0,
-    }));
+    const subCountMap = new Map();
+    const inferredSubsMap = new Map();
+
+    for (const sc of subCounts) {
+      const catId = String(sc._id.category);
+      const subName = String(sc._id.subcategory || '').trim();
+      if (!subName) continue;
+      if (!subCountMap.has(catId)) subCountMap.set(catId, {});
+      subCountMap.get(catId)[subName] = sc.count;
+
+      if (!inferredSubsMap.has(catId)) inferredSubsMap.set(catId, []);
+      inferredSubsMap.get(catId).push(subName);
+    }
+
+    const data = categories.map((cat) => {
+      const idStr = String(cat._id);
+      const mergedSubs = normalizeSubcategories([
+        ...(Array.isArray(cat.subcategories) ? cat.subcategories : []),
+        ...(inferredSubsMap.get(idStr) || []),
+      ]);
+      return {
+        ...cat,
+        subcategories: mergedSubs || [],
+        subcategoryCounts: subCountMap.get(idStr) || {},
+        productCount: countMap.get(idStr) || 0,
+      };
+    });
 
     res.json({ categories: data });
   } catch (error) {
@@ -37,7 +98,7 @@ const createCategory = async (req, res, next) => {
     }
 
     const exists = await Category.findOne({
-      name: { $regex: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      name: { $regex: new RegExp(`^${escapeRegex(name)}$`, 'i') },
     });
     if (exists) {
       return res.status(409).json({ message: 'Category already exists' });
@@ -48,7 +109,9 @@ const createCategory = async (req, res, next) => {
       image = `/uploads/${req.file.filename}`;
     }
 
-    const category = await Category.create({ name, image });
+    const subcategories = normalizeSubcategories(req.body.subcategories) || [];
+
+    const category = await Category.create({ name, image, subcategories });
     res.status(201).json({ message: 'Category created successfully', category });
   } catch (error) {
     next(error);
@@ -76,12 +139,16 @@ const updateCategory = async (req, res, next) => {
       }
       const duplicate = await Category.findOne({
         _id: { $ne: category._id },
-        name: { $regex: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+        name: { $regex: new RegExp(`^${escapeRegex(name)}$`, 'i') },
       });
       if (duplicate) {
         return res.status(409).json({ message: 'Another category with this name already exists' });
       }
       category.name = name;
+    }
+
+    if (req.body.subcategories !== undefined) {
+      category.subcategories = normalizeSubcategories(req.body.subcategories) || [];
     }
 
     if (req.file) {
@@ -92,6 +159,127 @@ const updateCategory = async (req, res, next) => {
 
     await category.save();
     res.json({ message: 'Category updated successfully', category });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Add a subcategory under a category
+// @route   POST /api/categories/:id/subcategories
+// @access  Private/Admin
+const addSubcategory = async (req, res, next) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid category ID' });
+    }
+
+    const subName = String(req.body.name || '').trim().slice(0, 50);
+    if (!subName) {
+      return res.status(400).json({ message: 'Subcategory name is required' });
+    }
+
+    const category = await Category.findById(req.params.id);
+    if (!category) {
+      return res.status(404).json({ message: 'Category not found' });
+    }
+
+    const list = Array.isArray(category.subcategories) ? category.subcategories : [];
+    const exists = list.some((s) => s.toLowerCase() === subName.toLowerCase());
+    if (exists) {
+      return res.status(409).json({ message: `Subcategory "${subName}" already exists in ${category.name}` });
+    }
+
+    category.subcategories = [...list, subName];
+    await category.save();
+
+    res.status(201).json({
+      message: `Subcategory "${subName}" added to ${category.name}`,
+      category,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Rename a subcategory under a category (updates linked products)
+// @route   PUT /api/categories/:id/subcategories
+// @access  Private/Admin
+const renameSubcategory = async (req, res, next) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid category ID' });
+    }
+
+    const oldName = String(req.body.oldName || '').trim();
+    const newName = String(req.body.newName || '').trim().slice(0, 50);
+    if (!oldName || !newName) {
+      return res.status(400).json({ message: 'Both oldName and newName are required' });
+    }
+
+    const category = await Category.findById(req.params.id);
+    if (!category) {
+      return res.status(404).json({ message: 'Category not found' });
+    }
+
+    const list = Array.isArray(category.subcategories) ? category.subcategories : [];
+    const targetIdx = list.findIndex((s) => s.toLowerCase() === oldName.toLowerCase());
+    if (targetIdx === -1) {
+      return res.status(404).json({ message: 'Subcategory not found' });
+    }
+
+    const dup = list.some(
+      (s, i) => i !== targetIdx && s.toLowerCase() === newName.toLowerCase()
+    );
+    if (dup) {
+      return res.status(409).json({ message: `Subcategory "${newName}" already exists` });
+    }
+
+    const exactOld = list[targetIdx];
+    list[targetIdx] = newName;
+    category.subcategories = list;
+    await category.save();
+
+    await Product.updateMany(
+      { category: category._id, subcategory: { $regex: new RegExp(`^${escapeRegex(exactOld)}$`, 'i') } },
+      { $set: { subcategory: newName } }
+    );
+
+    res.json({ message: `Renamed "${exactOld}" to "${newName}"`, category });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete a subcategory from a category (clears subcategory on linked products, keeps products)
+// @route   DELETE /api/categories/:id/subcategories/:subName
+// @access  Private/Admin
+const deleteSubcategory = async (req, res, next) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid category ID' });
+    }
+
+    const subName = decodeURIComponent(String(req.params.subName || '')).trim();
+    if (!subName) {
+      return res.status(400).json({ message: 'Subcategory name is required' });
+    }
+
+    const category = await Category.findById(req.params.id);
+    if (!category) {
+      return res.status(404).json({ message: 'Category not found' });
+    }
+
+    const list = Array.isArray(category.subcategories) ? category.subcategories : [];
+    const nextList = list.filter((s) => s.toLowerCase() !== subName.toLowerCase());
+    category.subcategories = nextList;
+    await category.save();
+
+    await Product.updateMany(
+      { category: category._id, subcategory: { $regex: new RegExp(`^${escapeRegex(subName)}$`, 'i') } },
+      { $set: { subcategory: '' } }
+    );
+
+    res.json({ message: `Subcategory "${subName}" removed`, category });
   } catch (error) {
     next(error);
   }
@@ -125,4 +313,12 @@ const deleteCategory = async (req, res, next) => {
   }
 };
 
-module.exports = { getCategories, createCategory, updateCategory, deleteCategory };
+module.exports = {
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+  addSubcategory,
+  renameSubcategory,
+  deleteSubcategory,
+};

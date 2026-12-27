@@ -40,6 +40,12 @@ const productSchema = new mongoose.Schema(
       ref: 'Category',
       required: [true, 'Category is required'],
     },
+    subcategory: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [50, 'Subcategory name cannot exceed 50 characters'],
+    },
     price: {
       type: Number,
       required: [true, 'Price is required'],
@@ -88,7 +94,7 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.index({ name: 'text', description: 'text' });
-productSchema.index({ category: 1 });
+productSchema.index({ category: 1, subcategory: 1 });
 
 // Keep top-level price/unit/stock/availability synced cleanly with variants or stock level
 productSchema.pre('save', function (next) {

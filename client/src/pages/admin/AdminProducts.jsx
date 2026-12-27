@@ -92,6 +92,8 @@ export default function AdminProducts() {
       _id: product._id,
       name: product.name,
       category: product.category?._id || product.category || '',
+      subcategory: product.subcategory || '',
+      customSubcategory: '',
       price: product.price,
       discountPrice: product.discountPrice ?? '',
       unit: product.unit,
@@ -116,6 +118,11 @@ export default function AdminProducts() {
       const fd = new FormData();
       fd.append('name', editing.name);
       fd.append('category', editing.category);
+      const chosenSub =
+        editing.subcategory === '__custom__'
+          ? (editing.customSubcategory || '').trim()
+          : (editing.subcategory || '').trim();
+      fd.append('subcategory', chosenSub);
       fd.append('description', editing.description);
 
       if (editing.variants && editing.variants.length > 0) {
@@ -145,6 +152,9 @@ export default function AdminProducts() {
       setProducts((prev) =>
         prev.map((p) => (p._id === editing._id ? data.product : p))
       );
+      if (data.product?.subcategory) {
+        loadData();
+      }
       toast.success('Product updated successfully');
       setEditing(null);
     } catch (error) {
@@ -171,7 +181,8 @@ export default function AdminProducts() {
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
-        catName.toLowerCase().includes(q)
+        catName.toLowerCase().includes(q) ||
+        (p.subcategory || '').toLowerCase().includes(q)
       );
     });
   }, [products, search, selectedCategory]);
@@ -354,6 +365,11 @@ export default function AdminProducts() {
                                     )}
                                   </div>
                                   <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                                    {product.subcategory ? (
+                                      <span className="mr-1.5 inline-block rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+                                        {product.subcategory}
+                                      </span>
+                                    ) : null}
                                     {hasMultiUnits
                                       ? `${product.variants.length} units (${product.variants.map((v) => v.unit).join(', ')})`
                                       : product.unit}
@@ -447,7 +463,14 @@ export default function AdminProducts() {
                                       alt={product.name}
                                       className="h-11 w-11 rounded-xl bg-slate-50 object-cover ring-1 ring-slate-100"
                                     />
-                                    <span className="font-bold text-slate-900">{product.name}</span>
+                                    <div className="min-w-0">
+                                      <span className="block font-bold text-slate-900">{product.name}</span>
+                                      {product.subcategory && (
+                                        <span className="mt-0.5 inline-block rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+                                          {product.subcategory}
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </td>
                                 <td className="px-4 py-3 whitespace-nowrap">
@@ -576,11 +599,18 @@ export default function AdminProducts() {
                       className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
                     />
                   </div>
-                  <div className="sm:col-span-2">
+                  <div>
                     <label className="mb-1 block text-xs font-bold text-slate-600">Category</label>
                     <select
                       value={editing.category}
-                      onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          category: e.target.value,
+                          subcategory: '',
+                          customSubcategory: '',
+                        })
+                      }
                       className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
                     >
                       {categories.map((cat) => (
@@ -589,6 +619,35 @@ export default function AdminProducts() {
                         </option>
                       ))}
                     </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-600">Subcategory</label>
+                    <select
+                      value={editing.subcategory || ''}
+                      onChange={(e) => setEditing({ ...editing, subcategory: e.target.value })}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
+                    >
+                      <option value="">None / Unassigned</option>
+                      {(
+                        categories.find((c) => c._id === editing.category)?.subcategories || []
+                      ).map((sub) => (
+                        <option key={sub} value={sub}>
+                          {sub}
+                        </option>
+                      ))}
+                      <option value="__custom__">+ Add new subcategory...</option>
+                    </select>
+                    {editing.subcategory === '__custom__' && (
+                      <input
+                        required
+                        value={editing.customSubcategory || ''}
+                        onChange={(e) =>
+                          setEditing({ ...editing, customSubcategory: e.target.value })
+                        }
+                        placeholder="New subcategory name"
+                        className="mt-2 w-full rounded-xl border border-brand-400 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-100"
+                      />
+                    )}
                   </div>
                   <div className="sm:col-span-2">
                     <UnitVariantsEditor

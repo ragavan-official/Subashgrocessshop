@@ -21,6 +21,8 @@ export default function AdminAddProduct() {
   const [form, setForm] = useState({
     name: '',
     category: '',
+    subcategory: '',
+    customSubcategory: '',
     price: '',
     discountPrice: '',
     unit: '1 kg',
@@ -54,6 +56,11 @@ export default function AdminAddProduct() {
       const fd = new FormData();
       fd.append('name', form.name.trim());
       fd.append('category', form.category);
+      const chosenSub =
+        form.subcategory === '__custom__'
+          ? form.customSubcategory.trim()
+          : form.subcategory.trim();
+      if (chosenSub) fd.append('subcategory', chosenSub);
       fd.append('description', form.description.trim());
 
       if (hasVariants) {
@@ -118,12 +125,14 @@ export default function AdminAddProduct() {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label className="mb-1 block text-xs font-bold text-slate-600">Category *</label>
               <select
                 required
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, category: e.target.value, subcategory: '', customSubcategory: '' })
+                }
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-brand-500 focus:bg-white"
               >
                 {categories.map((cat) => (
@@ -132,6 +141,36 @@ export default function AdminAddProduct() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-600">
+                Subcategory <span className="font-normal text-slate-400">(Optional)</span>
+              </label>
+              <select
+                value={form.subcategory}
+                onChange={(e) => setForm({ ...form, subcategory: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-brand-500 focus:bg-white"
+              >
+                <option value="">None / Unassigned</option>
+                {(
+                  categories.find((c) => c._id === form.category)?.subcategories || []
+                ).map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+                <option value="__custom__">+ Add new subcategory...</option>
+              </select>
+              {form.subcategory === '__custom__' && (
+                <input
+                  required
+                  value={form.customSubcategory}
+                  onChange={(e) => setForm({ ...form, customSubcategory: e.target.value })}
+                  placeholder="Enter new subcategory name"
+                  className="mt-2 w-full rounded-xl border border-brand-400 bg-white px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-100"
+                />
+              )}
             </div>
 
             {/* Multiple Unit / Weight / Price Builder */}

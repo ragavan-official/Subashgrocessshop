@@ -5,6 +5,9 @@ const {
   createCategory,
   updateCategory,
   deleteCategory,
+  addSubcategory,
+  renameSubcategory,
+  deleteSubcategory,
 } = require('../controllers/categoryController');
 const { authMiddleware, adminMiddleware } = require('../middleware/authMiddleware');
 const upload = require('../middleware/uploadMiddleware');
@@ -13,5 +16,10 @@ router.get('/', getCategories);
 router.post('/', authMiddleware, adminMiddleware, upload.single('image'), createCategory);
 router.put('/:id', authMiddleware, adminMiddleware, upload.single('image'), updateCategory);
 router.delete('/:id', authMiddleware, adminMiddleware, deleteCategory);
+
+// Subcategory management (Admin)
+router.post('/:id/subcategories', authMiddleware, adminMiddleware, addSubcategory);
+router.put('/:id/subcategories', authMiddleware, adminMiddleware, renameSubcategory);
+router.delete('/:id/subcategories/:subName', authMiddleware, adminMiddleware, deleteSubcategory);
 
 module.exports = router;

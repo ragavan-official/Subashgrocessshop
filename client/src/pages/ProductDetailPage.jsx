@@ -142,12 +142,24 @@ export default function ProductDetailPage() {
           </div>
 
           <div className="flex flex-col justify-center">
-            <Link
-              to={`/categories?category=${encodeURIComponent(product.category?.name || '')}`}
-              className="w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700"
-            >
-              {product.category?.name || 'Grocery'}
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={`/categories?category=${encodeURIComponent(product.category?.name || '')}`}
+                className="w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700 hover:bg-brand-100"
+              >
+                {product.category?.name || 'Grocery'}
+              </Link>
+              {product.subcategory && (
+                <Link
+                  to={`/categories?category=${encodeURIComponent(
+                    product.category?.name || ''
+                  )}&subcategory=${encodeURIComponent(product.subcategory)}`}
+                  className="w-fit rounded-full bg-[#FFF8E7] px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                >
+                  {product.subcategory}
+                </Link>
+              )}
+            </div>
 
             <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               {product.name}

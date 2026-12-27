@@ -14,6 +14,16 @@ const categorySchema = new mongoose.Schema(
       default: '/uploads/cat-vegetables.svg',
       trim: true,
     },
+    subcategories: {
+      type: [
+        {
+          type: String,
+          trim: true,
+          maxlength: [50, 'Subcategory name cannot exceed 50 characters'],
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: true },
