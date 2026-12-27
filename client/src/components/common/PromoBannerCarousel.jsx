@@ -45,7 +45,7 @@ const BANNERS = [
   },
 ];
 
-const AUTO_INTERVAL_MS = 4500;
+const AUTO_INTERVAL_MS = 3000;
 
 export default function PromoBannerCarousel() {
   const [active, setActive] = useState(0);
@@ -102,13 +102,11 @@ export default function PromoBannerCarousel() {
     <section
       aria-label="Featured store promotions"
       aria-roledescription="carousel"
-      className="my-5 sm:my-7"
+      className="mx-auto my-4 w-full max-w-3xl sm:my-5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
-      <div className="relative overflow-hidden rounded-2xl border border-white/90 bg-white shadow-[0_14px_34px_rgba(18,53,36,0.12)] sm:rounded-3xl">
+      <div className="relative overflow-hidden rounded-2xl border border-white/90 bg-white shadow-[0_12px_28px_rgba(18,53,36,0.12)]">
         {/* Sliding GPU Track */}
         <div
           className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
@@ -144,18 +142,18 @@ export default function PromoBannerCarousel() {
           type="button"
           onClick={prev}
           aria-label="Previous banner"
-          className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/90 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:left-4 sm:h-10 sm:w-10"
+          className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/90 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:left-3 sm:h-9 sm:w-9"
         >
-          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+          <ChevronLeft className="h-4 w-4" />
         </button>
 
         <button
           type="button"
           onClick={next}
           aria-label="Next banner"
-          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/90 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:right-4 sm:h-10 sm:w-10"
+          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200/80 bg-white/90 text-[#123524] shadow-md transition hover:scale-105 hover:bg-white sm:right-3 sm:h-9 sm:w-9"
         >
-          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
 
