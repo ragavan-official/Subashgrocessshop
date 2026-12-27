@@ -148,6 +148,11 @@ const FINAL_TILES = [
   { label: 'HOUSEHOLD', category: 'Household', icon: 'household' },
 ];
 
+const FOUNDERS = [
+  { name: 'Subash', image: '/founders/founder-subash.webp' },
+  { name: 'Thukka Muthu', image: '/founders/founder-thukka-muthu.webp' },
+];
+
 const clamp = (val, min = 0, max = 1) => Math.max(min, Math.min(max, val));
 
 /* ---------- Inline SVG Grocery Illustrations (Masala, Spices, Rice Bag, Dal & Atta) ---------- */
@@ -740,7 +745,7 @@ export default function ScrollStoryHome() {
       ref={stageRef}
       aria-label="Subash Groceries interactive story"
       style={{ transform: 'translateZ(0)' }}
-      className="relative h-[calc(100dvh-5.5rem)] w-full touch-pan-y overflow-hidden bg-gradient-to-br from-[#F7FDF3] to-[#EAF7E3] text-[#123524] md:h-[calc(100dvh-6.25rem)]"
+      className="relative h-[calc(100dvh-6.5rem)] w-full touch-pan-y overflow-hidden bg-gradient-to-br from-[#F7FDF3] to-[#EAF7E3] text-[#123524] md:h-[calc(100dvh-7.5rem)]"
     >
       {/* Lightweight 2-layer morning glow (cuts mobile fill-rate vs 4 stacked full-screen gradients) */}
       <div
@@ -808,7 +813,7 @@ export default function ScrollStoryHome() {
               : 1,
           y:
             stage === 0
-              ? isMobile ? -26 : 52
+              ? isMobile ? 2 : 68
               : stage === 1
               ? isMobile ? -18 : 26
               : stage === 3
@@ -916,14 +921,50 @@ export default function ScrollStoryHome() {
             exit={{ opacity: 0, y: reducedMotion ? 0 : -10, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
             transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
             style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}
-            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9.5rem] pt-3 sm:px-8 sm:pt-10 md:pb-20 lg:px-12"
+            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9.5rem] pt-2.5 sm:px-8 sm:pt-4 md:pb-20 lg:px-12"
           >
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 font-jost text-[10px] font-semibold uppercase tracking-[0.2em] text-[#16A34A] sm:text-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-                Section 1 — Fresh Groceries
-              </span>
-              <span className="hidden font-jost text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7F72] md:inline">
+            <div className="relative z-30 flex items-start justify-between gap-2 md:grid md:grid-cols-3 md:items-start">
+              <div className="flex flex-col gap-1 pt-0.5 md:pt-1">
+                <span className="inline-flex items-center gap-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#16A34A] sm:text-xs sm:tracking-[0.2em]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F59E0B]" />
+                  <span>Section 1 — Fresh Groceries</span>
+                </span>
+                <span className="font-jost text-[9px] font-semibold uppercase tracking-[0.16em] text-[#D97706] md:hidden">
+                  Founders
+                </span>
+              </div>
+
+              {/* Founders Portraits: Subash & Thukka Muthu */}
+              <div className="flex shrink-0 items-start justify-center gap-2 sm:gap-3.5 md:gap-4">
+                {FOUNDERS.map((founder, idx) => (
+                  <motion.figure
+                    key={founder.name}
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -10, scale: 0.94 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{
+                      duration: reducedMotion ? 0.01 : 0.48,
+                      delay: reducedMotion ? 0 : 0.06 + idx * 0.08,
+                      ease: SMOOTH_EASE,
+                    }}
+                    className="flex flex-col items-center"
+                  >
+                    <div className="h-[64px] w-[64px] overflow-hidden rounded-xl bg-white shadow-[0_8px_20px_rgba(18,53,36,0.14)] ring-2 ring-[#F59E0B]/80 sm:h-[88px] sm:w-[88px] sm:rounded-2xl lg:h-[118px] lg:w-[118px]">
+                      <img
+                        src={founder.image}
+                        alt={`${founder.name} — Founder of Subash Groceries Shop`}
+                        loading="eager"
+                        decoding="async"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <figcaption className="mt-1 rounded-full bg-gradient-to-r from-[#123524] to-[#16A34A] px-2.5 py-0.5 font-jost text-[8px] font-bold uppercase tracking-[0.12em] text-[#FDE68A] shadow-sm ring-1 ring-[#F59E0B]/70 sm:text-[9px] lg:text-[10px]">
+                      Founder
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </div>
+
+              <span className="hidden pt-1 text-right font-jost text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7F72] md:block">
                 Tap any floating item to browse
               </span>
             </div>

@@ -377,7 +377,7 @@ export default function CategoriesPage() {
           {showSubImageRail ? (
             <aside
               aria-label={`${activeCategoryObj.name} subcategories`}
-              className="sticky top-[5.85rem] w-[5rem] shrink-0 self-start sm:w-[6.25rem] lg:top-[7rem] lg:w-[7.5rem] xl:w-[8.25rem]"
+              className="sticky top-[6.85rem] w-[5rem] shrink-0 self-start sm:w-[6.25rem] lg:top-[8rem] lg:w-[7.5rem] xl:w-[8.25rem]"
             >
               <div className="no-scrollbar max-h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/90 bg-white/[0.95] py-1 shadow-[0_12px_32px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:max-h-[calc(100dvh-7.75rem)] lg:rounded-[22px] lg:py-1.5">
                 {/* "All in Category" Tile */}
@@ -501,7 +501,7 @@ export default function CategoriesPage() {
             /* MODE B: Desktop Left Fixed-on-Scroll Categories Card when browsing All Products */
             <aside
               aria-label="Categories and subcategories"
-              className="hidden shrink-0 lg:sticky lg:top-[7rem] lg:block lg:w-64 lg:self-start xl:w-[17.5rem]"
+              className="hidden shrink-0 lg:sticky lg:top-[8rem] lg:block lg:w-64 lg:self-start xl:w-[17.5rem]"
             >
             <div className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-[22px] border border-white/90 bg-white/[0.95] shadow-[0_14px_38px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)]">
               {/* Rich Fresh Gradient Sidebar Header */}
