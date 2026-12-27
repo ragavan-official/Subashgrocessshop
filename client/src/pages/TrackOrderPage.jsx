@@ -218,11 +218,11 @@ export default function TrackOrderPage() {
                       return (
                         <div key={step} className="flex flex-1 flex-col items-center text-center">
                           <span
-                            className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-extrabold transition-all ${
+                            className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-extrabold transition-[transform,background-color,border-color,color] duration-200 ${
                               completed
                                 ? 'border-brand-600 bg-brand-600 text-white'
                                 : current
-                                ? 'animate-pulse border-accent-500 bg-accent-500 text-white shadow-md'
+                                ? 'border-accent-500 bg-accent-500 text-white shadow-md ring-4 ring-accent-500/20'
                                 : 'border-slate-300 bg-white text-slate-400'
                             }`}
                           >

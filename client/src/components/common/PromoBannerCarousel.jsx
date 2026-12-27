@@ -134,7 +134,7 @@ export default function PromoBannerCarousel() {
         <div className="overflow-hidden rounded-2xl">
           {/* Sliding GPU Track */}
           <div
-            className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+            className="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
             style={{ transform: `translate3d(-${active * 100}%, 0, 0)` }}
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
@@ -208,7 +208,7 @@ export default function PromoBannerCarousel() {
               aria-selected={isCurrent}
               aria-label={`Slide ${idx + 1} of ${total}`}
               onClick={() => goTo(idx)}
-              className={`h-2 rounded-full transition-all duration-300 ${
+              className={`h-2 rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isCurrent
                   ? 'w-7 bg-brand-600 shadow-sm'
                   : 'w-2 bg-brand-200 hover:bg-brand-400'

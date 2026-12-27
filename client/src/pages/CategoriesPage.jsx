@@ -296,7 +296,7 @@ export default function CategoriesPage() {
               aria-label={`${activeCategoryObj.name} subcategories`}
               className="sticky top-[5.85rem] w-[5rem] shrink-0 self-start sm:w-[6.25rem] lg:top-[7rem] lg:w-[7.5rem] xl:w-[8.25rem]"
             >
-              <div className="no-scrollbar max-h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/90 bg-white/[0.95] py-1 shadow-[0_12px_32px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:max-h-[calc(100dvh-7.75rem)] lg:rounded-[22px] lg:py-1.5 lg:backdrop-blur-md">
+              <div className="no-scrollbar max-h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/90 bg-white/[0.95] py-1 shadow-[0_12px_32px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:max-h-[calc(100dvh-7.75rem)] lg:rounded-[22px] lg:py-1.5">
                 {/* "All in Category" Tile */}
                 <button
                   type="button"
@@ -420,7 +420,7 @@ export default function CategoriesPage() {
               aria-label="Categories and subcategories"
               className="hidden shrink-0 lg:sticky lg:top-[7rem] lg:block lg:w-64 lg:self-start xl:w-[17.5rem]"
             >
-            <div className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-[22px] border border-white/90 bg-white/[0.92] shadow-[0_14px_38px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] lg:backdrop-blur-md">
+            <div className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-[22px] border border-white/90 bg-white/[0.95] shadow-[0_14px_38px_rgba(18,53,36,0.10),inset_0_1px_0_rgba(255,255,255,0.95)]">
               {/* Rich Fresh Gradient Sidebar Header */}
               <div className="relative shrink-0 overflow-hidden bg-gradient-to-r from-[#123524] via-[#15803D] to-[#16A34A] px-4 py-3.5 text-white">
                 <div className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/10" />

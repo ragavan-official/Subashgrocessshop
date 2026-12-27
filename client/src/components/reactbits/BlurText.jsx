@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
+// Pure GPU-composited word/letter entrance (replaces expensive filter: blur animation)
 export default function BlurText({
   text = '',
-  delay = 80,
+  delay = 65,
   className = '',
   animateBy = 'words',
   direction = 'top',
@@ -34,23 +35,23 @@ export default function BlurText({
     return () => observer.disconnect();
   }, [immediate]);
 
-  const yOffset = direction === 'top' ? -18 : 18;
+  const yOffset = direction === 'top' ? -14 : 14;
 
   return (
     <span ref={ref} className={`inline-flex flex-wrap justify-center ${className}`}>
       {elements.map((segment, idx) => (
         <motion.span
           key={`${segment}-${idx}`}
-          initial={{ filter: 'blur(6px)', opacity: 0, y: yOffset }}
+          initial={{ opacity: 0, y: yOffset, scale: 0.96 }}
           animate={
             inView
-              ? { filter: 'blur(0px)', opacity: 1, y: 0 }
-              : { filter: 'blur(6px)', opacity: 0, y: yOffset }
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: yOffset, scale: 0.96 }
           }
           transition={{
-            duration: 0.45,
+            duration: 0.36,
             delay: (idx * delay) / 1000,
-            ease: [0.22, 1, 0.36, 1],
+            ease: [0.16, 1, 0.3, 1],
           }}
           onAnimationComplete={idx === elements.length - 1 ? onAnimationComplete : undefined}
           className="inline-block will-change-[transform,opacity]"

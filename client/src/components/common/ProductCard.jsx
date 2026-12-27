@@ -63,7 +63,7 @@ function ProductCard({ product }) {
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+            className={`h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
               outOfStock ? 'grayscale opacity-70' : ''
             }`}
           />

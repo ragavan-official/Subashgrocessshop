@@ -1,30 +1,22 @@
 import { motion } from 'framer-motion';
 
+// Pure GPU-composited entrance (opacity + translate3d only — zero live filter blur jank)
 export default function FadeContent({
   children,
   className = '',
   delay = 0,
-  duration = 0.35,
-  yOffset = 0,
-  blur = false,
+  duration = 0.36,
+  yOffset = 14,
 }) {
   return (
     <motion.div
-      initial={{
-        opacity: 0,
-        y: yOffset,
-        ...(blur ? { filter: 'blur(6px)' } : {}),
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-        ...(blur ? { filter: 'blur(0px)' } : {}),
-      }}
+      initial={{ opacity: 0, y: yOffset }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{
         duration,
         delay,
-        ease: [0.22, 1, 0.36, 1],
+        ease: [0.16, 1, 0.3, 1],
       }}
       className={className}
     >

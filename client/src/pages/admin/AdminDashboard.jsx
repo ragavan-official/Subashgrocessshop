@@ -164,8 +164,8 @@ export default function AdminDashboard() {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
-                        style={{ width: `${pct}%` }}
-                        className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                        style={{ transform: `scaleX(${pct / 100})` }}
+                        className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${barColor}`}
                       />
                     </div>
                   </div>

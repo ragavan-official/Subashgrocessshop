@@ -57,7 +57,7 @@ export default function CategoryCarousel({ title, subtitle, products = [] }) {
           disabled={!canPrev}
           aria-label={`Previous ${title}`}
           title={`Previous ${title}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-600 bg-brand-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)] transition hover:border-brand-700 hover:bg-brand-700 active:scale-95 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-white/90 disabled:text-slate-400 disabled:shadow-sm sm:h-10 sm:w-10 sm:border-2"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-600 bg-brand-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)] transition-[transform,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-700 hover:bg-brand-700 active:scale-90 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-white/90 disabled:text-slate-400 disabled:shadow-sm sm:h-10 sm:w-10 sm:border-2"
         >
           <ChevronLeft className="h-3.5 w-3.5 sm:h-5 sm:w-5" strokeWidth={2.8} />
         </button>
@@ -70,7 +70,7 @@ export default function CategoryCarousel({ title, subtitle, products = [] }) {
           {products.map((product) => (
             <div
               key={product._id}
-              className="w-[calc((100%-8px)/2)] min-w-[116px] shrink-0 snap-start sm:w-[27%] md:w-[20%] lg:w-[15.6%]"
+              className="w-[calc((100%-8px)/2)] min-w-[116px] shrink-0 snap-start transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[27%] md:w-[20%] lg:w-[15.6%]"
             >
               <ProductCard product={product} />
             </div>
@@ -84,7 +84,7 @@ export default function CategoryCarousel({ title, subtitle, products = [] }) {
           disabled={!canNext}
           aria-label={`Next ${title}`}
           title={`Next ${title}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-600 bg-brand-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)] transition hover:border-brand-700 hover:bg-brand-700 active:scale-95 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-white/90 disabled:text-slate-400 disabled:shadow-sm sm:h-10 sm:w-10 sm:border-2"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-600 bg-brand-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.28)] transition-[transform,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-brand-700 hover:bg-brand-700 active:scale-90 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-white/90 disabled:text-slate-400 disabled:shadow-sm sm:h-10 sm:w-10 sm:border-2"
         >
           <ChevronRight className="h-3.5 w-3.5 sm:h-5 sm:w-5" strokeWidth={2.8} />
         </button>

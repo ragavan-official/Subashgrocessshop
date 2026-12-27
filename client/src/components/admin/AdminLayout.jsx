@@ -86,7 +86,7 @@ export default function AdminLayout() {
             end={end}
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
+              `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-[background-color,color,box-shadow] duration-200 ${
                 isActive
                   ? 'bg-brand-600 text-white shadow-md shadow-brand-900/40'
                   : 'text-slate-300 hover:bg-slate-800 hover:text-white'

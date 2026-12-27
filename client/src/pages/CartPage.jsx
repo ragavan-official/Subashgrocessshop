@@ -101,8 +101,8 @@ export default function CartPage() {
                   }`}
                 >
                   <div
-                    style={{ width: `${progress}%` }}
-                    className={`h-full rounded-full transition-all duration-300 ${
+                    style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress / 100))})` }}
+                    className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       belowMinOrder
                         ? 'bg-gradient-to-r from-amber-400 to-accent-500'
                         : 'bg-gradient-to-r from-brand-500 to-accent-500'
