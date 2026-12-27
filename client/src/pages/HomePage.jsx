@@ -30,26 +30,32 @@ import {
 import PageTransition from '../components/common/PageTransition';
 import ScrollStoryHome from '../components/ScrollStoryHome';
 
+const HOME_CATEGORY_LINKS = [
+  { label: 'Fresh vegetables in Melapalayam', to: '/products?category=Vegetables' },
+  { label: 'Fresh fruits in Melapalayam', to: '/products?category=Fruits' },
+  { label: 'Dairy products in Melapalayam', to: '/products?category=Dairy' },
+  { label: 'Bakery items in Melapalayam', to: '/products?category=Bakery' },
+  { label: 'Snacks in Melapalayam', to: '/products?category=Snacks' },
+  { label: 'Beverages in Melapalayam', to: '/products?category=Beverages' },
+  { label: 'Household essentials in Melapalayam', to: '/products?category=Household' },
+];
+
 const HOME_FAQS = [
   {
-    q: 'How to order groceries online?',
-    a: 'Browse categories or search for items, pick your preferred weight or unit size, add products to your cart, enter your delivery address (or tap Current Location for GPS), and place your order with Cash on Delivery. No login is required to place an order.',
+    q: 'Where is Subash Groceries Shop located?',
+    a: 'Subash Groceries Shop is located opposite Sri ulaga mutharamman kovil, Melapalayam, Tirunelveli, Tamil Nadu 627005.',
   },
   {
-    q: 'Which areas do you deliver to?',
-    a: 'Subash Groceries Shop delivers across Melapalayam, Tirunelveli and nearby areas from our store at Sri ulaga mutharamman kovil, opposite, Melapalayam, Tirunelveli, Tamil Nadu 627005.',
+    q: 'Do you deliver groceries in Melapalayam?',
+    a: 'Yes, order groceries online from ssgroceryshop.com for home delivery in Melapalayam and nearby areas.',
   },
   {
-    q: 'What are the delivery charges and store hours?',
-    a: 'Opening hours are 7:00 AM to 1:30 PM daily. Minimum order is Rs.100. Delivery is Rs.20 for orders from Rs.100 to Rs.499, and FREE on orders above Rs.499.',
+    q: 'What products are available?',
+    a: 'Fresh vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and household essentials are available.',
   },
   {
     q: 'How can I track my order?',
-    a: 'After placing an order, you receive a unique Tracking ID (like SG1001). Open the Track Delivery page from the navbar and enter your Tracking ID to check live order status from Pending to Delivered.',
-  },
-  {
-    q: 'What categories are available?',
-    a: 'You can shop fresh Vegetables, Fruits, Dairy, Bakery, Snacks, Beverages, and Household essentials — organized into subcategories for quick browsing.',
+    a: 'Use your tracking ID on the website Track Delivery section to see order status.',
   },
 ];
 
@@ -58,11 +64,12 @@ const HOME_JSON_LD = [
     '@context': 'https://schema.org',
     '@type': 'GroceryStore',
     name: 'Subash Groceries Shop',
-    alternateName: ['ssgroceryshop', 'SS Grocery Shop'],
+    alternateName: ['ssgroceryshop', 'ssgrocery', 'SS Grocery Shop'],
     url: 'https://ssgroceryshop.com/',
     logo: 'https://ssgroceryshop.com/logo.png',
     image: 'https://ssgroceryshop.com/og-image.jpg',
     telephone: '094892 04601',
+    openingHours: 'Mo-Su 07:00-13:30',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Sri ulaga mutharamman kovil, opposite',
@@ -91,7 +98,7 @@ const HOME_JSON_LD = [
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Subash Groceries Shop',
-    alternateName: ['ssgroceryshop', 'SS Grocery Shop', 'Subash Grocery Shop'],
+    alternateName: ['ssgroceryshop', 'ssgrocery', 'SS Grocery Shop', 'Subash Grocery Shop'],
     url: 'https://ssgroceryshop.com/',
     potentialAction: {
       '@type': 'SearchAction',
@@ -418,62 +425,58 @@ export default function HomePage() {
           {/* Local Info, Ordering Guide & FAQs (natural customer content matching FAQPage JSON-LD) */}
           <FadeContent className="mt-8 sm:mt-10" delay={0.08}>
             <section
-              aria-labelledby="why-choose-heading"
+              aria-labelledby="grocery-shop-melapalayam-heading"
               className="glass-panel rounded-2xl p-5 sm:rounded-3xl sm:p-8"
             >
               <div className="grid gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                   <h2
-                    id="why-choose-heading"
+                    id="grocery-shop-melapalayam-heading"
                     className="text-xl font-extrabold tracking-tight text-[#123524] sm:text-2xl"
                   >
-                    Why Choose Subash Groceries Shop
+                    Grocery Shop in Melapalayam
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#355846]">
-                    Your neighbourhood grocery store in <strong>Melapalayam, Tirunelveli</strong>{' '}
-                    supplying hand-picked vegetables, seasonal fruits, pure dairy, bakery items,
-                    masala, dry fruits, snacks, beverages, and daily household essentials — open{' '}
-                    <strong>7:00 AM to 1:30 PM</strong>.
+                    Subash Groceries Shop is your local grocery shop in Melapalayam for fresh
+                    vegetables, fruits, dairy, bakery, masala, dry fruits, snacks, beverages and
+                    household essentials. Order online from ssgroceryshop.com for fast home
+                    delivery in Melapalayam and nearby areas.
                   </p>
 
                   <div className="mt-4 space-y-2 rounded-2xl border border-brand-100 bg-[#F7FDF3] p-4 text-xs text-[#355846] sm:text-sm">
                     <p className="flex items-start gap-2">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
                       <span>
-                        <strong>Delivery Areas:</strong> Melapalayam, Tirunelveli &amp; nearby
-                        areas (Sri ulaga mutharamman kovil, opposite, Melapalayam, Tirunelveli,
-                        Tamil Nadu 627005)
+                        <strong>Address:</strong> Sri ulaga mutharamman kovil, opposite,
+                        Melapalayam, Tirunelveli, Tamil Nadu 627005
                       </span>
                     </p>
                     <p className="flex items-start gap-2">
                       <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                       <span>
-                        <strong>How Ordering Works:</strong> Browse &amp; add items → Enter address
-                        (or GPS pin) → Confirm with Cash on Delivery → Track live using your
-                        Tracking ID.
+                        <strong>Opening Hours:</strong> 07:00 AM – 01:30 PM · Min order Rs.100 ·
+                        Rs.20 delivery (FREE above Rs.499)
                       </span>
                     </p>
                   </div>
 
-                  {categories.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {categories.map((cat) => (
-                        <Link
-                          key={cat._id}
-                          to={`/products?category=${encodeURIComponent(cat.name)}`}
-                          className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold text-[#123524] transition hover:border-brand-500 hover:bg-brand-50"
-                        >
-                          {cat.name}
-                        </Link>
-                      ))}
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {HOME_CATEGORY_LINKS.map((item) => (
                       <Link
-                        to="/track"
-                        className="rounded-full border border-accent-300 bg-[#FFF8E7] px-3 py-1 text-xs font-bold text-[#123524] transition hover:bg-amber-100"
+                        key={item.to}
+                        to={item.to}
+                        className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold text-[#123524] transition hover:border-brand-500 hover:bg-brand-50"
                       >
-                        Track Delivery
+                        {item.label}
                       </Link>
-                    </div>
-                  )}
+                    ))}
+                    <Link
+                      to="/track"
+                      className="rounded-full border border-accent-300 bg-[#FFF8E7] px-3 py-1 text-xs font-bold text-[#123524] transition hover:bg-amber-100"
+                    >
+                      Track Delivery
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="lg:col-span-7">

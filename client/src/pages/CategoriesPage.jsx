@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   SlidersHorizontal,
@@ -205,24 +205,66 @@ export default function CategoriesPage() {
     : selectedCategory;
 
   const isCatFilter = selectedCategory && selectedCategory !== 'All';
-  const CATEGORY_SEO_TITLES = {
-    vegetables: 'Buy Fresh Vegetables Online in Melapalayam | Subash Groceries Shop',
-    fruits: 'Buy Fresh Fruits Online in Melapalayam | Subash Groceries Shop',
-    dairy: 'Buy Dairy Products Online in Melapalayam | Subash Groceries Shop',
-    bakery: 'Buy Bakery Items Online in Melapalayam | Subash Groceries Shop',
-    snacks: 'Buy Snacks Online in Melapalayam | Subash Groceries Shop',
-    beverages: 'Buy Beverages Online in Melapalayam | Subash Groceries Shop',
-    household: 'Buy Household Essentials Online in Melapalayam | Subash Groceries Shop',
+  const CATEGORY_SEO = {
+    vegetables: {
+      title: 'Fresh Vegetables in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy fresh vegetables online in Melapalayam from Subash Groceries Shop. Tomatoes, carrots, leafy vegetables and daily vegetables delivered fast.',
+      heading: 'Fresh Vegetables in Melapalayam',
+      linkLabel: 'Fresh vegetables in Melapalayam',
+    },
+    fruits: {
+      title: 'Fresh Fruits in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy fresh fruits online in Melapalayam from Subash Groceries Shop. Apples, bananas, mangoes, citrus and daily seasonal fruits delivered fast.',
+      heading: 'Fresh Fruits in Melapalayam',
+      linkLabel: 'Fresh fruits in Melapalayam',
+    },
+    dairy: {
+      title: 'Dairy Products in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy dairy products online in Melapalayam from Subash Groceries Shop. Fresh milk, curd, paneer, butter, ghee and cheese delivered fast.',
+      heading: 'Dairy Products in Melapalayam',
+      linkLabel: 'Dairy products in Melapalayam',
+    },
+    bakery: {
+      title: 'Bakery Items in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy bakery items online in Melapalayam from Subash Groceries Shop. Breads, buns, cakes, muffins, rusks and pastries delivered fast.',
+      heading: 'Bakery Items in Melapalayam',
+      linkLabel: 'Bakery items in Melapalayam',
+    },
+    snacks: {
+      title: 'Snacks in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy snacks online in Melapalayam from Subash Groceries Shop. Chips, namkeen, biscuits, chocolates and dry fruits delivered fast.',
+      heading: 'Snacks in Melapalayam',
+      linkLabel: 'Snacks in Melapalayam',
+    },
+    beverages: {
+      title: 'Beverages in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy beverages online in Melapalayam from Subash Groceries Shop. Juices, tea, coffee, milkshakes and health drinks delivered fast.',
+      heading: 'Beverages in Melapalayam',
+      linkLabel: 'Beverages in Melapalayam',
+    },
+    household: {
+      title: 'Household Essentials in Melapalayam | Subash Groceries Shop',
+      desc: 'Buy household essentials online in Melapalayam from Subash Groceries Shop. Cleaners, dishwash, kitchen wraps and personal care items delivered fast.',
+      heading: 'Household Essentials in Melapalayam',
+      linkLabel: 'Household essentials in Melapalayam',
+    },
   };
+  const catSeo = isCatFilter ? CATEGORY_SEO[selectedCategory.toLowerCase()] : null;
   const seoTitle = isCatFilter
     ? selectedSubcategory
-      ? `Buy ${selectedSubcategory} (${selectedCategory}) Online in Melapalayam | Subash Groceries Shop`
-      : CATEGORY_SEO_TITLES[selectedCategory.toLowerCase()] ||
-        `Buy ${selectedCategory} Online in Melapalayam | Subash Groceries Shop`
+      ? `${selectedSubcategory} - ${catSeo?.heading || selectedCategory} | Subash Groceries Shop`
+      : catSeo?.title || `${selectedCategory} in Melapalayam | Subash Groceries Shop`
     : 'Buy Groceries Online in Melapalayam | Subash Groceries Shop';
   const seoDescription = isCatFilter
-    ? `Shop ${selectedSubcategory ? `${selectedSubcategory} in ` : ''}${selectedCategory} online at Subash Groceries Shop, Melapalayam, Tirunelveli. Fresh groceries delivered fast.`
+    ? selectedSubcategory
+      ? `Buy ${selectedSubcategory} online in Melapalayam from Subash Groceries Shop. Part of our ${selectedCategory} range with fast home delivery.`
+      : catSeo?.desc ||
+        `Buy ${selectedCategory} online in Melapalayam from Subash Groceries Shop with fast home delivery.`
     : 'Shop vegetables, fruits, dairy, bakery, snacks, beverages and household essentials online at Subash Groceries Shop, Melapalayam. Fresh groceries delivered fast.';
+  const displayHeading =
+    !searchText.trim() && !selectedSubcategory && isCatFilter && catSeo
+      ? catSeo.heading
+      : headingTitle;
   const seoPath = isCatFilter
     ? `/products?category=${encodeURIComponent(selectedCategory)}`
     : '/products';
@@ -738,7 +780,7 @@ export default function CategoriesPage() {
                   )}
                 </div>
                 <h1 className="truncate border-l-4 border-brand-600 pl-2.5 text-base font-extrabold tracking-tight text-[#123524] sm:pl-3 sm:text-2xl">
-                  {headingTitle}
+                  {displayHeading}
                 </h1>
                 <p className="mt-0.5 pl-3.5 text-[11px] text-slate-500 sm:pl-4 sm:text-xs">
                   {loadingProds
@@ -829,6 +871,35 @@ export default function CategoriesPage() {
                 ))}
               </AnimatedList>
             )}
+
+            {/* Natural internal category links for local SEO discovery */}
+            <nav
+              aria-label="Browse other grocery categories in Melapalayam"
+              className="glass-panel mt-6 rounded-2xl p-4"
+            >
+              <h2 className="mb-2.5 text-sm font-extrabold text-[#123524]">
+                {catSeo ? `More Groceries in Melapalayam` : `Shop Categories in Melapalayam`}
+              </h2>
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(CATEGORY_SEO).map(([key, info]) => {
+                  const catTitle = key.charAt(0).toUpperCase() + key.slice(1);
+                  const isCurrent = selectedCategory.toLowerCase() === key;
+                  return (
+                    <Link
+                      key={key}
+                      to={`/products?category=${encodeURIComponent(catTitle)}`}
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                        isCurrent
+                          ? 'bg-brand-600 text-white'
+                          : 'border border-brand-200 bg-white text-[#123524] hover:border-brand-500 hover:bg-brand-50'
+                      }`}
+                    >
+                      {info.linkLabel}
+                    </Link>
+                  );
+                })}
+              </div>
+            </nav>
           </div>
         </div>
       </div>

@@ -13,7 +13,7 @@ function CategoryCard({ category, active = false, onClick }) {
       <div className="aspect-square w-full overflow-hidden rounded-lg bg-white/60 ring-1 ring-white/70 sm:rounded-xl">
         <img
           src={getImageUrl(category.image)}
-          alt={`${category.name} groceries at Subash Groceries Shop`}
+          alt={`${category.name} in Melapalayam - Subash Groceries Shop`}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover"

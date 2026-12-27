@@ -192,7 +192,7 @@ export default function Footer() {
         <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-center text-xs text-[#F6EEDC]/60 sm:flex-row sm:text-left">
           <div>
             <p className="font-semibold text-[#F6EEDC]/80">
-              Subash Groceries Shop - ssgroceryshop.com - Melapalayam, Tirunelveli
+              Subash Groceries Shop | ssgroceryshop.com | Melapalayam, Tirunelveli | 094892 04601
             </p>
             <p className="mt-0.5">© {new Date().getFullYear()} Subash Groceries Shop. All rights reserved.</p>
           </div>
