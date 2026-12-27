@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Volume2, VolumeX, Play } from 'lucide-react';
 
 const PORTRAIT_QUERY = '(orientation: portrait)';
 // Use object-cover on close-match phones (<= 2:3) and laptops (>= 3:2); contain on square-ish tablets
@@ -8,11 +7,9 @@ const COVER_QUERY = '(max-aspect-ratio: 2/3), (min-aspect-ratio: 3/2)';
 
 export default function SplashScreen({ onFinish }) {
   const videoRef = useRef(null);
-  const progressBarRef = useRef(null);
   const doneRef = useRef(false);
   const prevSrcRef = useRef('');
-  const [muted, setMuted] = useState(true);
-  const [needsInteraction, setNeedsInteraction] = useState(false);
+  const fallbackTimerRef = useRef(null);
 
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia(PORTRAIT_QUERY).matches : false
@@ -37,12 +34,26 @@ export default function SplashScreen({ onFinish }) {
 
   const videoSrc = isPortrait ? '/splash-mobile.mp4' : '/splash-desktop.mp4';
 
+  const clearFallbackTimer = useCallback(() => {
+    if (fallbackTimerRef.current) {
+      window.clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = null;
+    }
+  }, []);
+
   const finishOnce = useCallback(() => {
     if (doneRef.current) return;
     doneRef.current = true;
+    clearFallbackTimer();
     videoRef.current?.pause();
     onFinish?.();
-  }, [onFinish]);
+  }, [clearFallbackTimer, onFinish]);
+
+  useEffect(() => {
+    // Safety timeout in case the video fails to load on a very slow connection
+    fallbackTimerRef.current = window.setTimeout(finishOnce, 7000);
+    return clearFallbackTimer;
+  }, [clearFallbackTimer, finishOnce]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -56,39 +67,19 @@ export default function SplashScreen({ onFinish }) {
         }
         prevSrcRef.current = videoSrc;
         await video.play();
-        setNeedsInteraction(false);
       } catch {
-        setNeedsInteraction(true);
+        // If autoplay is blocked by browser policy, proceed cleanly without showing play overlays
+        finishOnce();
       }
     };
 
     tryPlay();
-  }, [videoSrc]);
+  }, [finishOnce, videoSrc]);
 
-  const handleManualPlay = async () => {
-    const video = videoRef.current;
-    if (!video) return;
-    try {
-      await video.play();
-      setNeedsInteraction(false);
-    } catch {
-      finishOnce();
-    }
-  };
-
-  const toggleMute = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    const next = !muted;
-    video.muted = next;
-    setMuted(next);
-  };
-
-  const handleTimeUpdate = () => {
-    const video = videoRef.current;
-    if (!video || !video.duration || !progressBarRef.current) return;
-    const ratio = Math.min(1, video.currentTime / video.duration);
-    progressBarRef.current.style.transform = `scaleX(${ratio})`;
+  const handlePlaying = () => {
+    // Once playback starts, give the 3s video plenty of room to finish naturally via onEnded
+    clearFallbackTimer();
+    fallbackTimerRef.current = window.setTimeout(finishOnce, 6000);
   };
 
   return (
@@ -103,76 +94,23 @@ export default function SplashScreen({ onFinish }) {
           : 'bg-gradient-to-b from-[#f8f9ee] via-[#f4f8eb] to-[#eef5e4]'
       }`}
     >
-      {/* Orientation-matched splash video: vertical on mobile/portrait, 16:9 on laptop/landscape */}
+      {/* Orientation-matched silent splash video — no skip button, no progress bar, no overlays */}
       <video
         ref={videoRef}
         src={videoSrc}
         autoPlay
-        muted={muted}
+        muted
         playsInline
         preload="auto"
-        onTimeUpdate={handleTimeUpdate}
+        disablePictureInPicture
+        disableRemotePlayback
+        onPlaying={handlePlaying}
         onEnded={finishOnce}
         onError={finishOnce}
-        className={`relative z-10 h-full max-h-[100dvh] w-full max-w-full ${
+        className={`pointer-events-none relative z-10 h-full max-h-[100dvh] w-full max-w-full select-none ${
           shouldCover ? 'object-cover' : 'object-contain'
         }`}
       />
-
-      {/* Fallback play button only if browser blocks autoplay */}
-      {needsInteraction && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/20 backdrop-blur-[2px]">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.92 }}
-            onClick={handleManualPlay}
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-600 text-white shadow-2xl ring-4 ring-white/80 transition hover:bg-brand-700"
-            aria-label="Play intro video"
-          >
-            <Play className="ml-1 h-9 w-9 fill-current" />
-          </motion.button>
-          <p className="mt-3 rounded-full bg-slate-900/60 px-4 py-1 text-xs font-bold text-white">
-            Tap to play intro
-          </p>
-        </div>
-      )}
-
-      {/* Safe-area-aware top controls: Sound toggle & Skip */}
-      <div
-        style={{
-          top: 'max(1rem, env(safe-area-inset-top, 1rem))',
-          right: 'max(1rem, env(safe-area-inset-right, 1rem))',
-        }}
-        className="absolute z-30 flex items-center gap-2"
-      >
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={muted ? 'Unmute splash video' : 'Mute splash video'}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/45 text-white backdrop-blur-md transition hover:bg-slate-900/65 sm:h-10 sm:w-10"
-        >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-        </button>
-        <button
-          type="button"
-          onClick={finishOnce}
-          className="rounded-full bg-slate-900/45 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md transition hover:bg-slate-900/65 sm:px-4"
-        >
-          Skip
-        </button>
-      </div>
-
-      {/* Safe-area-aware bottom playback progress bar */}
-      <div
-        style={{ bottom: 'env(safe-area-inset-bottom, 0px)' }}
-        className="absolute inset-x-0 z-30 h-1.5 bg-black/10"
-      >
-        <div
-          ref={progressBarRef}
-          style={{ transform: 'scaleX(0)' }}
-          className="h-full w-full origin-left bg-gradient-to-r from-brand-500 via-brand-400 to-accent-500 will-change-transform"
-        />
-      </div>
     </motion.div>
   );
 }
