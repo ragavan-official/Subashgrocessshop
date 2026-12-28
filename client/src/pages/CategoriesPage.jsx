@@ -356,66 +356,35 @@ export default function CategoriesPage() {
             can switch categories in 1 tap while the left rail shows subcategory images),
             and shown on mobile when browsing All Products. */}
         <div className={`mb-3.5 sm:mb-4 ${isCategorySelected || isCombosSelected ? 'block' : 'lg:hidden'}`}>
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:gap-2.5 lg:flex-wrap lg:overflow-visible">
+          <div className="flex flex-wrap items-center gap-1.5 pb-1 sm:gap-2.5">
             <button
               type="button"
               onClick={() => selectCategory('All')}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-extrabold transition sm:px-4 sm:py-2 sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-sm ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl px-2.5 py-1.5 text-xs font-extrabold transition sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-sm ${
                 selectedCategory === 'All'
                   ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_8px_20px_rgba(22,163,74,0.32)]'
                   : 'border border-brand-200/90 bg-white/[0.95] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] hover:border-brand-400 hover:bg-[#F7FDF3]'
               }`}
             >
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-xl sm:h-8 sm:w-8 ${
+                className={`flex h-6 w-6 items-center justify-center rounded-lg sm:h-8 sm:w-8 sm:rounded-xl ${
                   selectedCategory === 'All'
                     ? 'bg-white/20 text-white'
                     : 'bg-brand-50 text-brand-700'
                 }`}
               >
-                <ShoppingBag className="h-4 w-4" />
+                <ShoppingBag className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </span>
               <span>All Categories</span>
               {totalProducts > 0 && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-none ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none sm:px-2 sm:text-[11px] ${
                     selectedCategory === 'All'
                       ? 'bg-white/25 text-white'
                       : 'bg-brand-50 text-brand-700'
                   }`}
                 >
                   {totalProducts}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => selectCategory('Combos')}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-extrabold transition sm:px-4 sm:py-2 sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-sm ${
-                isCombosSelected
-                  ? 'bg-gradient-to-r from-[#D97706] to-[#F59E0B] text-white shadow-[0_8px_20px_rgba(245,158,11,0.35)]'
-                  : 'border border-amber-200/90 bg-white/[0.95] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] hover:border-amber-400 hover:bg-amber-50'
-              }`}
-            >
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-xl sm:h-8 sm:w-8 ${
-                  isCombosSelected
-                    ? 'bg-white/25 text-white'
-                    : 'bg-amber-100 text-amber-700'
-                }`}
-              >
-                <Tag className="h-4 w-4" />
-              </span>
-              <span>Combos</span>
-              {combos.length > 0 && (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-none ${
-                    isCombosSelected
-                      ? 'bg-white/25 text-white'
-                      : 'bg-amber-100 text-amber-800'
-                  }`}
-                >
-                  {combos.length}
                 </span>
               )}
             </button>
@@ -427,7 +396,7 @@ export default function CategoriesPage() {
                   key={cat._id}
                   type="button"
                   onClick={() => selectCategory(cat.name)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-2xl py-1.5 pl-1.5 pr-3.5 text-xs font-extrabold transition sm:gap-2.5 sm:py-1.5 sm:pl-2 sm:pr-4 sm:text-[13px] lg:py-2 lg:pl-2 lg:pr-4 lg:text-sm ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl py-1 pl-1 pr-2.5 text-xs font-extrabold transition sm:gap-2.5 sm:py-1.5 sm:pl-2 sm:pr-4 sm:text-[13px] lg:py-2 lg:pl-2 lg:pr-4 lg:text-sm ${
                     isAct
                       ? 'bg-gradient-to-r from-[#15803D] to-[#16A34A] text-white shadow-[0_8px_20px_rgba(22,163,74,0.32)]'
                       : 'border border-brand-200/90 bg-white/[0.95] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] hover:border-brand-400 hover:bg-[#F7FDF3]'
@@ -436,14 +405,14 @@ export default function CategoriesPage() {
                   <img
                     src={getImageUrl(cat.image)}
                     alt=""
-                    className={`h-7 w-7 rounded-xl object-cover sm:h-8 sm:w-8 lg:h-9 lg:w-9 ${
+                    className={`h-6 w-6 rounded-lg object-cover sm:h-8 sm:w-8 sm:rounded-xl lg:h-9 lg:w-9 ${
                       isAct ? 'bg-white/95 ring-2 ring-white/70' : 'bg-[#F0FAF3] ring-1 ring-brand-100'
                     }`}
                   />
                   <span>{cat.name}</span>
                   {catCount > 0 && (
                     <span
-                      className={`hidden rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none sm:inline-block ${
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
                         isAct
                           ? 'bg-white/25 text-white'
                           : 'bg-brand-50 text-[#355846]'
@@ -455,6 +424,37 @@ export default function CategoriesPage() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => selectCategory('Combos')}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl px-2.5 py-1.5 text-xs font-extrabold transition sm:gap-2 sm:px-4 sm:py-2 sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-sm ${
+                isCombosSelected
+                  ? 'bg-gradient-to-r from-[#D97706] to-[#F59E0B] text-white shadow-[0_8px_20px_rgba(245,158,11,0.35)]'
+                  : 'border border-amber-200/90 bg-white/[0.95] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] hover:border-amber-400 hover:bg-amber-50'
+              }`}
+            >
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-lg sm:h-8 sm:w-8 sm:rounded-xl ${
+                  isCombosSelected
+                    ? 'bg-white/25 text-white'
+                    : 'bg-amber-100 text-amber-700'
+                }`}
+              >
+                <Tag className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              </span>
+              <span>Combos</span>
+              {combos.length > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none sm:px-2 sm:text-[11px] ${
+                    isCombosSelected
+                      ? 'bg-white/25 text-white'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {combos.length}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
@@ -659,46 +659,6 @@ export default function CategoriesPage() {
                 )}
               </button>
 
-              {/* Combos Row */}
-              <button
-                type="button"
-                onClick={() => selectCategory('Combos')}
-                className={`group relative flex w-full shrink-0 items-center justify-between border-b border-brand-100/80 px-3.5 py-2.5 text-left transition ${
-                  isCombosSelected
-                    ? 'bg-gradient-to-r from-amber-100 via-[#FFF8E7] to-white text-[#123524]'
-                    : 'bg-white/60 text-[#355846] hover:bg-amber-50/60'
-                }`}
-              >
-                {isCombosSelected && (
-                  <span className="absolute bottom-1.5 left-0 top-1.5 w-1 rounded-r-full bg-accent-500" />
-                )}
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
-                      isCombosSelected
-                        ? 'bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white shadow-[0_6px_14px_rgba(245,158,11,0.32)]'
-                        : 'bg-amber-100 text-amber-700 ring-1 ring-amber-200/80 group-hover:bg-amber-200'
-                    }`}
-                  >
-                    <Tag className="h-4 w-4" />
-                  </span>
-                  <span className="truncate text-[13px] font-extrabold">
-                    Combos
-                  </span>
-                </span>
-                {combos.length > 0 && (
-                  <span
-                    className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
-                      isCombosSelected
-                        ? 'bg-accent-500 text-white'
-                        : 'bg-amber-100 text-amber-800'
-                    }`}
-                  >
-                    {combos.length}
-                  </span>
-                )}
-              </button>
-
               {/* Scrollable Category Accordion List */}
               {loadingCats ? (
                 <div className="space-y-2 p-3">
@@ -846,6 +806,52 @@ export default function CategoriesPage() {
                       </li>
                     );
                   })}
+                  {/* Combos listed last */}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => selectCategory('Combos')}
+                      className={`group relative flex w-full items-center justify-between rounded-2xl border p-2 text-left transition ${
+                        isCombosSelected
+                          ? 'border-amber-300 bg-gradient-to-r from-amber-100 via-[#FFF8E7] to-white text-[#123524] shadow-[0_6px_16px_rgba(245,158,11,0.14)]'
+                          : 'border-transparent text-[#355846] hover:border-amber-200 hover:bg-amber-50/70'
+                      }`}
+                    >
+                      {isCombosSelected && (
+                        <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-accent-500" />
+                      )}
+                      <span className="flex min-w-0 items-center gap-2.5 pl-1">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                            isCombosSelected
+                              ? 'bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white shadow-[0_6px_14px_rgba(245,158,11,0.32)]'
+                              : 'bg-amber-100 text-amber-700 ring-1 ring-amber-200/80 group-hover:bg-amber-200'
+                          }`}
+                        >
+                          <Tag className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13px] font-extrabold text-[#123524]">
+                            Combos
+                          </span>
+                          <span className="block truncate text-[11px] font-semibold text-[#6B7F72]">
+                            {combos.length} offer{combos.length === 1 ? '' : 's'}
+                          </span>
+                        </span>
+                      </span>
+                      {combos.length > 0 && (
+                        <span
+                          className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                            isCombosSelected
+                              ? 'bg-accent-500 text-white'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {combos.length}
+                        </span>
+                      )}
+                    </button>
+                  </li>
                 </ul>
               )}
 
