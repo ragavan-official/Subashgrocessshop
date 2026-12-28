@@ -120,11 +120,11 @@ export default function DiscountPosterSection({ posters = [], loading = false })
         </span>
       </div>
 
-      {/* Discount Poster Display (edge-to-edge poster, zero white bars) */}
+      {/* Discount Poster Display (compact height, tightly fitted — zero white bars, zero cropping) */}
       {loading ? null : total === 1 ? (
         <PosterCardWrapper
           link={posters[0].link}
-          className="group block w-full overflow-hidden rounded-2xl shadow-[0_12px_32px_rgba(18,53,36,0.14)] transition-shadow hover:shadow-[0_16px_40px_rgba(22,163,74,0.20)] sm:rounded-3xl"
+          className="group mx-auto block w-fit max-w-full overflow-hidden rounded-2xl shadow-[0_12px_32px_rgba(18,53,36,0.14)] transition-shadow hover:shadow-[0_16px_40px_rgba(22,163,74,0.20)] sm:rounded-3xl"
         >
           <img
             src={getImageUrl(posters[0].imageUrl)}
@@ -132,14 +132,14 @@ export default function DiscountPosterSection({ posters = [], loading = false })
             loading="eager"
             decoding="async"
             draggable={false}
-            className="block h-auto w-full select-none transition-transform duration-500 group-hover:scale-[1.01]"
+            className="block h-auto max-h-[260px] w-auto max-w-full select-none transition-transform duration-500 group-hover:scale-[1.01] sm:max-h-[340px] lg:max-h-[400px]"
           />
         </PosterCardWrapper>
       ) : total > 1 ? (
         <div
           aria-roledescription="carousel"
           aria-label="Discount offer posters"
-          className="relative"
+          className="relative mx-auto max-w-3xl"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
