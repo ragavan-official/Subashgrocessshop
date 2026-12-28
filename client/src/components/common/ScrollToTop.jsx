@@ -9,7 +9,7 @@ import { useLocation } from 'react-router-dom';
  * Intentionally ignores search-param-only changes (filters/search input).
  */
 export default function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -18,6 +18,27 @@ export default function ScrollToTop() {
   }, []);
 
   useLayoutEffect(() => {
+    if (hash) {
+      const targetId = hash.slice(1);
+      const scrollToHash = () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return true;
+        }
+        return false;
+      };
+
+      // Scroll once mounted and re-check after page exit/async content settles
+      scrollToHash();
+      const t1 = window.setTimeout(scrollToHash, 180);
+      const t2 = window.setTimeout(scrollToHash, 450);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
+    }
+
     const resetScroll = () => {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       document.documentElement.scrollTop = 0;
@@ -27,7 +48,7 @@ export default function ScrollToTop() {
     resetScroll();
     const rafId = requestAnimationFrame(resetScroll);
     return () => cancelAnimationFrame(rafId);
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return null;
 }

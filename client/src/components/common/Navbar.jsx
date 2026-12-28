@@ -186,6 +186,8 @@ export default function Navbar() {
     const footerEl = document.getElementById('contact-us');
     if (footerEl) {
       footerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      navigate('/#contact-us');
     }
   };
 
