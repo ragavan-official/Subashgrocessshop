@@ -465,6 +465,7 @@ function DeliveryRiderSvg({ className = 'w-16 h-12' }) {
 export default function ScrollStoryHome() {
   const navigate = useNavigate();
   const stageRef = useRef(null);
+  const mobileSlotRef = useRef(null);
   const stageNumRef = useRef(0);
   const lockRef = useRef(false);
   const minLockDoneRef = useRef(true);
@@ -478,6 +479,7 @@ export default function ScrollStoryHome() {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
+  const [mobileBagOffset, setMobileBagOffset] = useState({ y: -38, scale: 0.64 });
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -509,6 +511,37 @@ export default function ScrollStoryHome() {
       clearTimeout(t);
     };
   }, []);
+
+  // Measure the exact open slot between the search hint and "Fresh to your door." on mobile
+  // so the bag + floating items never cover text on any phone height or browser toolbar layout
+  useEffect(() => {
+    if (!isMobile || stage !== 0) return undefined;
+    const measure = () => {
+      const stageEl = stageRef.current;
+      const slotEl = mobileSlotRef.current;
+      if (!stageEl || !slotEl) return;
+      const sRect = stageEl.getBoundingClientRect();
+      const slotRect = slotEl.getBoundingClientRect();
+      if (!sRect.height || !slotRect.height) return;
+      // Bag (168px) + items peeking above (~40px) ≈ 208px visual height
+      const fittedScale = clamp((slotRect.height - 6) / 208, 0.48, 0.78);
+      const visualCenterY = slotRect.top + slotRect.height / 2 + 12 * fittedScale;
+      const stageCenterY = sRect.top + sRect.height / 2;
+      setMobileBagOffset({
+        y: Math.round(visualCenterY - stageCenterY),
+        scale: Number(fittedScale.toFixed(2)),
+      });
+    };
+    measure();
+    const raf = requestAnimationFrame(measure);
+    const t = window.setTimeout(measure, 180);
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+      window.removeEventListener('resize', measure);
+    };
+  }, [isMobile, stage]);
 
   const triggerLock = useCallback(() => {
     lockRef.current = true;
@@ -809,11 +842,11 @@ export default function ScrollStoryHome() {
               : stage === 1 && isMobile
               ? 0.88
               : stage === 0 && isMobile
-              ? 0.78
+              ? mobileBagOffset.scale
               : 1,
           y:
             stage === 0
-              ? isMobile ? 2 : 68
+              ? isMobile ? mobileBagOffset.y : 68
               : stage === 1
               ? isMobile ? -18 : 26
               : stage === 3
@@ -921,7 +954,7 @@ export default function ScrollStoryHome() {
             exit={{ opacity: 0, y: reducedMotion ? 0 : -10, transition: { duration: stageExitDuration, ease: SMOOTH_EASE } }}
             transition={{ duration: motionDuration, ease: SMOOTH_EASE }}
             style={{ backfaceVisibility: 'hidden', willChange: 'transform, opacity' }}
-            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9.5rem] pt-2.5 sm:px-8 sm:pt-4 md:pb-20 lg:px-12"
+            className="absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-between px-4 pb-[9rem] pt-2 sm:px-8 sm:pt-4 md:pb-20 lg:px-12"
           >
             <div className="relative z-30 flex items-start justify-between gap-2 md:grid md:grid-cols-3 md:items-start">
               <div className="flex flex-col gap-1 pt-0.5 md:pt-1">
@@ -971,13 +1004,13 @@ export default function ScrollStoryHome() {
 
             <div className="flex flex-1 flex-col justify-between py-1 md:my-auto md:grid md:flex-none md:grid-cols-12 md:items-center md:gap-4">
               <div className="relative z-30 md:col-span-4">
-                <h2 className="font-castoro text-[1.35rem] leading-[1.1] text-[#123524] sm:text-4xl lg:text-[2.75rem]">
+                <h2 className="font-castoro text-[1.25rem] leading-[1.1] text-[#123524] sm:text-4xl lg:text-[2.75rem]">
                   Groceries, packed one item at a time.
                 </h2>
                 {/* Story Search Bar (placed in Section 1) */}
                 <form
                   onSubmit={handleSearchSubmit}
-                  className="mt-2.5 flex max-w-sm items-center gap-1.5 rounded-full border border-[#16A34A]/[0.18] bg-white p-1 shadow-[0_8px_24px_rgba(18,53,36,0.08)] focus-within:border-[#16A34A] focus-within:ring-2 focus-within:ring-[#16A34A]/20 sm:mt-4 sm:gap-2 sm:p-1.5"
+                  className="mt-1.5 flex max-w-sm items-center gap-1.5 rounded-full border border-[#16A34A]/[0.18] bg-white p-1 shadow-[0_8px_24px_rgba(18,53,36,0.08)] focus-within:border-[#16A34A] focus-within:ring-2 focus-within:ring-[#16A34A]/20 sm:mt-4 sm:gap-2 sm:p-1.5"
                 >
                   <Search className="ml-2.5 h-3.5 w-3.5 shrink-0 text-[#16A34A] sm:ml-3 sm:h-4 sm:w-4" />
                   <input
@@ -986,34 +1019,37 @@ export default function ScrollStoryHome() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search dal, rice, masala, dairy..."
                     aria-label="Search groceries"
-                    className="min-h-[32px] min-w-0 flex-1 bg-transparent text-xs text-[#123524] outline-none placeholder:text-[#8A9A90] sm:min-h-[38px] sm:text-sm"
+                    className="min-h-[30px] min-w-0 flex-1 bg-transparent text-xs text-[#123524] outline-none placeholder:text-[#8A9A90] sm:min-h-[38px] sm:text-sm"
                   />
                   <button
                     type="submit"
-                    className="min-h-[32px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-3.5 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_4px_12px_rgba(245,158,11,0.28)] transition hover:bg-[#D97706] sm:min-h-[38px] sm:px-5 sm:text-[11px]"
+                    className="min-h-[30px] shrink-0 cursor-pointer rounded-full bg-[#F59E0B] px-3.5 font-jost text-[10px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_4px_12px_rgba(245,158,11,0.28)] transition hover:bg-[#D97706] sm:min-h-[38px] sm:px-5 sm:text-[11px]"
                   >
                     Search
                   </button>
                 </form>
-                <p className="mt-1.5 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D97706] md:hidden">
+                <p className="mt-1 font-jost text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D97706] md:hidden">
                   {hoveredProduct ? hoveredProduct.label : 'Tap any item above the bag'}
                 </p>
               </div>
 
-              <div className="min-h-[120px] max-h-[240px] flex-1 md:col-span-4 md:h-auto md:max-h-none md:min-h-0" />
+              <div
+                ref={mobileSlotRef}
+                className="min-h-[116px] flex-1 md:col-span-4 md:h-auto md:min-h-0"
+              />
 
               <div className="relative z-30 md:col-span-4 md:text-right">
-                <h2 className="font-castoro text-lg leading-tight text-[#16A34A] sm:text-3xl">
+                <h2 className="font-castoro text-[1.15rem] leading-tight text-[#16A34A] sm:text-3xl">
                   Fresh to your door.
                 </h2>
-                <p className="mt-1 text-[11px] leading-snug text-[#355846] sm:mt-1.5 sm:text-sm sm:leading-relaxed md:ml-auto md:max-w-xs">
+                <p className="mt-0.5 text-[11px] leading-snug text-[#355846] sm:mt-1.5 sm:text-sm sm:leading-relaxed md:ml-auto md:max-w-xs">
                   Dal, rice, atta, masala, spices, dairy, bakery and daily essentials — packed
                   carefully and delivered fast.
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate('/products')}
-                  className="mt-2.5 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#22C55E] to-[#16A34A] px-5 py-2 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_10px_24px_rgba(22,163,74,0.28)] transition hover:from-[#16A34A] hover:to-[#15803D] sm:mt-3.5 sm:min-h-[44px] sm:px-6 sm:text-xs"
+                  className="mt-2 inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#22C55E] to-[#16A34A] px-5 py-2 font-jost text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_10px_24px_rgba(22,163,74,0.28)] transition hover:from-[#16A34A] hover:to-[#15803D] sm:mt-3.5 sm:min-h-[44px] sm:px-6 sm:text-xs"
                 >
                   Order Now <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
