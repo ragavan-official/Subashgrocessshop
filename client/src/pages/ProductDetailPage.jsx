@@ -322,18 +322,20 @@ export default function ProductDetailPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => handleQty(qty - 1)}
-                    className="flex h-12 w-12 items-center justify-center rounded-l-full hover:bg-brand-700"
+                    aria-label="Decrease quantity"
+                    className="flex h-14 w-14 items-center justify-center rounded-l-full transition hover:bg-brand-700 active:scale-95"
                   >
-                    <Minus className="h-4 w-4" />
+                    <Minus className="h-5 w-5" strokeWidth={2.6} />
                   </button>
-                  <span className="min-w-[36px] text-center text-base font-extrabold">{qty}</span>
+                  <span className="min-w-[44px] text-center text-lg font-extrabold">{qty}</span>
                   <button
                     type="button"
                     disabled={busy || qty >= activeStock}
                     onClick={() => handleQty(qty + 1)}
-                    className="flex h-12 w-12 items-center justify-center rounded-r-full hover:bg-brand-700 disabled:opacity-50"
+                    aria-label="Increase quantity"
+                    className="flex h-14 w-14 items-center justify-center rounded-r-full transition hover:bg-brand-700 active:scale-95 disabled:opacity-50"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-5 w-5" strokeWidth={2.6} />
                   </button>
                 </div>
               ) : (
@@ -342,16 +344,16 @@ export default function ProductDetailPage() {
                     type="button"
                     disabled={outOfStock || busy}
                     onClick={handleAdd}
-                    className={`inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-extrabold transition ${
+                    className={`inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full px-10 py-4 text-base font-extrabold transition active:scale-95 sm:w-auto sm:min-w-[240px] ${
                       outOfStock
                         ? 'cursor-not-allowed bg-slate-200 text-slate-500'
                         : 'bg-brand-600 text-white shadow-glow hover:bg-brand-700'
                     }`}
                   >
                     {busy ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-5 w-5 animate-spin" />
                     ) : (
-                      <ShoppingCart className="h-4 w-4" />
+                      <ShoppingCart className="h-5 w-5" strokeWidth={2.4} />
                     )}
                     {outOfStock ? 'Out of Stock' : 'Add to Cart'}
                   </button>

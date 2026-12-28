@@ -147,17 +147,17 @@ function ProductCard({ product }) {
             </div>
 
             {qty > 0 && !outOfStock ? (
-              <div className="flex h-9 w-full items-center justify-between overflow-hidden rounded-xl bg-brand-600 text-white shadow-sm sm:h-10">
+              <div className="flex h-11 w-full items-center justify-between overflow-hidden rounded-xl bg-brand-600 text-white shadow-sm sm:h-12">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={(e) => handleQtyChange(e, qty - 1)}
                   aria-label="Decrease quantity"
-                  className="flex h-full w-10 items-center justify-center transition-colors active:scale-95 hover:bg-brand-700 disabled:opacity-60 sm:w-11"
+                  className="flex h-full w-11 items-center justify-center transition-colors active:scale-95 hover:bg-brand-700 disabled:opacity-60 sm:w-12"
                 >
-                  <Minus className="h-4 w-4" strokeWidth={2.6} />
+                  <Minus className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.8} />
                 </button>
-                <span className="flex-1 text-center text-xs font-extrabold sm:text-sm">
+                <span className="flex-1 text-center text-sm font-extrabold sm:text-base">
                   {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : qty}
                 </span>
                 <button
@@ -165,9 +165,9 @@ function ProductCard({ product }) {
                   disabled={busy || qty >= activeStock}
                   onClick={(e) => handleQtyChange(e, qty + 1)}
                   aria-label="Increase quantity"
-                  className="flex h-full w-10 items-center justify-center transition-colors active:scale-95 hover:bg-brand-700 disabled:opacity-50 sm:w-11"
+                  className="flex h-full w-11 items-center justify-center transition-colors active:scale-95 hover:bg-brand-700 disabled:opacity-50 sm:w-12"
                 >
-                  <Plus className="h-4 w-4" strokeWidth={2.6} />
+                  <Plus className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.8} />
                 </button>
               </div>
             ) : (
@@ -175,19 +175,19 @@ function ProductCard({ product }) {
                 type="button"
                 disabled={outOfStock || busy}
                 onClick={handleAdd}
-                className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-[transform,background-color,border-color] sm:h-10 sm:text-sm ${
+                className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold tracking-wide transition-[transform,background-color,border-color] sm:h-12 sm:text-[15px] ${
                   outOfStock
                     ? 'cursor-not-allowed bg-slate-100 text-slate-400'
                     : 'border border-brand-600 bg-brand-600 text-white shadow-sm hover:border-brand-700 hover:bg-brand-700 active:scale-95 active:bg-brand-800'
                 }`}
               >
                 {busy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin sm:h-5 sm:w-5" />
                 ) : outOfStock ? (
                   'Out of Stock'
                 ) : (
                   <>
-                    <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.4} />
+                    <ShoppingCart className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
                     Add
                   </>
                 )}

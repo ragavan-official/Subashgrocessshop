@@ -359,16 +359,21 @@ export default function Navbar() {
                         disabled={outOfStock || addingId === product._id}
                         onClick={(e) => handleQuickAdd(e, product)}
                         title={outOfStock ? 'Out of Stock' : 'Add to cart'}
-                        className={`inline-flex h-8 w-8 items-center justify-center rounded-xl transition ${
+                        className={`inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-xl px-3.5 text-xs font-extrabold transition active:scale-95 ${
                           outOfStock
-                            ? 'cursor-not-allowed opacity-35'
-                            : 'bg-brand-600 text-white hover:bg-brand-500'
+                            ? 'cursor-not-allowed bg-slate-100 text-slate-400'
+                            : 'bg-brand-600 text-white shadow-sm hover:bg-brand-700'
                         }`}
                       >
                         {addingId === product._id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : outOfStock ? (
+                          'Out'
                         ) : (
-                          <Plus className="h-4 w-4" />
+                          <>
+                            <Plus className="h-3.5 w-3.5" strokeWidth={2.8} />
+                            Add
+                          </>
                         )}
                       </button>
                     </div>
