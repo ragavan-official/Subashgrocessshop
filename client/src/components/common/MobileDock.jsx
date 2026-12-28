@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, LayoutGrid, ShoppingCart, Package, User } from 'lucide-react';
+import { Home, LayoutGrid, ShoppingCart, Truck, Package, User } from 'lucide-react';
 import { Dock } from '../reactbits';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -32,6 +32,12 @@ export default function MobileDock() {
       badge: cart.totalItems,
       active: location.pathname === '/cart' || location.pathname === '/checkout',
       onClick: () => navigate('/cart'),
+    },
+    {
+      label: 'Track',
+      icon: Truck,
+      active: location.pathname.startsWith('/track'),
+      onClick: () => navigate('/track'),
     },
     {
       label: 'Orders',
