@@ -5,10 +5,10 @@ const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const Poster = require('../models/Poster');
 const User = require('../models/User');
-const { computeComboSavings } = require('../utils/comboPricing');
 const {
   getEffectivePrice,
   resolveVariant,
+  evaluatePosterCombo,
   MIN_ORDER_AMOUNT,
   FREE_DELIVERY_THRESHOLD,
   DELIVERY_FEE,
@@ -31,30 +31,58 @@ const createOrder = async (req, res, next) => {
 
     const method = 'Cash on Delivery';
 
-    // If logged in, read from user's persisted cart (or optional product/qty ids); if guest, read product/qty ids ONLY (NEVER trust prices!)
+    // Read from logged-in user's persisted cart (both items and combos) or guest body IDs ONLY (NEVER trust prices!)
     const isGuest = !req.user;
     const cart = isGuest ? null : await Cart.findOne({ user: req.user._id });
-    const rawItems =
-      cart && cart.items.length > 0
-        ? cart.items.map((i) => ({
-            productId: i.product,
-            quantity: i.quantity,
-            selectedUnit: i.selectedUnit || '',
-          }))
-        : Array.isArray(req.body.items)
-        ? req.body.items.map((i) => ({
-            productId: i.product || i.productId,
-            quantity: i.quantity,
-            selectedUnit: i.selectedUnit || i.unit || '',
-          }))
-        : [];
+    const hasCartData = cart && ((cart.items && cart.items.length > 0) || (cart.combos && cart.combos.length > 0));
+    const rawItems = hasCartData
+      ? (cart.items || []).map((i) => ({
+          productId: i.product,
+          quantity: i.quantity,
+          selectedUnit: i.selectedUnit || '',
+        }))
+      : Array.isArray(req.body.items)
+      ? req.body.items.map((i) => ({
+          productId: i.product || i.productId,
+          quantity: i.quantity,
+          selectedUnit: i.selectedUnit || i.unit || '',
+        }))
+      : [];
 
-    if (rawItems.length === 0) {
+    const rawCombos = hasCartData
+      ? (cart.combos || []).map((c) => ({
+          posterId: c.poster,
+          quantity: c.quantity,
+        }))
+      : Array.isArray(req.body.combos)
+      ? req.body.combos.map((c) => ({
+          posterId: c.posterId || c.poster,
+          quantity: c.quantity,
+        }))
+      : [];
+
+    if (rawItems.length === 0 && rawCombos.length === 0) {
       return res.status(400).json({ message: 'Your cart is empty' });
     }
 
-    // Merge duplicate (productId, selectedUnit) pairs and validate quantities
+    // Track total stock demand across BOTH standalone items and combos
     const lineMap = new Map();
+    const addLineDemand = (id, unitKey, qty, isFromCombo = false) => {
+      const mapKey = `${id}::${unitKey.toLowerCase()}`;
+      const existing = lineMap.get(mapKey);
+      if (existing) {
+        existing.quantity += qty;
+        if (!isFromCombo) existing.regularQty += qty;
+      } else {
+        lineMap.set(mapKey, {
+          productId: id,
+          selectedUnit: unitKey,
+          quantity: qty,
+          regularQty: isFromCombo ? 0 : qty,
+        });
+      }
+    };
+
     for (const item of rawItems) {
       const id = String(item.productId || '');
       if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -64,11 +92,31 @@ const createOrder = async (req, res, next) => {
       if (Number.isNaN(qty) || qty <= 0) {
         return res.status(400).json({ message: 'Item quantity must be at least 1' });
       }
-      const unitKey = String(item.selectedUnit || '').trim();
-      const mapKey = `${id}::${unitKey.toLowerCase()}`;
-      const existing = lineMap.get(mapKey);
-      if (existing) existing.quantity += qty;
-      else lineMap.set(mapKey, { productId: id, selectedUnit: unitKey, quantity: qty });
+      addLineDemand(id, String(item.selectedUnit || '').trim(), qty, false);
+    }
+
+    // Expand combos strictly from MongoDB Posters (server-verified combo offer price)
+    const comboSpecs = [];
+    for (const cEntry of rawCombos) {
+      const pid = String(cEntry.posterId || '');
+      if (!mongoose.Types.ObjectId.isValid(pid)) {
+        return res.status(400).json({ message: 'Invalid combo in order' });
+      }
+      const bundleQty = Math.min(20, Math.max(1, Math.floor(Number(cEntry.quantity) || 1)));
+      const poster = await Poster.findOne({ _id: pid, isActive: true })
+        .populate({
+          path: 'comboItems.product',
+          select: 'name price discountPrice unit stock isAvailable image variants',
+        })
+        .lean();
+      const info = evaluatePosterCombo(poster);
+      if (!info) {
+        return res.status(400).json({ message: 'A combo in your cart is no longer available' });
+      }
+      comboSpecs.push({ info, bundleQty });
+      for (const ci of info.comboItems) {
+        addLineDemand(String(ci.product._id), ci.selectedUnit, ci.quantity * bundleQty, true);
+      }
     }
 
     const rollbackDecrements = async () => {
@@ -90,8 +138,8 @@ const createOrder = async (req, res, next) => {
     const orderItems = [];
     let subtotal = 0;
 
-    // Atomically verify availability & decrement stock for each item / variant
-    for (const { productId, selectedUnit, quantity } of lineMap.values()) {
+    // Atomically verify availability & decrement stock for every standalone + combo item
+    for (const { productId, selectedUnit, quantity, regularQty } of lineMap.values()) {
       const existing = await Product.findById(productId);
       if (!existing) {
         await rollbackDecrements();
@@ -150,41 +198,57 @@ const createOrder = async (req, res, next) => {
         await updatedProduct.save();
       }
 
-      const freshVariant = isVariant ? resolveVariant(updatedProduct, activeUnit) : null;
-      const unitPrice = freshVariant ? getEffectivePrice(freshVariant) : getEffectivePrice(updatedProduct);
-      subtotal += unitPrice * quantity;
+      // Only add standalone items here; combo packs are priced strictly at their combo offer price below
+      if (regularQty > 0) {
+        const freshVariant = isVariant ? resolveVariant(updatedProduct, activeUnit) : null;
+        const unitPrice = freshVariant
+          ? getEffectivePrice(freshVariant)
+          : getEffectivePrice(updatedProduct);
+        subtotal += unitPrice * regularQty;
 
-      orderItems.push({
-        product: updatedProduct._id,
-        name: updatedProduct.name,
-        price: unitPrice,
-        quantity,
-        unit: activeUnit,
-        image: updatedProduct.image,
+        orderItems.push({
+          product: updatedProduct._id,
+          name: updatedProduct.name,
+          price: unitPrice,
+          quantity: regularQty,
+          unit: activeUnit,
+          image: updatedProduct.image,
+        });
+      }
+    }
+
+    // Add combo items priced so each combo pack sums EXACTLY to its admin combo offer price
+    let comboDiscount = 0;
+    for (const { info, bundleQty } of comboSpecs) {
+      const targetTotal = Number((info.unitPrice * bundleQty).toFixed(2));
+      subtotal += targetTotal;
+      comboDiscount += Number(Math.max(0, (info.regularTotal - info.unitPrice) * bundleQty).toFixed(2));
+      const baseSum = info.regularTotal || 1;
+      let allocated = 0;
+
+      info.comboItems.forEach((ci, idx) => {
+        const qty = ci.quantity * bundleQty;
+        const isLast = idx === info.comboItems.length - 1;
+        const lineTarget = isLast
+          ? Number((targetTotal - allocated).toFixed(2))
+          : Number(((targetTotal * (ci.unitPrice * ci.quantity)) / baseSum).toFixed(2));
+        allocated += lineTarget;
+        const proRatedUnit = Number((lineTarget / qty).toFixed(2));
+
+        orderItems.push({
+          product: ci.product._id,
+          name: `${ci.product.name} (Combo)`,
+          price: proRatedUnit,
+          quantity: qty,
+          unit: ci.selectedUnit,
+          image: ci.product.image,
+        });
       });
     }
 
-    // Apply server-verified combo bundle savings (NEVER trust client discounts)
-    const activeCombos = await Poster.find({
-      isActive: true,
-      comboPrice: { $gt: 0 },
-      'comboItems.0': { $exists: true },
-    })
-      .populate({
-        path: 'comboItems.product',
-        select: 'price discountPrice unit variants',
-      })
-      .lean();
-    const { comboDiscount } = computeComboSavings(
-      orderItems.map((oi) => ({
-        productId: String(oi.product),
-        selectedUnit: oi.unit,
-        quantity: oi.quantity,
-        unitPrice: oi.price,
-      })),
-      activeCombos
-    );
-    const discountedSubtotal = Number(Math.max(0, subtotal - comboDiscount).toFixed(2));
+    subtotal = Number(subtotal.toFixed(2));
+    comboDiscount = Number(comboDiscount.toFixed(2));
+    const discountedSubtotal = subtotal;
 
     if (discountedSubtotal < MIN_ORDER_AMOUNT) {
       await rollbackDecrements();
@@ -238,6 +302,7 @@ const createOrder = async (req, res, next) => {
     // Clear user's cart after order is placed
     if (cart) {
       cart.items = [];
+      cart.combos = [];
       await cart.save();
     }
 

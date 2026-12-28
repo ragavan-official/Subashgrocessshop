@@ -170,8 +170,9 @@ function serializePoster(doc) {
     doc.comboPrice !== null && doc.comboPrice !== undefined && Number(doc.comboPrice) > 0
       ? Number(Number(doc.comboPrice).toFixed(2))
       : null;
+  // Always honor the admin-entered combo offer price when present
   const effectiveComboPrice =
-    comboItems.length > 0 && rawComboPrice && rawComboPrice < roundedRegular
+    comboItems.length > 0 && rawComboPrice !== null
       ? rawComboPrice
       : roundedRegular;
   const comboSavings =

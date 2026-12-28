@@ -21,7 +21,15 @@ import {
 } from '../../utils/format';
 
 export default function CartDrawer() {
-  const { cart, drawerOpen, setDrawerOpen, updateQuantity, removeFromCart } = useCart();
+  const {
+    cart,
+    drawerOpen,
+    setDrawerOpen,
+    updateQuantity,
+    removeFromCart,
+    updateComboQuantity,
+    removeComboFromCart,
+  } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,10 +49,8 @@ export default function CartDrawer() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawerOpen, setDrawerOpen]);
 
-  const effSubtotal =
-    cart.discountedSubtotal !== undefined
-      ? cart.discountedSubtotal
-      : Math.max(0, cart.subtotal - (cart.comboDiscount || 0));
+  const hasCartEntries = cart.items.length > 0 || (cart.combos?.length || 0) > 0;
+  const effSubtotal = cart.subtotal;
   const belowMinOrder = effSubtotal > 0 && effSubtotal < MIN_ORDER_AMOUNT;
   const remainingForMin = Math.max(0, MIN_ORDER_AMOUNT - effSubtotal);
   const remainingForFree = Math.max(0, FREE_DELIVERY_THRESHOLD + 1 - effSubtotal);
@@ -101,7 +107,7 @@ export default function CartDrawer() {
             </div>
 
             {/* Minimum order / Free delivery progress bar */}
-            {cart.items.length > 0 && (
+            {hasCartEntries && (
               <div
                 className={`border-b px-5 py-3 ${
                   belowMinOrder
@@ -156,7 +162,7 @@ export default function CartDrawer() {
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto px-5 py-4">
-              {cart.items.length === 0 ? (
+              {!hasCartEntries ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                     <ShoppingCart className="h-8 w-8" />
@@ -175,6 +181,69 @@ export default function CartDrawer() {
                 </div>
               ) : (
                 <ul className="space-y-3">
+                  {(cart.combos || []).map((combo) => (
+                    <li
+                      key={`combo-${combo.posterId}`}
+                      className="flex gap-3 rounded-2xl border border-brand-200 bg-brand-50/50 p-3"
+                    >
+                      <img
+                        src={getImageUrl(combo.imageUrl)}
+                        alt={combo.title || 'Discount Combo'}
+                        className="h-16 w-20 shrink-0 rounded-xl bg-white object-cover ring-1 ring-brand-200"
+                      />
+                      <div className="flex flex-1 flex-col justify-between">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="inline-block rounded-full bg-brand-600 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">
+                              Combo Offer
+                            </span>
+                            <p className="mt-1 line-clamp-2 text-[11px] font-semibold leading-tight text-slate-600">
+                              {(combo.comboItems || [])
+                                .map((ci) => `${ci.quantity}× ${ci.product?.name} (${ci.selectedUnit})`)
+                                .join(', ')}
+                            </p>
+                            <p className="mt-0.5 text-[11px] font-bold text-brand-700">
+                              {formatRs(combo.unitPrice)} / combo
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeComboFromCart(combo.posterId)}
+                            aria-label="Remove combo"
+                            className="rounded-lg p-1 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="mt-2 flex items-center justify-between">
+                          <div className="flex items-center rounded-lg border border-brand-200 bg-white">
+                            <button
+                              type="button"
+                              onClick={() => updateComboQuantity(combo.posterId, combo.quantity - 1)}
+                              className="flex h-7 w-7 items-center justify-center text-brand-700 hover:bg-brand-50"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="min-w-[24px] text-center text-xs font-extrabold text-slate-900">
+                              {combo.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={combo.quantity >= combo.maxBundles}
+                              onClick={() => updateComboQuantity(combo.posterId, combo.quantity + 1)}
+                              className="flex h-7 w-7 items-center justify-center text-brand-700 hover:bg-brand-50 disabled:opacity-40"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                          <p className="text-sm font-extrabold text-slate-900">
+                            {formatRs(combo.lineTotal)}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
                   {cart.items.map(({ product, selectedUnit, availableStock, quantity, unitPrice, lineTotal }) => {
                     const displayUnit = selectedUnit || product.unit;
                     const maxStock = availableStock ?? product.stock;
@@ -242,19 +311,13 @@ export default function CartDrawer() {
             </div>
 
             {/* Footer totals */}
-            {cart.items.length > 0 && (
+            {hasCartEntries && (
               <div className="border-t border-slate-100 bg-white px-5 py-4">
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between text-slate-600">
                     <span>Subtotal</span>
                     <span className="font-semibold text-slate-900">{formatRs(cart.subtotal)}</span>
                   </div>
-                  {cart.comboDiscount > 0 && (
-                    <div className="flex justify-between text-brand-700">
-                      <span className="font-bold">Combo savings</span>
-                      <span className="font-extrabold">-{formatRs(cart.comboDiscount)}</span>
-                    </div>
-                  )}
                   <div className="flex justify-between text-slate-600">
                     <span>Delivery charge</span>
                     {belowMinOrder ? (

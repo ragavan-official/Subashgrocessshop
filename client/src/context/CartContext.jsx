@@ -6,14 +6,17 @@ import {
   DELIVERY_FEE,
   FREE_DELIVERY_THRESHOLD,
   MIN_ORDER_AMOUNT,
+  formatRs,
   getEffectivePrice,
 } from '../utils/format';
 
 const CartContext = createContext(null);
 const GUEST_CART_KEY = 'subash_guest_cart';
+const GUEST_COMBOS_KEY = 'subash_guest_combos';
 
 const EMPTY_CART = {
   items: [],
+  combos: [],
   totalItems: 0,
   subtotal: 0,
   comboDiscount: 0,
@@ -39,98 +42,85 @@ const resolveVariantClient = (product, selectedUnit) => {
   return product.variants[0];
 };
 
-const computeGuestComboSavings = (items, activeCombos) => {
-  if (!Array.isArray(items) || !items.length || !Array.isArray(activeCombos) || !activeCombos.length) {
-    return { comboDiscount: 0, appliedCombos: [] };
-  }
+const evaluatePosterComboClient = (poster) => {
+  if (!poster || !poster._id) return null;
+  const rawItems = Array.isArray(poster.comboItems) ? poster.comboItems : [];
+  let regularTotal = 0;
+  let maxBundles = Infinity;
 
-  const remaining = new Map();
-  for (const it of items) {
-    const key = `${String(it.product._id)}::${normUnit(it.selectedUnit || it.product.unit)}`;
-    remaining.set(key, (remaining.get(key) || 0) + Math.max(0, Number(it.quantity) || 0));
-  }
-
-  const candidates = [];
-  for (const combo of activeCombos) {
-    const comboPrice = Number(combo.comboPrice);
-    if (!Number.isFinite(comboPrice) || comboPrice <= 0) continue;
-    const rawItems = Array.isArray(combo.comboItems) ? combo.comboItems : [];
-    const valid = rawItems.filter((ci) => ci?.product?._id);
-    if (!valid.length) continue;
-
-    const reqMap = new Map();
-    let regularSum = 0;
-    for (const ci of valid) {
+  const comboItems = rawItems
+    .filter((ci) => ci?.product?._id)
+    .map((ci) => {
       const prod = ci.product;
       const variant = resolveVariantClient(prod, ci.selectedUnit);
-      const unit = variant ? variant.unit : ci.selectedUnit || prod.unit || '';
-      const qty = Math.max(1, Math.floor(Number(ci.quantity) || 1));
-      const key = `${String(prod._id)}::${normUnit(unit)}`;
-      reqMap.set(key, (reqMap.get(key) || 0) + qty);
-      regularSum += (variant ? getEffectivePrice(variant) : getEffectivePrice(prod)) * qty;
-    }
+      const activeUnit = variant ? variant.unit : ci.selectedUnit || prod.unit || '';
+      const unitPrice = variant ? getEffectivePrice(variant) : getEffectivePrice(prod);
+      const availableStock = variant ? variant.stock : prod.stock;
+      const reqQty = Math.max(1, Math.floor(Number(ci.quantity) || 1));
+      const bundlesForThis =
+        prod.isAvailable && availableStock > 0 ? Math.floor(availableStock / reqQty) : 0;
+      maxBundles = Math.min(maxBundles, bundlesForThis);
+      regularTotal += unitPrice * reqQty;
+      return {
+        product: prod,
+        quantity: reqQty,
+        selectedUnit: activeUnit,
+        unitPrice,
+        availableStock,
+      };
+    });
 
-    const saving = Number((regularSum - comboPrice).toFixed(2));
-    if (saving > 0) {
-      candidates.push({
-        posterId: String(combo._id),
-        title: combo.title || 'Discount Combo',
-        saving,
-        requirements: Array.from(reqMap.entries()),
-      });
-    }
-  }
+  if (comboItems.length === 0) return null;
 
-  candidates.sort((a, b) => b.saving - a.saving);
+  const roundedRegular = Number(regularTotal.toFixed(2));
+  const rawComboPrice =
+    poster.comboPrice !== null && poster.comboPrice !== undefined && Number(poster.comboPrice) > 0
+      ? Number(Number(poster.comboPrice).toFixed(2))
+      : null;
+  // Always honor the admin's combo offer price when set
+  const unitPrice = rawComboPrice !== null ? rawComboPrice : roundedRegular;
+  const comboSavings = Number(Math.max(0, roundedRegular - unitPrice).toFixed(2));
 
-  let totalDiscount = 0;
-  const appliedCombos = [];
-  for (const c of candidates) {
-    let matches = Infinity;
-    for (const [key, reqQty] of c.requirements) {
-      matches = Math.min(matches, Math.floor((remaining.get(key) || 0) / reqQty));
-    }
-    if (matches > 0 && Number.isFinite(matches)) {
-      for (const [key, reqQty] of c.requirements) {
-        remaining.set(key, (remaining.get(key) || 0) - reqQty * matches);
-      }
-      const savingTotal = Number((c.saving * matches).toFixed(2));
-      totalDiscount += savingTotal;
-      appliedCombos.push({
-        posterId: c.posterId,
-        title: c.title,
-        count: matches,
-        saving: savingTotal,
-      });
-    }
-  }
-
-  return { comboDiscount: Number(totalDiscount.toFixed(2)), appliedCombos };
+  return {
+    posterId: String(poster._id),
+    title: poster.title || 'Discount Combo',
+    imageUrl: poster.imageUrl || `/api/posters/${poster._id}/image`,
+    unitPrice,
+    regularTotal: roundedRegular,
+    comboSavings,
+    maxBundles: Number.isFinite(maxBundles) ? maxBundles : 0,
+    comboItems,
+  };
 };
 
-const readGuestEntries = () => {
+const readJsonList = (key, predicate) => {
   try {
-    const raw = localStorage.getItem(GUEST_CART_KEY);
+    const raw = localStorage.getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((i) => i && i.product && i.quantity > 0) : [];
+    return Array.isArray(parsed) ? parsed.filter(predicate) : [];
   } catch {
     return [];
   }
 };
 
-const writeGuestEntries = (entries) => {
+const writeJsonList = (key, list) => {
   try {
-    if (!entries || entries.length === 0) {
-      localStorage.removeItem(GUEST_CART_KEY);
-    } else {
-      localStorage.setItem(GUEST_CART_KEY, JSON.stringify(entries));
-    }
+    if (!list || list.length === 0) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(list));
   } catch {
     // ignore storage quota errors
   }
 };
 
-const formatGuestCart = (entries, activeCombos = []) => {
+const readGuestEntries = () =>
+  readJsonList(GUEST_CART_KEY, (i) => i && i.product && i.quantity > 0);
+const writeGuestEntries = (entries) => writeJsonList(GUEST_CART_KEY, entries);
+
+const readGuestCombos = () =>
+  readJsonList(GUEST_COMBOS_KEY, (c) => c && c.poster?._id && c.quantity > 0);
+const writeGuestCombos = (combos) => writeJsonList(GUEST_COMBOS_KEY, combos);
+
+const formatGuestCart = (entries, comboEntries = []) => {
   let subtotal = 0;
   let totalItems = 0;
 
@@ -155,24 +145,40 @@ const formatGuestCart = (entries, activeCombos = []) => {
       };
     });
 
-  const { comboDiscount, appliedCombos } = computeGuestComboSavings(items, activeCombos);
-  const discountedSubtotal = Number(Math.max(0, subtotal - comboDiscount).toFixed(2));
+  // Combo lines carry ONLY the combo offer price (not official item prices)
+  const combos = [];
+  for (const entry of comboEntries) {
+    const info = evaluatePosterComboClient(entry.poster);
+    if (!info) continue;
+    const qty = Math.max(1, Math.floor(Number(entry.quantity) || 1));
+    const lineTotal = Number((info.unitPrice * qty).toFixed(2));
+    subtotal += lineTotal;
+    totalItems += qty;
+    combos.push({
+      ...info,
+      quantity: qty,
+      lineTotal,
+    });
+  }
+
+  subtotal = Number(subtotal.toFixed(2));
   const deliveryCharge =
-    discountedSubtotal < MIN_ORDER_AMOUNT
+    subtotal < MIN_ORDER_AMOUNT
       ? 0
-      : discountedSubtotal > FREE_DELIVERY_THRESHOLD
+      : subtotal > FREE_DELIVERY_THRESHOLD
       ? 0
       : DELIVERY_FEE;
 
   return {
     items,
+    combos,
     totalItems,
     subtotal,
-    comboDiscount,
-    appliedCombos,
-    discountedSubtotal,
+    comboDiscount: 0,
+    appliedCombos: [],
+    discountedSubtotal: subtotal,
     deliveryCharge,
-    totalAmount: Number((discountedSubtotal + deliveryCharge).toFixed(2)),
+    totalAmount: Number((subtotal + deliveryCharge).toFixed(2)),
     minOrderAmount: MIN_ORDER_AMOUNT,
     freeDeliveryThreshold: FREE_DELIVERY_THRESHOLD,
   };
@@ -183,31 +189,28 @@ export function CartProvider({ children }) {
   const toast = useToast();
   const toastRef = useRef(toast);
   toastRef.current = toast;
-  const comboRulesRef = useRef([]);
 
-  const [cart, setCart] = useState(() => formatGuestCart(readGuestEntries(), []));
+  const [cart, setCart] = useState(() =>
+    formatGuestCart(readGuestEntries(), readGuestCombos())
+  );
   const [loading, setLoading] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const applyCartData = (data) => {
     const subtotal = Number(data.subtotal || 0);
-    const comboDiscount = Number(data.comboDiscount || 0);
-    const discountedSubtotal =
-      data.discountedSubtotal !== undefined
-        ? Number(data.discountedSubtotal)
-        : Number(Math.max(0, subtotal - comboDiscount).toFixed(2));
     setCart({
       items: data.items || [],
+      combos: data.combos || [],
       totalItems: data.totalItems || 0,
       subtotal,
-      comboDiscount,
-      appliedCombos: Array.isArray(data.appliedCombos) ? data.appliedCombos : [],
-      discountedSubtotal,
+      comboDiscount: 0,
+      appliedCombos: [],
+      discountedSubtotal: subtotal,
       deliveryCharge:
         data.deliveryCharge ??
-        (discountedSubtotal < MIN_ORDER_AMOUNT
+        (subtotal < MIN_ORDER_AMOUNT
           ? 0
-          : discountedSubtotal > FREE_DELIVERY_THRESHOLD
+          : subtotal > FREE_DELIVERY_THRESHOLD
           ? 0
           : DELIVERY_FEE),
       totalAmount: data.totalAmount || 0,
@@ -216,39 +219,19 @@ export function CartProvider({ children }) {
     });
   };
 
-  // Load active combo rules once so guest cart previews accurate combo savings too
-  useEffect(() => {
-    if (isAuthenticated) return;
-    let active = true;
-    api
-      .get('/posters')
-      .then(({ data }) => {
-        if (!active) return;
-        const combos = (data.posters || []).filter(
-          (p) => Array.isArray(p.comboItems) && p.comboItems.length > 0 && Number(p.comboPrice) > 0
-        );
-        comboRulesRef.current = combos;
-        setCart(formatGuestCart(readGuestEntries(), combos));
-      })
-      .catch(() => {
-        // Ignore silent background fetch
-      });
-    return () => {
-      active = false;
-    };
-  }, [isAuthenticated]);
-
   const fetchCart = useCallback(async () => {
     if (!isAuthenticated) {
-      setCart(formatGuestCart(readGuestEntries(), comboRulesRef.current));
+      setCart(formatGuestCart(readGuestEntries(), readGuestCombos()));
       return;
     }
 
     try {
       setLoading(true);
       const guestItems = readGuestEntries();
-      if (guestItems.length > 0) {
+      const guestCombos = readGuestCombos();
+      if (guestItems.length > 0 || guestCombos.length > 0) {
         writeGuestEntries([]);
+        writeGuestCombos([]);
         let mergedAny = false;
         for (const entry of guestItems) {
           try {
@@ -260,6 +243,17 @@ export function CartProvider({ children }) {
             mergedAny = true;
           } catch {
             // Skip items that went out of stock or hit cap
+          }
+        }
+        for (const cEntry of guestCombos) {
+          try {
+            await api.post('/cart/add-combo', {
+              posterId: cEntry.poster._id,
+              quantity: cEntry.quantity,
+            });
+            mergedAny = true;
+          } catch {
+            // Skip combos that went out of stock or were deleted
           }
         }
         if (mergedAny) {
@@ -331,7 +325,7 @@ export function CartProvider({ children }) {
         }
 
         writeGuestEntries(entries);
-        setCart(formatGuestCart(entries, comboRulesRef.current));
+        setCart(formatGuestCart(entries, readGuestCombos()));
         toast.success(`${product.name} (${activeUnit}) added to cart`);
         if (openDrawer) setDrawerOpen(true);
         return { ok: true };
@@ -358,57 +352,36 @@ export function CartProvider({ children }) {
   };
 
   const addComboToCart = async (poster, openDrawer = true) => {
-    const comboItems = Array.isArray(poster?.comboItems)
-      ? poster.comboItems.filter((ci) => ci?.product?._id)
-      : [];
-    if (!poster?._id || comboItems.length === 0) {
+    const info = evaluatePosterComboClient(poster);
+    if (!info) {
       toast.error('No products are attached to this combo yet');
       return { ok: false };
     }
 
     if (!isAuthenticated) {
-      // Cache this combo rule immediately for accurate guest combo savings
-      if (Number(poster.comboPrice) > 0) {
-        const others = comboRulesRef.current.filter(
-          (c) => String(c._id) !== String(poster._id)
+      const combos = readGuestCombos();
+      const idx = combos.findIndex((c) => String(c.poster._id) === String(poster._id));
+      const curQty = idx > -1 ? combos[idx].quantity : 0;
+      const nextQty = curQty + 1;
+
+      if (info.maxBundles < nextQty) {
+        toast.error(
+          info.maxBundles <= 0
+            ? 'One or more products in this combo are out of stock'
+            : `Only ${info.maxBundles} combo pack(s) available in stock`
         );
-        comboRulesRef.current = [...others, poster];
+        return { ok: false };
       }
 
-      const entries = readGuestEntries().map((e) => ({ ...e }));
-      // Validate stock for ALL combo items before committing any change
-      for (const ci of comboItems) {
-        const prod = ci.product;
-        const variant = resolveVariantClient(prod, ci.selectedUnit);
-        const activeUnit = variant ? variant.unit : ci.selectedUnit || prod.unit;
-        const availStock = variant ? variant.stock : prod.stock;
-        const addQty = Math.max(1, Math.floor(Number(ci.quantity) || 1));
-
-        if (!prod.isAvailable || availStock <= 0) {
-          toast.error(`"${prod.name}" (${activeUnit}) in this combo is out of stock`);
-          return { ok: false };
-        }
-        const idx = entries.findIndex(
-          (i) =>
-            String(i.product._id) === String(prod._id) &&
-            normUnit(i.selectedUnit || i.product.unit) === normUnit(activeUnit)
-        );
-        const curQty = idx > -1 ? entries[idx].quantity : 0;
-        const nextQty = curQty + addQty;
-        if (nextQty > availStock) {
-          toast.error(`Only ${availStock} left in stock for "${prod.name}" (${activeUnit})`);
-          return { ok: false };
-        }
-        if (idx > -1) {
-          entries[idx] = { product: prod, selectedUnit: activeUnit, quantity: nextQty };
-        } else {
-          entries.push({ product: prod, selectedUnit: activeUnit, quantity: nextQty });
-        }
+      if (idx > -1) {
+        combos[idx] = { poster, quantity: nextQty };
+      } else {
+        combos.push({ poster, quantity: nextQty });
       }
 
-      writeGuestEntries(entries);
-      setCart(formatGuestCart(entries, comboRulesRef.current));
-      toast.success(`Combo added to cart (${comboItems.length} item${comboItems.length === 1 ? '' : 's'})`);
+      writeGuestCombos(combos);
+      setCart(formatGuestCart(readGuestEntries(), combos));
+      toast.success(`Combo added to cart at ${formatRs(info.unitPrice)}`);
       if (openDrawer) setDrawerOpen(true);
       return { ok: true };
     }
@@ -419,11 +392,65 @@ export function CartProvider({ children }) {
         quantity: 1,
       });
       applyCartData(data);
-      toast.success(data.message || 'Combo added to cart');
+      toast.success(data.message || `Combo added to cart at ${formatRs(info.unitPrice)}`);
       if (openDrawer) setDrawerOpen(true);
       return { ok: true };
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not add combo to cart');
+      return { ok: false };
+    }
+  };
+
+  const updateComboQuantity = async (posterId, quantity) => {
+    const qty = Math.floor(Number(quantity));
+
+    if (!isAuthenticated) {
+      const combos = readGuestCombos();
+      const idx = combos.findIndex((c) => String(c.poster._id) === String(posterId));
+      if (idx === -1) return { ok: false };
+
+      if (qty <= 0) {
+        combos.splice(idx, 1);
+      } else {
+        const info = evaluatePosterComboClient(combos[idx].poster);
+        if (!info || qty > info.maxBundles) {
+          toast.error(`Only ${info?.maxBundles || 0} combo pack(s) available in stock`);
+          return { ok: false };
+        }
+        combos[idx] = { ...combos[idx], quantity: qty };
+      }
+
+      writeGuestCombos(combos);
+      setCart(formatGuestCart(readGuestEntries(), combos));
+      return { ok: true };
+    }
+
+    try {
+      const { data } = await api.put('/cart/update-combo', { posterId, quantity: qty });
+      applyCartData(data);
+      return { ok: true };
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not update combo quantity');
+      return { ok: false };
+    }
+  };
+
+  const removeComboFromCart = async (posterId) => {
+    if (!isAuthenticated) {
+      const combos = readGuestCombos().filter((c) => String(c.poster._id) !== String(posterId));
+      writeGuestCombos(combos);
+      setCart(formatGuestCart(readGuestEntries(), combos));
+      toast.info('Combo removed from cart');
+      return { ok: true };
+    }
+
+    try {
+      const { data } = await api.delete(`/cart/remove-combo/${posterId}`);
+      applyCartData(data);
+      toast.info('Combo removed from cart');
+      return { ok: true };
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not remove combo');
       return { ok: false };
     }
   };
@@ -456,7 +483,7 @@ export function CartProvider({ children }) {
       }
 
       writeGuestEntries(entries);
-      setCart(formatGuestCart(entries, comboRulesRef.current));
+      setCart(formatGuestCart(entries, readGuestCombos()));
       return { ok: true };
     }
 
@@ -484,7 +511,7 @@ export function CartProvider({ children }) {
         return normUnit(i.selectedUnit || i.product.unit) !== nUnit;
       });
       writeGuestEntries(entries);
-      setCart(formatGuestCart(entries, comboRulesRef.current));
+      setCart(formatGuestCart(entries, readGuestCombos()));
       toast.info('Item removed from cart');
       return { ok: true };
     }
@@ -503,6 +530,7 @@ export function CartProvider({ children }) {
 
   const clearLocalCart = () => {
     writeGuestEntries([]);
+    writeGuestCombos([]);
     setCart(EMPTY_CART);
   };
 
@@ -526,6 +554,8 @@ export function CartProvider({ children }) {
         fetchCart,
         addToCart,
         addComboToCart,
+        updateComboQuantity,
+        removeComboFromCart,
         updateQuantity,
         removeFromCart,
         clearLocalCart,

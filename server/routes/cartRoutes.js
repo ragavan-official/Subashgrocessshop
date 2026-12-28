@@ -4,6 +4,8 @@ const {
   getCart,
   addToCart,
   addComboToCart,
+  updateCartCombo,
+  removeComboFromCart,
   updateCartItem,
   removeFromCart,
 } = require('../controllers/cartController');
@@ -15,6 +17,8 @@ router.get('/', getCart);
 router.post('/add', addToCart);
 router.post('/add-combo', addComboToCart);
 router.put('/update', updateCartItem);
+router.put('/update-combo', updateCartCombo);
 router.delete('/remove/:productId', removeFromCart);
+router.delete('/remove-combo/:posterId', removeComboFromCart);
 
 module.exports = router;

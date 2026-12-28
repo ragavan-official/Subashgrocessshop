@@ -155,16 +155,14 @@ export default function CheckoutPage() {
     return Object.keys(next).length === 0;
   };
 
-  const effSubtotal =
-    cart.discountedSubtotal !== undefined
-      ? cart.discountedSubtotal
-      : Math.max(0, cart.subtotal - (cart.comboDiscount || 0));
+  const hasCartEntries = cart.items.length > 0 || (cart.combos?.length || 0) > 0;
+  const effSubtotal = cart.subtotal;
   const belowMinOrder = effSubtotal > 0 && effSubtotal < MIN_ORDER_AMOUNT;
   const remainingForMin = Math.max(0, MIN_ORDER_AMOUNT - effSubtotal);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (cart.items.length === 0) {
+    if (!hasCartEntries) {
       toast.error('Your cart is empty');
       return;
     }
@@ -198,6 +196,10 @@ export default function CheckoutPage() {
             quantity: i.quantity,
             selectedUnit: i.selectedUnit || i.product.unit,
           })),
+          combos: (cart.combos || []).map((c) => ({
+            posterId: c.posterId,
+            quantity: c.quantity,
+          })),
         }),
       };
       const { data } = await api.post('/orders', payload);
@@ -219,7 +221,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (cart.items.length === 0) {
+  if (!hasCartEntries) {
     return (
       <PageTransition>
         <SEO title="Checkout | Subash Groceries Shop" path="/checkout" noindex />
@@ -484,6 +486,31 @@ export default function CheckoutPage() {
             <div className="glass-panel sticky top-24 rounded-2xl p-5 sm:p-6">
               <h2 className="text-lg font-extrabold text-slate-900">Order Summary</h2>
               <ul className="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1">
+                {(cart.combos || []).map((combo) => (
+                  <li
+                    key={`combo-${combo.posterId}`}
+                    className="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/50 p-2"
+                  >
+                    <img
+                      src={getImageUrl(combo.imageUrl)}
+                      alt={combo.title || 'Combo Offer'}
+                      className="h-12 w-16 shrink-0 rounded-lg bg-white object-cover ring-1 ring-brand-200"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-block rounded-full bg-brand-600 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">
+                        Combo Offer · ×{combo.quantity}
+                      </span>
+                      <p className="mt-0.5 truncate text-xs font-semibold text-slate-600">
+                        {(combo.comboItems || [])
+                          .map((ci) => `${ci.quantity}× ${ci.product?.name}`)
+                          .join(', ')}
+                      </p>
+                    </div>
+                    <span className="text-sm font-extrabold text-brand-700">
+                      {formatRs(combo.lineTotal)}
+                    </span>
+                  </li>
+                ))}
                 {cart.items.map(({ product, selectedUnit, quantity, lineTotal }) => {
                   const displayUnit = selectedUnit || product.unit;
                   return (
@@ -512,12 +539,6 @@ export default function CheckoutPage() {
                   <span>Subtotal</span>
                   <span className="font-bold text-slate-900">{formatRs(cart.subtotal)}</span>
                 </div>
-                {cart.comboDiscount > 0 && (
-                  <div className="flex justify-between text-brand-700">
-                    <span className="font-bold">Combo savings</span>
-                    <span className="font-extrabold">-{formatRs(cart.comboDiscount)}</span>
-                  </div>
-                )}
                 <div className="flex justify-between text-slate-600">
                   <span>Delivery charge</span>
                   {belowMinOrder ? (

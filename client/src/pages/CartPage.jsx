@@ -22,14 +22,19 @@ import {
 } from '../utils/format';
 
 export default function CartPage() {
-  const { cart, loading, updateQuantity, removeFromCart } = useCart();
+  const {
+    cart,
+    loading,
+    updateQuantity,
+    removeFromCart,
+    updateComboQuantity,
+    removeComboFromCart,
+  } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
-  const effSubtotal =
-    cart.discountedSubtotal !== undefined
-      ? cart.discountedSubtotal
-      : Math.max(0, cart.subtotal - (cart.comboDiscount || 0));
+  const hasCartEntries = cart.items.length > 0 || (cart.combos?.length || 0) > 0;
+  const effSubtotal = cart.subtotal;
   const belowMinOrder = effSubtotal > 0 && effSubtotal < MIN_ORDER_AMOUNT;
   const remainingForMin = Math.max(0, MIN_ORDER_AMOUNT - effSubtotal);
   const remainingForFree = Math.max(0, FREE_DELIVERY_THRESHOLD + 1 - effSubtotal);
@@ -44,12 +49,12 @@ export default function CartPage() {
           Shopping Cart ({cart.totalItems} {cart.totalItems === 1 ? 'item' : 'items'})
         </h1>
 
-        {loading && cart.items.length === 0 ? (
+        {loading && !hasCartEntries ? (
           <div className="mt-6 space-y-4">
             <div className="skeleton h-28 rounded-2xl" />
             <div className="skeleton h-28 rounded-2xl" />
           </div>
-        ) : cart.items.length === 0 ? (
+        ) : !hasCartEntries ? (
           <div className="glass-panel mt-8 rounded-3xl px-6 py-20 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
               <ShoppingBag className="h-8 w-8" />
@@ -116,6 +121,73 @@ export default function CartPage() {
                   />
                 </div>
               </div>
+
+              {(cart.combos || []).map((combo) => (
+                <div
+                  key={`combo-${combo.posterId}`}
+                  className="glass-card flex items-center gap-4 rounded-2xl border border-brand-200 bg-brand-50/40 p-4"
+                >
+                  <img
+                    src={getImageUrl(combo.imageUrl)}
+                    alt={combo.title || 'Combo Offer'}
+                    className="h-20 w-24 shrink-0 rounded-xl bg-white object-cover ring-1 ring-brand-200 sm:h-24 sm:w-28"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-block rounded-full bg-brand-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                      Combo Offer
+                    </span>
+                    <p className="mt-1 text-sm font-bold text-slate-800">
+                      {(combo.comboItems || [])
+                        .map((ci) => `${ci.quantity}× ${ci.product?.name} (${ci.selectedUnit})`)
+                        .join(', ')}
+                    </p>
+                    <p className="mt-0.5 text-sm font-extrabold text-brand-700">
+                      {formatRs(combo.unitPrice)} / combo
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-emerald-600">
+                      Packs available: {combo.maxBundles}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex items-center rounded-xl border border-brand-200 bg-white">
+                        <button
+                          type="button"
+                          onClick={() => updateComboQuantity(combo.posterId, combo.quantity - 1)}
+                          aria-label="Decrease combo quantity"
+                          className="flex h-8 w-8 items-center justify-center text-brand-700 hover:bg-brand-50"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="min-w-[28px] text-center text-sm font-extrabold text-slate-900">
+                          {combo.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={combo.quantity >= combo.maxBundles}
+                          onClick={() => updateComboQuantity(combo.posterId, combo.quantity + 1)}
+                          aria-label="Increase combo quantity"
+                          className="flex h-8 w-8 items-center justify-center text-brand-700 hover:bg-brand-50 disabled:opacity-40"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-base font-extrabold text-slate-900">
+                          {formatRs(combo.lineTotal)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeComboFromCart(combo.posterId)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Remove
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
 
               {cart.items.map(({ product, selectedUnit, availableStock, quantity, unitPrice, lineTotal }) => {
                 const displayUnit = selectedUnit || product.unit;
@@ -198,12 +270,6 @@ export default function CartPage() {
                     <span>Items subtotal</span>
                     <span className="font-bold text-slate-900">{formatRs(cart.subtotal)}</span>
                   </div>
-                  {cart.comboDiscount > 0 && (
-                    <div className="flex justify-between text-brand-700">
-                      <span className="font-bold">Combo savings</span>
-                      <span className="font-extrabold">-{formatRs(cart.comboDiscount)}</span>
-                    </div>
-                  )}
                   <div className="flex justify-between text-slate-600">
                     <span>Delivery charge</span>
                     {belowMinOrder ? (

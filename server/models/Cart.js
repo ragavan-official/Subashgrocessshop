@@ -22,6 +22,23 @@ const cartItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const cartComboSchema = new mongoose.Schema(
+  {
+    poster: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Poster',
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: [1, 'Quantity must be at least 1'],
+      default: 1,
+    },
+  },
+  { _id: false }
+);
+
 const cartSchema = new mongoose.Schema(
   {
     user: {
@@ -31,6 +48,10 @@ const cartSchema = new mongoose.Schema(
       unique: true,
     },
     items: [cartItemSchema],
+    combos: {
+      type: [cartComboSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
