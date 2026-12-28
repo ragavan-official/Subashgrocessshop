@@ -127,6 +127,7 @@ export default function CategoriesPage() {
         }
         if (q && sortBy) {
           list = [...list].sort((a, b) => {
+            if (sortBy === 'latest') return new Date(b.createdAt) - new Date(a.createdAt);
             if (sortBy === 'price_asc') return a.price - b.price;
             if (sortBy === 'price_desc') return b.price - a.price;
             return a.name.localeCompare(b.name);
@@ -961,7 +962,8 @@ export default function CategoriesPage() {
                       aria-label="Sort products"
                       className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-7 text-sm font-semibold text-slate-700 outline-none focus:border-brand-500 sm:w-40"
                     >
-                      <option value="">Sort: Latest</option>
+                      <option value="">Sort: First Added</option>
+                      <option value="latest">Sort: Latest</option>
                       <option value="price_asc">Price: Low to High</option>
                       <option value="price_desc">Price: High to Low</option>
                       <option value="name">Name: A to Z</option>

@@ -98,10 +98,11 @@ const getProducts = async (req, res, next) => {
       };
     }
 
-    let sortObj = { createdAt: -1 };
+    let sortObj = { createdAt: 1 };
     if (sort === 'price_asc') sortObj = { price: 1 };
     else if (sort === 'price_desc') sortObj = { price: -1 };
     else if (sort === 'name') sortObj = { name: 1 };
+    else if (sort === 'latest') sortObj = { createdAt: -1 };
 
     const products = await Product.find(filter)
       .populate('category', 'name image subcategories')
@@ -122,7 +123,7 @@ const searchProducts = async (req, res, next) => {
     if (!q) {
       const products = await Product.find()
         .populate('category', 'name image subcategories')
-        .sort({ createdAt: -1 });
+        .sort({ createdAt: 1 });
       return res.json({ products });
     }
 
@@ -139,7 +140,7 @@ const searchProducts = async (req, res, next) => {
       ],
     })
       .populate('category', 'name image subcategories')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: 1 });
 
     res.json({ products });
   } catch (error) {
