@@ -1,11 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Clock,
-  MapPin,
-  ChevronDown,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import api from '../api/axios';
 import SEO from '../components/SEO';
 import { FadeContent, Magnet } from '../components/reactbits';
@@ -19,38 +14,6 @@ import {
 } from '../components/common/SkeletonCard';
 import PageTransition from '../components/common/PageTransition';
 import ScrollStoryHome from '../components/ScrollStoryHome';
-
-const HOME_CATEGORY_LINKS = [
-  { label: 'Groceries', to: '/products' },
-  { label: 'Dal, Rice & Atta', to: '/dal-rice-atta' },
-  { label: 'Masala & Spices', to: '/masala-spices' },
-  { label: 'Dairy & Bakery', to: '/products?category=Dairy' },
-  { label: 'Dry Fruits & Nuts', to: '/products?category=Snacks&subcategory=Dry%20Fruits%20%26%20Nuts' },
-  { label: 'Snacks & Beverages', to: '/products?category=Snacks' },
-  { label: 'Household Essentials', to: '/products?category=Household' },
-  { label: 'Contact Us', to: '/contact' },
-  { label: 'Track Order', to: '/track-order' },
-  { label: 'About Us', to: '/about' },
-];
-
-const HOME_FAQS = [
-  {
-    q: 'Where is Subash Groceries Shop located?',
-    a: 'Subash Groceries Shop is located opposite Sri ulaga mutharamman kovil, Melapalayam, Tirunelveli, Tamil Nadu 627005.',
-  },
-  {
-    q: 'Do you deliver groceries in Melapalayam?',
-    a: 'Yes, order groceries online from ssgroceryshop.com for home delivery in Melapalayam and nearby areas.',
-  },
-  {
-    q: 'What products are available?',
-    a: 'Dal, rice, atta, masala, spices, dairy, bakery, dry fruits, snacks, beverages and household essentials are available.',
-  },
-  {
-    q: 'How can I track my order?',
-    a: 'Use your tracking ID on the website Track Delivery section to see order status.',
-  },
-];
 
 const HOME_JSON_LD = [
   {
@@ -98,18 +61,6 @@ const HOME_JSON_LD = [
       target: 'https://ssgroceryshop.com/products?search={search_term_string}',
       'query-input': 'required name=search_term_string',
     },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: HOME_FAQS.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a,
-      },
-    })),
   },
 ];
 
@@ -324,82 +275,6 @@ export default function HomePage() {
                 </Magnet>
               </div>
             </div>
-          </FadeContent>
-
-          {/* Local Info, Ordering Guide & FAQs (natural customer content matching FAQPage JSON-LD) */}
-          <FadeContent className="mt-8 sm:mt-10" delay={0.08}>
-            <section
-              aria-labelledby="grocery-shop-melapalayam-heading"
-              className="glass-panel rounded-2xl p-5 sm:rounded-3xl sm:p-8"
-            >
-              <div className="grid gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <h2
-                    id="grocery-shop-melapalayam-heading"
-                    className="text-xl font-extrabold tracking-tight text-[#123524] sm:text-2xl"
-                  >
-                    Grocery Shop in Melapalayam, Tirunelveli
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#355846]">
-                    Subash Groceries Shop is your local grocery shop in Melapalayam for dal, rice,
-                    atta, masala, spices, dairy, bakery, dry fruits, snacks, beverages and
-                    household essentials. Order online from ssgroceryshop.com for fast home
-                    delivery in Melapalayam and nearby areas.
-                  </p>
-
-                  <div className="mt-4 space-y-2 rounded-2xl border border-brand-100 bg-[#F7FDF3] p-4 text-xs text-[#355846] sm:text-sm">
-                    <p className="flex items-start gap-2">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
-                      <span>
-                        <strong>Address:</strong> Sri ulaga mutharamman kovil, opposite,
-                        Melapalayam, Tirunelveli, Tamil Nadu 627005
-                      </span>
-                    </p>
-                    <p className="flex items-start gap-2">
-                      <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                      <span>
-                        <strong>Opening Hours:</strong> 07:00 AM – 01:30 PM · Min order Rs.100 ·
-                        Rs.20 delivery (FREE above Rs.499)
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {HOME_CATEGORY_LINKS.map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold text-[#123524] transition hover:border-brand-500 hover:bg-brand-50"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7">
-                  <h2 className="mb-3 text-lg font-extrabold tracking-tight text-[#123524] sm:text-xl">
-                    Frequently Asked Questions
-                  </h2>
-                  <div className="space-y-2">
-                    {HOME_FAQS.map((item) => (
-                      <details
-                        key={item.q}
-                        className="group rounded-2xl border border-brand-100 bg-white/90 px-4 py-3 transition open:border-brand-300 open:shadow-sm"
-                      >
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#123524]">
-                          <span>{item.q}</span>
-                          <ChevronDown className="h-4 w-4 shrink-0 text-brand-600 transition-transform duration-200 group-open:rotate-180" />
-                        </summary>
-                        <p className="mt-2 text-xs leading-relaxed text-[#355846] sm:text-sm">
-                          {item.a}
-                        </p>
-                      </details>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
           </FadeContent>
         </div>
       </PageTransition>
