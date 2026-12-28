@@ -40,7 +40,7 @@ const normalizeSubcategories = (raw) => {
 const getCategories = async (_req, res, next) => {
   try {
     const [categories, counts, subCounts] = await Promise.all([
-      Category.find().sort({ name: 1 }).lean(),
+      Category.find().sort({ createdAt: 1 }).lean(),
       Product.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
       Product.aggregate([
         { $match: { subcategory: { $exists: true, $ne: '' } } },
