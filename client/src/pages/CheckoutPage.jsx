@@ -10,6 +10,7 @@ import {
   ExternalLink,
   X,
   MessageSquareText,
+  Plus,
 } from 'lucide-react';
 import api from '../api/axios';
 import SEO from '../components/SEO';
@@ -557,6 +558,14 @@ export default function CheckoutPage() {
                   `Place Order · ${formatRs(cart.totalAmount)}`
                 )}
               </button>
+
+              <Link
+                to="/products"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border-2 border-brand-600 bg-brand-50 py-3.5 text-sm font-extrabold text-brand-700 transition hover:bg-brand-100 active:scale-95"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2.8} />
+                Add More Products
+              </Link>
 
               <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500">
                 <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
