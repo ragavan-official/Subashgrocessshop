@@ -191,6 +191,11 @@ export default function Navbar() {
     }
   };
 
+  const isTrackRoute =
+    location.pathname === '/track' ||
+    location.pathname === '/track-order' ||
+    location.pathname.startsWith('/track/');
+
   const navLinks = [
     { to: '/', label: 'Home', active: location.pathname === '/' },
     {
@@ -209,13 +214,17 @@ export default function Navbar() {
     ...(isAuthenticated
       ? [{ to: '/orders', label: 'Orders', active: location.pathname.startsWith('/orders') }]
       : []),
-    {
-      to: '#contact-us',
-      label: 'Contact Us',
-      icon: PhoneCall,
-      active: false,
-      onClick: handleContactClick,
-    },
+    ...(!isTrackRoute
+      ? [
+          {
+            to: '#contact-us',
+            label: 'Contact Us',
+            icon: PhoneCall,
+            active: false,
+            onClick: handleContactClick,
+          },
+        ]
+      : []),
   ];
 
   // Always light frosted navbar matching the fresh light home story theme (rgba(255,255,255,0.78) on md+ desktop, #123524 text)
@@ -559,19 +568,21 @@ export default function Navbar() {
           >
             <Truck className="h-4 w-4" />
           </Link>
-          <a
-            href="#contact-us"
-            onClick={handleContactClick}
-            title="Contact Us"
-            aria-label="Contact Us"
-            className={`hidden h-9 w-9 items-center justify-center rounded-full border transition md:flex lg:hidden ${
-              isDark
-                ? 'border-[#F6EEDC]/20 bg-[#12301f] text-[#22C55E] hover:border-[#22C55E]'
-                : 'border-slate-200 bg-white text-brand-600 hover:border-brand-300 hover:bg-brand-50'
-            }`}
-          >
-            <PhoneCall className="h-4 w-4" />
-          </a>
+          {!isTrackRoute && (
+            <a
+              href="#contact-us"
+              onClick={handleContactClick}
+              title="Contact Us"
+              aria-label="Contact Us"
+              className={`hidden h-9 w-9 items-center justify-center rounded-full border transition md:flex lg:hidden ${
+                isDark
+                  ? 'border-[#F6EEDC]/20 bg-[#12301f] text-[#22C55E] hover:border-[#22C55E]'
+                  : 'border-slate-200 bg-white text-brand-600 hover:border-brand-300 hover:bg-brand-50'
+              }`}
+            >
+              <PhoneCall className="h-4 w-4" />
+            </a>
+          )}
 
           {/* Cart Pill (live count) */}
           <button
@@ -804,17 +815,19 @@ export default function Navbar() {
                 >
                   <Truck className="h-4 w-4 text-accent-500" /> Track
                 </Link>
-                <a
-                  href="#contact-us"
-                  onClick={handleContactClick}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold ${
-                    isDark
-                      ? 'border border-[#F59E0B]/40 bg-[#12301f] text-[#F59E0B]'
-                      : 'border border-brand-200 bg-brand-50/80 text-brand-800'
-                  }`}
-                >
-                  <PhoneCall className="h-4 w-4 text-brand-500" /> Contact Us
-                </a>
+                {!isTrackRoute && (
+                  <a
+                    href="#contact-us"
+                    onClick={handleContactClick}
+                    className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-bold ${
+                      isDark
+                        ? 'border border-[#F59E0B]/40 bg-[#12301f] text-[#F59E0B]'
+                        : 'border border-brand-200 bg-brand-50/80 text-brand-800'
+                    }`}
+                  >
+                    <PhoneCall className="h-4 w-4 text-brand-500" /> Contact Us
+                  </a>
+                )}
                 {isAuthenticated ? (
                   <>
                     <Link
