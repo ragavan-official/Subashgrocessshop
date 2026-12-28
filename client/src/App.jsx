@@ -52,6 +52,10 @@ import NotFoundPage from './pages/NotFoundPage';
 function AppShell() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isTrackRoute =
+    location.pathname === '/track' ||
+    location.pathname === '/track-order' ||
+    location.pathname.startsWith('/track/');
 
   return (
     <div className="flex min-h-[100dvh] w-full flex-col overflow-x-clip">
@@ -165,7 +169,7 @@ function AppShell() {
           </Routes>
         </AnimatePresence>
       </main>
-      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && !isTrackRoute && <Footer />}
       {!isAdminRoute && <MobileDock />}
       {!isAdminRoute && <FloatingContactButtons />}
       {!isAdminRoute && <CartDrawer />}
