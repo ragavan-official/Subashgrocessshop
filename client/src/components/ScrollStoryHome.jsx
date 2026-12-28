@@ -525,7 +525,8 @@ export default function ScrollStoryHome() {
       if (!sRect.height || !slotRect.height) return;
       // Bag (168px) + items peeking above (~40px) ≈ 208px visual height
       const fittedScale = clamp((slotRect.height - 6) / 208, 0.48, 0.78);
-      const visualCenterY = slotRect.top + slotRect.height / 2 + 12 * fittedScale;
+      // Place slightly higher in the open slot so there is clear space above "Fresh to your door."
+      const visualCenterY = slotRect.top + slotRect.height / 2 - 16 * fittedScale;
       const stageCenterY = sRect.top + sRect.height / 2;
       setMobileBagOffset({
         y: Math.round(visualCenterY - stageCenterY),
