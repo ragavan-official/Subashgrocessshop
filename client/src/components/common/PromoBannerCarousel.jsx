@@ -4,11 +4,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const BANNERS = [
   {
-    src: '/banners/01-fresh-veg-fruits.webp',
-    alt: 'Fresh Vegetables and Fruits — Farm Fresh, Delivered Fast at Subash Groceries Shop',
-    to: '/products?category=Vegetables',
-  },
-  {
     src: '/banners/02-grocery-grains.webp',
     alt: 'Grocery — Atta, Rice, Pulses and Grains at Subash Groceries Shop',
     to: '/products',
@@ -67,7 +62,12 @@ export default function PromoBannerCarousel() {
   const slides = useMemo(() => {
     const groups = [];
     for (let i = 0; i < BANNERS.length; i += perSlide) {
-      groups.push(BANNERS.slice(i, i + perSlide));
+      const slice = BANNERS.slice(i, i + perSlide);
+      // Avoid a half-empty desktop slide when banner count is odd
+      if (perSlide === 2 && slice.length === 1 && BANNERS.length > 1) {
+        slice.push(BANNERS[0]);
+      }
+      groups.push(slice);
     }
     return groups;
   }, [perSlide]);
