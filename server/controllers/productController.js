@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
+const { saveImageBuffer } = require('../middleware/uploadMiddleware');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -227,7 +228,7 @@ const createProduct = async (req, res, next) => {
 
     let image = req.body.image ? String(req.body.image).trim() : '/uploads/prod-default.svg';
     if (req.file) {
-      image = `/uploads/${req.file.filename}`;
+      image = await saveImageBuffer(req.file);
     }
 
     const product = await Product.create({
@@ -353,7 +354,7 @@ const updateProduct = async (req, res, next) => {
     }
 
     if (req.file) {
-      product.image = `/uploads/${req.file.filename}`;
+      product.image = await saveImageBuffer(req.file);
     } else if (req.body.image !== undefined && String(req.body.image).trim() !== '') {
       product.image = String(req.body.image).trim();
     }

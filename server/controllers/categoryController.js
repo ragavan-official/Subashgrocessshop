@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
+const { saveImageBuffer } = require('../middleware/uploadMiddleware');
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -133,7 +134,7 @@ const createCategory = async (req, res, next) => {
     let image = req.body.image ? String(req.body.image).trim() : '/uploads/cat-vegetables.svg';
     const catFile = req.file || req.files?.image?.[0];
     if (catFile) {
-      image = `/uploads/${catFile.filename}`;
+      image = await saveImageBuffer(catFile);
     }
 
     const uploadedSubFiles = Array.isArray(req.files?.subcategoryImages)
@@ -164,7 +165,7 @@ const createCategory = async (req, res, next) => {
             ) {
               customSubEntries.push({
                 name: subName,
-                image: `/uploads/${uploadedSubFiles[Number(idx)].filename}`,
+                image: await saveImageBuffer(uploadedSubFiles[Number(idx)]),
               });
             } else if (row?.image && String(row.image).trim()) {
               customSubEntries.push({
@@ -230,7 +231,7 @@ const updateCategory = async (req, res, next) => {
     }
 
     if (req.file) {
-      category.image = `/uploads/${req.file.filename}`;
+      category.image = await saveImageBuffer(req.file);
     } else if (req.body.image !== undefined && String(req.body.image).trim() !== '') {
       category.image = String(req.body.image).trim();
     }
@@ -271,7 +272,7 @@ const addSubcategory = async (req, res, next) => {
 
     if (req.file || (req.body.image && String(req.body.image).trim())) {
       const subImg = req.file
-        ? `/uploads/${req.file.filename}`
+        ? await saveImageBuffer(req.file)
         : String(req.body.image).trim();
       const existingMeta = Array.isArray(category.subcategoryImages)
         ? category.subcategoryImages.filter(
@@ -336,7 +337,7 @@ const renameSubcategory = async (req, res, next) => {
       (e) => String(e?.name || '').toLowerCase() === exactOld.toLowerCase()
     );
     const newImg = req.file
-      ? `/uploads/${req.file.filename}`
+      ? await saveImageBuffer(req.file)
       : req.body.image && String(req.body.image).trim()
       ? String(req.body.image).trim()
       : null;
