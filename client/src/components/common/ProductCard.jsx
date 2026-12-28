@@ -133,41 +133,41 @@ function ProductCard({ product }) {
             )}
           </p>
 
-          {/* Price + CTA */}
-          <div className="mt-auto flex items-end justify-between gap-1 pt-1.5 sm:gap-1.5 sm:pt-2">
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold leading-none text-slate-900 sm:text-sm">
+          {/* Price + Big Full-Width Add CTA */}
+          <div className="mt-auto space-y-1.5 pt-2 sm:space-y-2 sm:pt-2.5">
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <p className="text-sm font-extrabold leading-none text-slate-900 sm:text-base">
                 {formatRs(effectivePrice)}
               </p>
               {discountPercent > 0 && (
-                <p className="mt-0.5 text-[9px] font-medium text-slate-400 line-through sm:text-[10px]">
+                <p className="text-[10px] font-medium text-slate-400 line-through sm:text-xs">
                   {formatRs(priceSource.price)}
                 </p>
               )}
             </div>
 
             {qty > 0 && !outOfStock ? (
-              <div className="flex shrink-0 items-center rounded-md bg-brand-600 text-white shadow-sm sm:rounded-lg">
+              <div className="flex h-9 w-full items-center justify-between overflow-hidden rounded-xl bg-brand-600 text-white shadow-sm sm:h-10">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={(e) => handleQtyChange(e, qty - 1)}
                   aria-label="Decrease quantity"
-                  className="flex h-6 w-5 items-center justify-center rounded-l-md transition-transform active:scale-90 hover:bg-brand-700 disabled:opacity-60 sm:h-7 sm:w-7 sm:rounded-l-lg"
+                  className="flex h-full w-10 items-center justify-center transition-colors active:scale-95 hover:bg-brand-700 disabled:opacity-60 sm:w-11"
                 >
-                  <Minus className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                  <Minus className="h-4 w-4" strokeWidth={2.6} />
                 </button>
-                <span className="min-w-[14px] text-center text-[10px] font-extrabold sm:min-w-[18px] sm:text-[11px]">
-                  {busy ? <Loader2 className="mx-auto h-2.5 w-2.5 animate-spin sm:h-3 sm:w-3" /> : qty}
+                <span className="flex-1 text-center text-xs font-extrabold sm:text-sm">
+                  {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : qty}
                 </span>
                 <button
                   type="button"
                   disabled={busy || qty >= activeStock}
                   onClick={(e) => handleQtyChange(e, qty + 1)}
                   aria-label="Increase quantity"
-                  className="flex h-6 w-5 items-center justify-center rounded-r-md transition-transform active:scale-90 hover:bg-brand-700 disabled:opacity-50 sm:h-7 sm:w-7 sm:rounded-r-lg"
+                  className="flex h-full w-10 items-center justify-center transition-colors active:scale-95 hover:bg-brand-700 disabled:opacity-50 sm:w-11"
                 >
-                  <Plus className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                  <Plus className="h-4 w-4" strokeWidth={2.6} />
                 </button>
               </div>
             ) : (
@@ -175,19 +175,19 @@ function ProductCard({ product }) {
                 type="button"
                 disabled={outOfStock || busy}
                 onClick={handleAdd}
-                className={`inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded-md px-1.5 text-[10px] font-bold transition-[transform,background-color,border-color] sm:h-7 sm:gap-1 sm:rounded-lg sm:px-2.5 sm:text-[11px] ${
+                className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-[transform,background-color,border-color] sm:h-10 sm:text-sm ${
                   outOfStock
                     ? 'cursor-not-allowed bg-slate-100 text-slate-400'
-                    : 'border border-brand-600 bg-brand-600 text-white shadow-sm hover:border-brand-700 hover:bg-brand-700 active:scale-90 active:bg-brand-800'
+                    : 'border border-brand-600 bg-brand-600 text-white shadow-sm hover:border-brand-700 hover:bg-brand-700 active:scale-95 active:bg-brand-800'
                 }`}
               >
                 {busy ? (
-                  <Loader2 className="h-2.5 w-2.5 animate-spin sm:h-3 sm:w-3" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : outOfStock ? (
-                  'Out'
+                  'Out of Stock'
                 ) : (
                   <>
-                    <ShoppingCart className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                    <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.4} />
                     Add
                   </>
                 )}
