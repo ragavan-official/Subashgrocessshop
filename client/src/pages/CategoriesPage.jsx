@@ -9,6 +9,11 @@ import {
   ShoppingBag,
   Truck,
   RotateCcw,
+  Tag,
+  ShoppingCart,
+  Plus,
+  Minus,
+  Loader2,
 } from 'lucide-react';
 import api from '../api/axios';
 import SEO from '../components/SEO';
@@ -17,15 +22,18 @@ import ProductCard from '../components/common/ProductCard';
 import { ProductSkeletonGrid } from '../components/common/SkeletonCard';
 import PageTransition from '../components/common/PageTransition';
 import BackButton from '../components/common/BackButton';
-import { getImageUrl } from '../utils/format';
+import { useCart } from '../context/CartContext';
+import { formatRs, getImageUrl } from '../utils/format';
 
 export default function CategoriesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { cart, addComboToCart, updateComboQuantity } = useCart();
   const initialCategory = searchParams.get('category') || 'All';
   const initialSubcategory = searchParams.get('subcategory') || '';
   const initialQuery = searchParams.get('search') || searchParams.get('q') || '';
 
   const [categories, setCategories] = useState([]);
+  const [combos, setCombos] = useState([]);
   const [products, setProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedSubcategory, setSelectedSubcategory] = useState(initialSubcategory);
@@ -35,7 +43,9 @@ export default function CategoriesPage() {
   const [searchText, setSearchText] = useState(initialQuery);
   const [sortBy, setSortBy] = useState('');
   const [loadingCats, setLoadingCats] = useState(true);
+  const [loadingCombos, setLoadingCombos] = useState(true);
   const [loadingProds, setLoadingProds] = useState(true);
+  const [busyComboId, setBusyComboId] = useState(null);
 
   useEffect(() => {
     const nextCat = searchParams.get('category') || 'All';
@@ -57,9 +67,26 @@ export default function CategoriesPage() {
         }
       })
       .finally(() => setLoadingCats(false));
+
+    api
+      .get('/posters')
+      .then(({ data }) => {
+        const activeCombos = (data.posters || []).filter(
+          (p) => Array.isArray(p.comboItems) && p.comboItems.length > 0
+        );
+        setCombos(activeCombos);
+      })
+      .catch(() => setCombos([]))
+      .finally(() => setLoadingCombos(false));
   }, []);
 
+  const isCombosSelected = selectedCategory.toLowerCase() === 'combos';
+
   useEffect(() => {
+    if (isCombosSelected) {
+      setLoadingProds(false);
+      return undefined;
+    }
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
@@ -117,7 +144,35 @@ export default function CategoriesPage() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [selectedCategory, selectedSubcategory, searchText, sortBy]);
+  }, [selectedCategory, selectedSubcategory, searchText, sortBy, isCombosSelected]);
+
+  const filteredCombos = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return combos;
+    return combos.filter((c) => {
+      if ((c.title || '').toLowerCase().includes(q)) return true;
+      return (c.comboItems || []).some((ci) =>
+        (ci.product?.name || '').toLowerCase().includes(q)
+      );
+    });
+  }, [combos, searchText]);
+
+  const getComboCartQty = (posterId) => {
+    const found = (cart.combos || []).find((c) => String(c.posterId) === String(posterId));
+    return found ? found.quantity : 0;
+  };
+
+  const handleAddCombo = async (combo) => {
+    setBusyComboId(combo._id);
+    await addComboToCart(combo, true);
+    setBusyComboId(null);
+  };
+
+  const handleComboQty = async (combo, nextQty) => {
+    setBusyComboId(combo._id);
+    await updateComboQuantity(combo._id, nextQty);
+    setBusyComboId(null);
+  };
 
   const activeCategoryObj = useMemo(
     () =>
@@ -206,6 +261,11 @@ export default function CategoriesPage() {
 
   const isCatFilter = selectedCategory && selectedCategory !== 'All';
   const CATEGORY_SEO = {
+    combos: {
+      title: 'Combo Offers in Melapalayam | Subash Groceries Shop',
+      desc: 'Save more on grocery combo packs with dal, rice, atta, masala and daily essentials at Subash Groceries Shop, Melapalayam.',
+      heading: 'Combo Offers in Melapalayam',
+    },
     dairy: {
       title: 'Dairy & Bakery in Melapalayam | Subash Groceries Shop',
       desc: 'Buy fresh milk, curd, paneer, butter, ghee, cheese and bakery essentials online in Melapalayam, Tirunelveli from Subash Groceries Shop.',
@@ -294,7 +354,7 @@ export default function CategoriesPage() {
         {/* Top Category Switcher Strip: always shown when a category is tapped (so users
             can switch categories in 1 tap while the left rail shows subcategory images),
             and shown on mobile when browsing All Products. */}
-        <div className={`mb-3.5 sm:mb-4 ${isCategorySelected ? 'block' : 'lg:hidden'}`}>
+        <div className={`mb-3.5 sm:mb-4 ${isCategorySelected || isCombosSelected ? 'block' : 'lg:hidden'}`}>
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:gap-2.5 lg:flex-wrap lg:overflow-visible">
             <button
               type="button"
@@ -324,6 +384,37 @@ export default function CategoriesPage() {
                   }`}
                 >
                   {totalProducts}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => selectCategory('Combos')}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-extrabold transition sm:px-4 sm:py-2 sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-sm ${
+                isCombosSelected
+                  ? 'bg-gradient-to-r from-[#D97706] to-[#F59E0B] text-white shadow-[0_8px_20px_rgba(245,158,11,0.35)]'
+                  : 'border border-amber-200/90 bg-white/[0.95] text-[#123524] shadow-[0_4px_14px_rgba(18,53,36,0.08)] hover:border-amber-400 hover:bg-amber-50'
+              }`}
+            >
+              <span
+                className={`flex h-7 w-7 items-center justify-center rounded-xl sm:h-8 sm:w-8 ${
+                  isCombosSelected
+                    ? 'bg-white/25 text-white'
+                    : 'bg-amber-100 text-amber-700'
+                }`}
+              >
+                <Tag className="h-4 w-4" />
+              </span>
+              <span>Combos</span>
+              {combos.length > 0 && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-none ${
+                    isCombosSelected
+                      ? 'bg-white/25 text-white'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {combos.length}
                 </span>
               )}
             </button>
@@ -567,6 +658,46 @@ export default function CategoriesPage() {
                 )}
               </button>
 
+              {/* Combos Row */}
+              <button
+                type="button"
+                onClick={() => selectCategory('Combos')}
+                className={`group relative flex w-full shrink-0 items-center justify-between border-b border-brand-100/80 px-3.5 py-2.5 text-left transition ${
+                  isCombosSelected
+                    ? 'bg-gradient-to-r from-amber-100 via-[#FFF8E7] to-white text-[#123524]'
+                    : 'bg-white/60 text-[#355846] hover:bg-amber-50/60'
+                }`}
+              >
+                {isCombosSelected && (
+                  <span className="absolute bottom-1.5 left-0 top-1.5 w-1 rounded-r-full bg-accent-500" />
+                )}
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                      isCombosSelected
+                        ? 'bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white shadow-[0_6px_14px_rgba(245,158,11,0.32)]'
+                        : 'bg-amber-100 text-amber-700 ring-1 ring-amber-200/80 group-hover:bg-amber-200'
+                    }`}
+                  >
+                    <Tag className="h-4 w-4" />
+                  </span>
+                  <span className="truncate text-[13px] font-extrabold">
+                    Combos
+                  </span>
+                </span>
+                {combos.length > 0 && (
+                  <span
+                    className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                      isCombosSelected
+                        ? 'bg-accent-500 text-white'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {combos.length}
+                  </span>
+                )}
+              </button>
+
               {/* Scrollable Category Accordion List */}
               {loadingCats ? (
                 <div className="space-y-2 p-3">
@@ -775,7 +906,11 @@ export default function CategoriesPage() {
                   {displayHeading}
                 </h1>
                 <p className="mt-0.5 pl-3.5 text-[11px] text-slate-500 sm:pl-4 sm:text-xs">
-                  {loadingProds
+                  {isCombosSelected
+                    ? loadingCombos
+                      ? 'Loading combos...'
+                      : `Showing ${filteredCombos.length} combo${filteredCombos.length === 1 ? '' : 's'}`
+                    : loadingProds
                     ? 'Updating catalog...'
                     : `Showing ${products.length} item${products.length === 1 ? '' : 's'}`}
                 </p>
@@ -817,25 +952,157 @@ export default function CategoriesPage() {
                   )}
                 </div>
 
-                <div className="relative flex items-center">
-                  <SlidersHorizontal className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    aria-label="Sort products"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-7 text-sm font-semibold text-slate-700 outline-none focus:border-brand-500 sm:w-40"
-                  >
-                    <option value="">Sort: Latest</option>
-                    <option value="price_asc">Price: Low to High</option>
-                    <option value="price_desc">Price: High to Low</option>
-                    <option value="name">Name: A to Z</option>
-                  </select>
-                </div>
+                {!isCombosSelected && (
+                  <div className="relative flex items-center">
+                    <SlidersHorizontal className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      aria-label="Sort products"
+                      className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-7 text-sm font-semibold text-slate-700 outline-none focus:border-brand-500 sm:w-40"
+                    >
+                      <option value="">Sort: Latest</option>
+                      <option value="price_asc">Price: Low to High</option>
+                      <option value="price_desc">Price: High to Low</option>
+                      <option value="name">Name: A to Z</option>
+                    </select>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Products Grid */}
-            {loadingProds ? (
+            {/* Combos Grid or Products Grid */}
+            {isCombosSelected ? (
+              loadingCombos ? (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="skeleton h-64 rounded-2xl" />
+                  <div className="skeleton h-64 rounded-2xl" />
+                </div>
+              ) : filteredCombos.length === 0 ? (
+                <div className="glass-panel rounded-3xl px-6 py-16 text-center">
+                  <p className="text-lg font-bold text-slate-900">No combo offers right now</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Check back soon for fresh combo deals or browse all groceries.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="mt-5 rounded-full bg-brand-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
+                  >
+                    Browse All Products
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {filteredCombos.map((combo) => {
+                    const qty = getComboCartQty(combo._id);
+                    const busy = busyComboId === combo._id;
+                    const outOfStock = !combo.comboInStock;
+                    const hasDiscount = Number(combo.comboSavings || 0) > 0;
+                    const displayPrice =
+                      combo.effectiveComboPrice !== undefined
+                        ? combo.effectiveComboPrice
+                        : combo.regularTotal || 0;
+                    return (
+                      <div
+                        key={combo._id}
+                        className="glass-card flex flex-col overflow-hidden rounded-2xl border border-brand-200/80 bg-white"
+                      >
+                        <div className="relative w-full overflow-hidden">
+                          <img
+                            src={getImageUrl(combo.imageUrl)}
+                            alt={combo.title || 'Combo Offer'}
+                            className="block h-auto max-h-[280px] w-full object-cover object-center"
+                            loading="lazy"
+                          />
+                          {hasDiscount && (
+                            <span className="absolute left-3 top-3 rounded-full bg-accent-500 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
+                              SAVE {formatRs(combo.comboSavings)}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-1 flex-col gap-3 p-3.5 sm:p-4">
+                          <div className="flex flex-wrap gap-1.5">
+                            {(combo.comboItems || []).map((ci) => (
+                              <span
+                                key={`${ci.product?._id}-${ci.selectedUnit}`}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 py-0.5 pl-0.5 pr-2 text-[11px] font-bold text-slate-700"
+                              >
+                                <img
+                                  src={getImageUrl(ci.product?.image)}
+                                  alt={ci.product?.name}
+                                  className="h-5 w-5 rounded-full object-cover"
+                                />
+                                {ci.quantity}× {ci.product?.name} ({ci.selectedUnit})
+                              </span>
+                            ))}
+                          </div>
+                          <div className="mt-auto space-y-2">
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-xl font-extrabold text-[#123524]">
+                                {formatRs(displayPrice)}
+                              </span>
+                              {hasDiscount && (
+                                <span className="text-xs font-semibold text-slate-400 line-through">
+                                  {formatRs(combo.regularTotal)}
+                                </span>
+                              )}
+                            </div>
+                            {qty > 0 && !outOfStock ? (
+                              <div className="flex h-11 w-full items-center justify-between overflow-hidden rounded-xl bg-brand-600 text-white shadow-sm sm:h-12">
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleComboQty(combo, qty - 1)}
+                                  aria-label="Decrease combo quantity"
+                                  className="flex h-full w-12 items-center justify-center hover:bg-brand-700 disabled:opacity-60"
+                                >
+                                  <Minus className="h-5 w-5" strokeWidth={2.8} />
+                                </button>
+                                <span className="flex-1 text-center text-base font-extrabold">
+                                  {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : qty}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleComboQty(combo, qty + 1)}
+                                  aria-label="Increase combo quantity"
+                                  className="flex h-full w-12 items-center justify-center hover:bg-brand-700 disabled:opacity-50"
+                                >
+                                  <Plus className="h-5 w-5" strokeWidth={2.8} />
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={outOfStock || busy}
+                                onClick={() => handleAddCombo(combo)}
+                                className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold tracking-wide transition active:scale-95 sm:h-12 sm:text-[15px] ${
+                                  outOfStock
+                                    ? 'cursor-not-allowed bg-slate-100 text-slate-400'
+                                    : 'bg-brand-600 text-white shadow-glow hover:bg-brand-700'
+                                }`}
+                              >
+                                {busy ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : outOfStock ? (
+                                  'Out of Stock'
+                                ) : (
+                                  <>
+                                    <ShoppingCart className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
+                                    Add Combo
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            ) : loadingProds ? (
               <ProductSkeletonGrid count={8} />
             ) : products.length === 0 ? (
               <div className="glass-panel rounded-3xl px-6 py-16 text-center">
@@ -875,6 +1142,7 @@ export default function CategoriesPage() {
               <div className="flex flex-wrap gap-1.5">
                 {[
                   { label: 'Groceries', to: '/products' },
+                  { label: 'Combo Offers', to: '/products?category=Combos' },
                   { label: 'Dal, Rice & Atta', to: '/dal-rice-atta' },
                   { label: 'Masala & Spices', to: '/masala-spices' },
                   { label: 'Dairy & Bakery', to: '/products?category=Dairy' },
