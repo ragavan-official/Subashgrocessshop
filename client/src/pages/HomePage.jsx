@@ -151,6 +151,12 @@ export default function HomePage() {
   }, []);
 
   // Group products by category preserving category order
+  const activeCombos = useMemo(
+    () => posters.filter((p) => Array.isArray(p.comboItems) && p.comboItems.length > 0),
+    [posters]
+  );
+
+  // Group products by category preserving category order
   const categorySections = useMemo(() => {
     const grouped = new Map();
     for (const p of products) {
@@ -229,6 +235,19 @@ export default function HomePage() {
                     }
                   />
                 ))}
+                <CategoryCard
+                  key="combos"
+                  category={{
+                    name: 'Combos',
+                    image: activeCombos[0]?.imageUrl || posters[0]?.imageUrl || '/logo-full.png',
+                    productCount: activeCombos.length,
+                    countLabel:
+                      activeCombos.length > 0
+                        ? `${activeCombos.length} ${activeCombos.length === 1 ? 'combo' : 'combos'}`
+                        : 'View offers',
+                  }}
+                  onClick={() => navigate('/products?category=Combos')}
+                />
               </div>
             )}
           </FadeContent>

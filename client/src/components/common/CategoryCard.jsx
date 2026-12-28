@@ -28,7 +28,7 @@ function CategoryCard({ category, active = false, onClick }) {
       </p>
       {typeof category.productCount === 'number' && (
         <span className="text-[8.5px] font-medium text-slate-400 sm:text-[10px]">
-          {category.productCount} {category.productCount === 1 ? 'item' : 'items'}
+          {category.countLabel || `${category.productCount} ${category.productCount === 1 ? 'item' : 'items'}`}
         </span>
       )}
     </button>
