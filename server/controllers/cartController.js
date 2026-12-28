@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
+const Poster = require('../models/Poster');
+const { computeComboSavings } = require('../utils/comboPricing');
 
 const MIN_ORDER_AMOUNT = 100;
 const FREE_DELIVERY_THRESHOLD = 499;
@@ -32,11 +34,12 @@ const resolveVariant = (product, selectedUnit) => {
   return product.variants[0];
 };
 
-const formatCartResponse = (cart) => {
+const formatCartResponse = async (cart) => {
   const validItems = (cart?.items || []).filter((item) => item.product !== null);
   let subtotal = 0;
   let totalItems = 0;
 
+  const lineItemsForCombo = [];
   const items = validItems.map((item) => {
     const prod = item.product;
     const variant = resolveVariant(prod, item.selectedUnit);
@@ -46,6 +49,12 @@ const formatCartResponse = (cart) => {
     const lineTotal = unitPrice * item.quantity;
     subtotal += lineTotal;
     totalItems += item.quantity;
+    lineItemsForCombo.push({
+      productId: String(prod._id),
+      selectedUnit: activeUnit,
+      quantity: item.quantity,
+      unitPrice,
+    });
     return {
       product: prod,
       selectedUnit: activeUnit,
@@ -56,19 +65,42 @@ const formatCartResponse = (cart) => {
     };
   });
 
-  // Delivery fare is only applied once subtotal reaches the valid minimum order amount
+  // Apply server-verified combo bundle savings whenever matching active combo products are in cart
+  let comboDiscount = 0;
+  let appliedCombos = [];
+  if (lineItemsForCombo.length > 0) {
+    const activeCombos = await Poster.find({
+      isActive: true,
+      comboPrice: { $gt: 0 },
+      'comboItems.0': { $exists: true },
+    })
+      .populate({
+        path: 'comboItems.product',
+        select: 'price discountPrice unit variants',
+      })
+      .lean();
+    const matched = computeComboSavings(lineItemsForCombo, activeCombos);
+    comboDiscount = matched.comboDiscount;
+    appliedCombos = matched.appliedCombos;
+  }
+
+  const discountedSubtotal = Number(Math.max(0, subtotal - comboDiscount).toFixed(2));
+  // Delivery fare is only applied once effective subtotal reaches the valid minimum order amount
   const deliveryCharge =
-    subtotal < MIN_ORDER_AMOUNT
+    discountedSubtotal < MIN_ORDER_AMOUNT
       ? 0
-      : subtotal > FREE_DELIVERY_THRESHOLD
+      : discountedSubtotal > FREE_DELIVERY_THRESHOLD
       ? 0
       : DELIVERY_FEE;
-  const totalAmount = subtotal + deliveryCharge;
+  const totalAmount = Number((discountedSubtotal + deliveryCharge).toFixed(2));
 
   return {
     items,
     totalItems,
     subtotal,
+    comboDiscount,
+    appliedCombos,
+    discountedSubtotal,
     deliveryCharge,
     totalAmount,
     minOrderAmount: MIN_ORDER_AMOUNT,
@@ -99,7 +131,7 @@ const getCart = async (req, res, next) => {
         await cart.save();
       }
     }
-    res.json(formatCartResponse(cart));
+    res.json(await formatCartResponse(cart));
   } catch (error) {
     next(error);
   }
@@ -164,7 +196,91 @@ const addToCart = async (req, res, next) => {
     const populated = await loadPopulatedCart(req.user._id);
     res.json({
       message: `${product.name} (${activeUnit}) added to cart`,
-      ...formatCartResponse(populated),
+      ...(await formatCartResponse(populated)),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Add all products from an active discount combo poster to cart
+// @route   POST /api/cart/add-combo
+// @access  Private
+const addComboToCart = async (req, res, next) => {
+  try {
+    const { posterId, quantity = 1 } = req.body;
+    if (!posterId || !mongoose.Types.ObjectId.isValid(posterId)) {
+      return res.status(400).json({ message: 'Valid combo posterId is required' });
+    }
+    const bundleQty = Math.min(20, Math.max(1, Math.floor(Number(quantity) || 1)));
+
+    const poster = await Poster.findOne({ _id: posterId, isActive: true })
+      .populate({
+        path: 'comboItems.product',
+      })
+      .lean();
+
+    if (!poster) {
+      return res.status(404).json({ message: 'Discount combo not found' });
+    }
+
+    const validItems = (poster.comboItems || []).filter((ci) => ci && ci.product && ci.product._id);
+    if (validItems.length === 0) {
+      return res.status(400).json({ message: 'This poster has no combo products attached yet' });
+    }
+
+    let cart = await Cart.findOne({ user: req.user._id });
+    if (!cart) {
+      cart = new Cart({ user: req.user._id, items: [] });
+    }
+
+    // Validate stock for ALL combo items before modifying the cart (atomic all-or-nothing)
+    const pendingUpdates = [];
+    for (const ci of validItems) {
+      const prod = ci.product;
+      const variant = resolveVariant(prod, ci.selectedUnit);
+      const activeUnit = variant ? variant.unit : prod.unit;
+      const availStock = variant ? variant.stock : prod.stock;
+      const addQty = Math.max(1, Math.floor(Number(ci.quantity) || 1)) * bundleQty;
+
+      if (!prod.isAvailable || availStock <= 0) {
+        return res.status(400).json({
+          message: `"${prod.name}" (${activeUnit}) in this combo is out of stock`,
+        });
+      }
+
+      const existingIdx = cart.items.findIndex(
+        (i) =>
+          String(i.product) === String(prod._id) &&
+          String(i.selectedUnit || prod.unit).toLowerCase() === String(activeUnit).toLowerCase()
+      );
+      const curQty = existingIdx > -1 ? cart.items[existingIdx].quantity : 0;
+      const nextQty = curQty + addQty;
+      if (nextQty > availStock) {
+        return res.status(400).json({
+          message: `Only ${availStock} left in stock for "${prod.name}" (${activeUnit})`,
+        });
+      }
+      pendingUpdates.push({ productId: prod._id, activeUnit, existingIdx, nextQty });
+    }
+
+    for (const u of pendingUpdates) {
+      if (u.existingIdx > -1) {
+        cart.items[u.existingIdx].quantity = u.nextQty;
+      } else {
+        cart.items.push({
+          product: u.productId,
+          quantity: u.nextQty,
+          selectedUnit: u.activeUnit,
+        });
+      }
+    }
+
+    await cart.save();
+    const populated = await loadPopulatedCart(req.user._id);
+    res.json({
+      message: `Combo added to cart (${pendingUpdates.length} item${pendingUpdates.length === 1 ? '' : 's'})`,
+      ...(await formatCartResponse(populated)),
     });
   } catch (error) {
     next(error);
@@ -211,7 +327,7 @@ const updateCartItem = async (req, res, next) => {
         const populated = await loadPopulatedCart(req.user._id);
         return res.status(404).json({
           message: 'Product is no longer available and was removed from your cart',
-          ...formatCartResponse(populated),
+          ...(await formatCartResponse(populated)),
         });
       }
 
@@ -234,7 +350,7 @@ const updateCartItem = async (req, res, next) => {
     const populated = await loadPopulatedCart(req.user._id);
     res.json({
       message: 'Cart updated',
-      ...formatCartResponse(populated),
+      ...(await formatCartResponse(populated)),
     });
   } catch (error) {
     next(error);
@@ -254,7 +370,7 @@ const removeFromCart = async (req, res, next) => {
 
     const cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
-      return res.json(formatCartResponse({ items: [] }));
+      return res.json(await formatCartResponse({ items: [] }));
     }
 
     cart.items = cart.items.filter((i) => {
@@ -267,7 +383,7 @@ const removeFromCart = async (req, res, next) => {
     const populated = await loadPopulatedCart(req.user._id);
     res.json({
       message: 'Item removed from cart',
-      ...formatCartResponse(populated),
+      ...(await formatCartResponse(populated)),
     });
   } catch (error) {
     next(error);
@@ -277,6 +393,7 @@ const removeFromCart = async (req, res, next) => {
 module.exports = {
   getCart,
   addToCart,
+  addComboToCart,
   updateCartItem,
   removeFromCart,
   getEffectivePrice,

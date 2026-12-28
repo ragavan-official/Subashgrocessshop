@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getCart,
   addToCart,
+  addComboToCart,
   updateCartItem,
   removeFromCart,
 } = require('../controllers/cartController');
@@ -12,6 +13,7 @@ router.use(authMiddleware);
 
 router.get('/', getCart);
 router.post('/add', addToCart);
+router.post('/add-combo', addComboToCart);
 router.put('/update', updateCartItem);
 router.delete('/remove/:productId', removeFromCart);
 

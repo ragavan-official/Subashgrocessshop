@@ -3,7 +3,9 @@ const Order = require('../models/Order');
 const { ORDER_STATUSES, generateNextTrackingId } = require('../models/Order');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
+const Poster = require('../models/Poster');
 const User = require('../models/User');
+const { computeComboSavings } = require('../utils/comboPricing');
 const {
   getEffectivePrice,
   resolveVariant,
@@ -162,16 +164,38 @@ const createOrder = async (req, res, next) => {
       });
     }
 
-    if (subtotal < MIN_ORDER_AMOUNT) {
+    // Apply server-verified combo bundle savings (NEVER trust client discounts)
+    const activeCombos = await Poster.find({
+      isActive: true,
+      comboPrice: { $gt: 0 },
+      'comboItems.0': { $exists: true },
+    })
+      .populate({
+        path: 'comboItems.product',
+        select: 'price discountPrice unit variants',
+      })
+      .lean();
+    const { comboDiscount } = computeComboSavings(
+      orderItems.map((oi) => ({
+        productId: String(oi.product),
+        selectedUnit: oi.unit,
+        quantity: oi.quantity,
+        unitPrice: oi.price,
+      })),
+      activeCombos
+    );
+    const discountedSubtotal = Number(Math.max(0, subtotal - comboDiscount).toFixed(2));
+
+    if (discountedSubtotal < MIN_ORDER_AMOUNT) {
       await rollbackDecrements();
-      const needed = Number((MIN_ORDER_AMOUNT - subtotal).toFixed(2));
+      const needed = Number((MIN_ORDER_AMOUNT - discountedSubtotal).toFixed(2));
       return res.status(400).json({
         message: `Minimum order amount is Rs.${MIN_ORDER_AMOUNT}. Add Rs.${needed} more to place your order.`,
       });
     }
 
-    const deliveryCharge = subtotal > FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
-    const totalAmount = subtotal + deliveryCharge;
+    const deliveryCharge = discountedSubtotal > FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+    const totalAmount = Number((discountedSubtotal + deliveryCharge).toFixed(2));
     // Always generated server-side — never accept trackingId from the client
     const trackingId = await generateNextTrackingId();
 
@@ -196,6 +220,7 @@ const createOrder = async (req, res, next) => {
       isGuestOrder: isGuest,
       items: orderItems,
       totalAmount,
+      comboDiscount,
       deliveryCharge,
       address: {
         name: String(address.name).trim(),
@@ -249,6 +274,7 @@ const createOrder = async (req, res, next) => {
       `Payment: ${order.paymentMethod}`,
       'Items:',
       itemsSummary,
+      ...(order.comboDiscount > 0 ? [`Combo Savings: -Rs.${order.comboDiscount}`] : []),
       `Delivery: ${order.deliveryCharge === 0 ? 'FREE' : `Rs.${order.deliveryCharge}`}`,
       `Total: Rs.${order.totalAmount}`,
     ].join('\n');

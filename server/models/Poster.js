@@ -1,5 +1,27 @@
 const mongoose = require('mongoose');
 
+const comboItemSchema = new mongoose.Schema(
+  {
+    product: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Product',
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: [1, 'Quantity must be at least 1'],
+      default: 1,
+    },
+    selectedUnit: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+  },
+  { _id: false }
+);
+
 const posterSchema = new mongoose.Schema(
   {
     title: {
@@ -27,6 +49,17 @@ const posterSchema = new mongoose.Schema(
     order: {
       type: Number,
       default: 0,
+    },
+    // Optional combo bundle products linked to this discount poster
+    comboItems: {
+      type: [comboItemSchema],
+      default: [],
+    },
+    // Optional special discounted bundle price (null = normal sum of included products)
+    comboPrice: {
+      type: Number,
+      default: null,
+      min: [0, 'Combo price cannot be negative'],
     },
     // Stored directly in MongoDB so posters persist across Render redeploys/restarts
     imageData: {

@@ -154,8 +154,12 @@ export default function CheckoutPage() {
     return Object.keys(next).length === 0;
   };
 
-  const belowMinOrder = cart.subtotal > 0 && cart.subtotal < MIN_ORDER_AMOUNT;
-  const remainingForMin = Math.max(0, MIN_ORDER_AMOUNT - cart.subtotal);
+  const effSubtotal =
+    cart.discountedSubtotal !== undefined
+      ? cart.discountedSubtotal
+      : Math.max(0, cart.subtotal - (cart.comboDiscount || 0));
+  const belowMinOrder = effSubtotal > 0 && effSubtotal < MIN_ORDER_AMOUNT;
+  const remainingForMin = Math.max(0, MIN_ORDER_AMOUNT - effSubtotal);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -507,6 +511,12 @@ export default function CheckoutPage() {
                   <span>Subtotal</span>
                   <span className="font-bold text-slate-900">{formatRs(cart.subtotal)}</span>
                 </div>
+                {cart.comboDiscount > 0 && (
+                  <div className="flex justify-between text-brand-700">
+                    <span className="font-bold">Combo savings</span>
+                    <span className="font-extrabold">-{formatRs(cart.comboDiscount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-slate-600">
                   <span>Delivery charge</span>
                   {belowMinOrder ? (
@@ -521,7 +531,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between border-t border-dashed border-slate-200 pt-3 text-lg font-extrabold text-slate-900">
                   <span>{belowMinOrder ? 'Subtotal' : 'To Pay'}</span>
-                  <span>{formatRs(belowMinOrder ? cart.subtotal : cart.totalAmount)}</span>
+                  <span>{formatRs(belowMinOrder ? effSubtotal : cart.totalAmount)}</span>
                 </div>
               </div>
 

@@ -41,10 +41,14 @@ export default function CartDrawer() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawerOpen, setDrawerOpen]);
 
-  const belowMinOrder = cart.subtotal > 0 && cart.subtotal < MIN_ORDER_AMOUNT;
-  const remainingForMin = Math.max(0, MIN_ORDER_AMOUNT - cart.subtotal);
-  const remainingForFree = Math.max(0, FREE_DELIVERY_THRESHOLD + 1 - cart.subtotal);
-  const freeProgress = Math.min(100, (cart.subtotal / (FREE_DELIVERY_THRESHOLD + 1)) * 100);
+  const effSubtotal =
+    cart.discountedSubtotal !== undefined
+      ? cart.discountedSubtotal
+      : Math.max(0, cart.subtotal - (cart.comboDiscount || 0));
+  const belowMinOrder = effSubtotal > 0 && effSubtotal < MIN_ORDER_AMOUNT;
+  const remainingForMin = Math.max(0, MIN_ORDER_AMOUNT - effSubtotal);
+  const remainingForFree = Math.max(0, FREE_DELIVERY_THRESHOLD + 1 - effSubtotal);
+  const freeProgress = Math.min(100, (effSubtotal / (FREE_DELIVERY_THRESHOLD + 1)) * 100);
 
   const goTo = (path) => {
     setDrawerOpen(false);
@@ -245,6 +249,12 @@ export default function CartDrawer() {
                     <span>Subtotal</span>
                     <span className="font-semibold text-slate-900">{formatRs(cart.subtotal)}</span>
                   </div>
+                  {cart.comboDiscount > 0 && (
+                    <div className="flex justify-between text-brand-700">
+                      <span className="font-bold">Combo savings</span>
+                      <span className="font-extrabold">-{formatRs(cart.comboDiscount)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-slate-600">
                     <span>Delivery charge</span>
                     {belowMinOrder ? (
@@ -259,7 +269,7 @@ export default function CartDrawer() {
                   </div>
                   <div className="flex justify-between border-t border-dashed border-slate-200 pt-2 text-base font-extrabold text-slate-900">
                     <span>{belowMinOrder ? 'Subtotal' : 'Total'}</span>
-                    <span>{formatRs(belowMinOrder ? cart.subtotal : cart.totalAmount)}</span>
+                    <span>{formatRs(belowMinOrder ? effSubtotal : cart.totalAmount)}</span>
                   </div>
                 </div>
 
