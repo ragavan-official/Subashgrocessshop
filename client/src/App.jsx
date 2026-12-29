@@ -56,6 +56,9 @@ function AppShell() {
     location.pathname === '/track' ||
     location.pathname === '/track-order' ||
     location.pathname.startsWith('/track/');
+  const isCatalogRoute =
+    location.pathname.startsWith('/products') ||
+    location.pathname.startsWith('/categories');
 
   return (
     <div className="flex min-h-[100dvh] w-full flex-col overflow-x-clip">
@@ -176,7 +179,7 @@ function AppShell() {
           </Routes>
         </AnimatePresence>
       </main>
-      {!isAdminRoute && !isTrackRoute && <Footer />}
+      {!isAdminRoute && !isTrackRoute && !isCatalogRoute && <Footer />}
       {!isAdminRoute && <MobileDock />}
       {!isAdminRoute && <FloatingContactButtons />}
       {!isAdminRoute && <CartDrawer />}
