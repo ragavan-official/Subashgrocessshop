@@ -1139,9 +1139,9 @@ export default function CategoriesPage() {
               </AnimatedList>
             )}
 
-            {/* Natural internal sitelink navigation */}
+            {/* Live category navigation matching the shop's real categories */}
             <nav
-              aria-label="Browse priority grocery categories in Melapalayam"
+              aria-label="Browse grocery categories in Melapalayam"
               className="glass-panel mt-6 rounded-2xl p-4"
             >
               <h2 className="mb-2.5 text-sm font-extrabold text-[#123524]">
@@ -1149,14 +1149,12 @@ export default function CategoriesPage() {
               </h2>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { label: 'Groceries', to: '/products' },
-                  { label: 'Combo Offers', to: '/products?category=Combos' },
-                  { label: 'Dal, Rice & Atta', to: '/dal-rice-atta' },
-                  { label: 'Masala & Spices', to: '/masala-spices' },
-                  { label: 'Dairy & Bakery', to: '/products?category=Dairy' },
-                  { label: 'Dry Fruits & Nuts', to: '/products?category=Snacks&subcategory=Dry%20Fruits%20%26%20Nuts' },
-                  { label: 'Snacks & Beverages', to: '/products?category=Snacks' },
-                  { label: 'Household Essentials', to: '/products?category=Household' },
+                  { label: 'All Groceries', to: '/products' },
+                  ...categories.map((cat) => ({
+                    label: cat.name,
+                    to: `/products?category=${encodeURIComponent(cat.name)}`,
+                  })),
+                  { label: 'Combos', to: '/products?category=Combos' },
                   { label: 'About Us', to: '/about' },
                   { label: 'Contact Us', to: '/contact' },
                   { label: 'Track Order', to: '/track-order' },
